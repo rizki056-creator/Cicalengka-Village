@@ -1,0 +1,152 @@
+{
+  "version": "1.0.0",
+  "description": "Konstitusi dan parameter keseimbangan ekonomi, status vital, anti-farming, migrasi, serta sensor interaksi Cicalengka Life 3D.",
+  "timeScale": {
+    "gameDayDurationMs": 3600000,
+    "gameHoursPerDay": 24,
+    "realMinutesPerGameDay": 60,
+    "realSecondsPerGameHour": 150,
+    "awakeGameHoursPerDay": 16,
+    "sleepGameHoursPerDay": 8,
+    "decayUnitConvention": "Seluruh laju pada crossEffects/target menggunakan satuan per JAM GAME (1 jam game = 150 detik nyata). Untuk konversi ke laju per hari game (1 jam nyata): kalikan dengan 24 (atau 16 jam bangun + 8 jam tidur)."
+  },
+  "livingTargets": {
+    "targetMealsPerGameDay": { "min": 2, "max": 3 },
+    "targetDrinksPerGameDay": { "min": 3, "max": 4 },
+    "targetBathsPerGameDay": { "min": 1, "max": 1 },
+    "targetSleepsPerGameDay": { "min": 1, "max": 1 },
+    "targetShiftsPerGameDay": { "min": 2, "max": 3 },
+    "minSavingsMarginRatio": 0.15,
+    "maxSavingsMarginRatio": 0.35,
+    "maxEntryIncomeToBhdRatio": 1.65,
+    "minNewPlayerSurvivalGameDays": 3,
+    "lazyPlayerBankruptcyMaxGameDays": 10,
+    "maxPayPerEnergyRatioSpread": 1.6,
+    "maxSkillTierPayBonusRatio": 1.25,
+    "maxFaucetToSinkHealthyRatio": 1.45,
+    "paybackGameDaysTarget": {
+      "kosStarterRent": { "min": 0.5, "max": 2.0 },
+      "starterMotorWithSim": { "min": 7, "max": 10 },
+      "smallBusiness": { "min": 14, "max": 28 }
+    },
+    "bhdFormula": {
+      "billCycleGameDays": 7,
+      "starterKosPropertyId": "prop_kos_kampung_5",
+      "dailyBathCount": 1,
+      "publicBathFee": 1500
+    }
+  },
+  "vitalsPolicy": {
+    "decayRatesPerGameHour": {
+      "hunger": 4.5,
+      "thirst": 6.2,
+      "energy": 2.4,
+      "hygiene": 2.2,
+      "mood": 1.4
+    },
+    "warningThresholds": {
+      "hunger": { "yellow": 45, "orange": 30, "red": 15 },
+      "thirst": { "yellow": 45, "orange": 30, "red": 15 },
+      "energy": { "yellow": 45, "orange": 25, "red": 15 },
+      "hygiene": { "yellow": 45, "orange": 30, "red": 15 },
+      "mood": { "yellow": 45, "orange": 25, "red": 15 },
+      "health": { "yellow": 55, "orange": 35, "red": 20 }
+    },
+    "workGates": {
+      "anyWorkMinHealth": 20,
+      "heavyWorkMinHealth": 35,
+      "heavyJobIds": ["buruh_pabrik", "kurir", "sopir_logistik", "polisi"],
+      "minEnergyToStartShiftFloor": 1
+    },
+    "crossEffects": {
+      "uncomfortableStartThreshold": 35,
+      "moodDecayCurveMaxMultiplier": 2.0,
+      "starvationEnergyDecayMultiplier": 1.5,
+      "starvationHealthDecayPerGameHour": 2.0,
+      "dirtyHealthThreshold": 20,
+      "dirtyHealthDecayPerGameHour": 0.9,
+      "lowEnergyPenaltyStart": 25,
+      "maxLowEnergyPayPenalty": 0.35,
+      "maxLowEnergySpeedPenalty": 0.30,
+      "lowHygienePenaltyStart": 25,
+      "maxLowHygienePayPenalty": 0.15,
+      "lowHygieneRepDeltaOnShift": -1,
+      "lowMoodPenaltyStart": 25,
+      "maxLowMoodPayPenalty": 0.15,
+      "highMoodBonusStart": 75,
+      "maxHighMoodPayBonus": 0.08
+    },
+    "dailyMoodCaps": {
+      "food": { "perActionGain": 4, "dailyMaxGain": 12 },
+      "bath": { "perActionGain": 8, "dailyMaxGain": 12 },
+      "sleepHome": { "perActionGain": 18, "dailyMaxGain": 24 },
+      "rest": { "perActionGain": 4, "dailyMaxGain": 8 },
+      "socialOrWorship": { "perActionGain": 6, "dailyMaxGain": 12 },
+      "homeEntertainment": { "perActionGain": 8, "dailyMaxGain": 14 }
+    },
+    "fainting": {
+      "maxFee": 25000,
+      "zeroCashRecoveryPenaltyFactor": 0.75,
+      "reviveStats": {
+        "hunger": 30,
+        "thirst": 30,
+        "energy": 35,
+        "health": 35,
+        "hygiene": 20,
+        "mood": 25
+      }
+    }
+  },
+  "antiFarming": {
+    "maxShiftsPerGameDay": 4,
+    "softCapShiftsPerGameDay": 3,
+    "overtimePayMultiplierAfterSoftCap": 0.65,
+    "shiftCooldownSec": 45,
+    "minJobShiftDurationSec": 24,
+    "restCooldownSec": 180,
+    "maxFreeRestsPerGameDay": 2,
+    "restEnergyPerUse": 18,
+    "kontrakanRestFee": 5000,
+    "bathCooldownSec": 120,
+    "publicBathFee": 1500,
+    "maxPublicBathsPerGameDay": 3,
+    "maxCompletedQuestsPerGameDay": 4,
+    "maxDailyQuestMoneyCap": 75000
+  },
+  "migration": {
+    "effectivePolicyVersion": 1,
+    "clampOfflineElapsedMaxRealHours": 24,
+    "applyNewRatesFromLastCalculatedAt": true,
+    "protectLegacyPlayersFromRetroactiveFaint": true
+  },
+  "interaction": {
+    "sensorMarginMeters": 0.4,
+    "verticalOverlapMarginMeters": 0.5,
+    "exitHysteresisSec": 0.25,
+    "exitHysteresisMeters": 0.3,
+    "maxVisibleButtons": 3,
+    "defaultFacingAngleDeg": 115,
+    "requireLineOfSight": true,
+    "serverDistanceToleranceMeters": 2.2,
+    "clientDebounceMs": 600,
+    "entryDebounceMs": 600,
+    "reentryCooldownMs": 1500,
+    "entryFadeMs": 220,
+    "exitOutsideOffsetMeters": 2.4,
+    "actionKeyBindings": ["E", "F", "R"],
+    "priorityWeights": {
+      "emergency": 1000,
+      "interior_exit": 900,
+      "vehicle_board": 800,
+      "service_counter": 700,
+      "building_door": 650,
+      "sleep_bed": 600,
+      "atm": 550,
+      "job_site": 500,
+      "npc": 450,
+      "property_lot": 400,
+      "land_plot": 350,
+      "passenger_board": 300
+    }
+  }
+}

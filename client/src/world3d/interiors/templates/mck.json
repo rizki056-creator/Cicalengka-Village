@@ -1,0 +1,108 @@
+{
+  "id": "mck",
+  "category": "layanan_publik",
+  "displayName": "MCK Umum Bersih",
+  "dimensions": {
+    "width": 8,
+    "depth": 7,
+    "height": 3.1
+  },
+  "palette": {
+    "wall": "#F5EBD8",
+    "plinth": "#9A9590",
+    "floor": "#94A3B8",
+    "ceiling": "#F5EBD8",
+    "accent": "#5EB3D6",
+    "trim": "#4E6E82"
+  },
+  "door": {
+    "x": 0,
+    "z": 3.5,
+    "width": 1.5,
+    "height": 2.2
+  },
+  "spawn": {
+    "x": 0,
+    "y": 0.001,
+    "z": 0.85,
+    "rotY": 3.1416
+  },
+  "exitRadius": 1.9,
+  "windows": [
+    {
+      "wall": "north",
+      "offset": 0,
+      "y": 2,
+      "width": 2.2,
+      "height": 0.7
+    }
+  ],
+  "props": [
+    {
+      "id": "bilik_1",
+      "kind": "bath_stall",
+      "x": -2.2,
+      "z": -1.8,
+      "width": 1.8,
+      "depth": 1.8,
+      "height": 2.3,
+      "color": "#F7F6F2",
+      "accentColor": "#5EB3D6",
+      "collidable": true
+    },
+    {
+      "id": "bilik_2",
+      "kind": "bath_stall",
+      "x": 2.2,
+      "z": -1.8,
+      "width": 1.8,
+      "depth": 1.8,
+      "height": 2.3,
+      "color": "#F7F6F2",
+      "accentColor": "#5EB3D6",
+      "collidable": true
+    },
+    {
+      "id": "bak_air",
+      "kind": "water_tub",
+      "x": 0,
+      "z": -2.4,
+      "width": 1.4,
+      "depth": 1,
+      "height": 0.9,
+      "color": "#5EB3D6",
+      "accentColor": "#F7F6F2",
+      "collidable": true
+    },
+    {
+      "id": "wastafel_mck",
+      "kind": "sink_unit",
+      "x": -2.8,
+      "z": 0.9,
+      "width": 1.1,
+      "depth": 0.6,
+      "height": 0.95,
+      "color": "#F7F6F2",
+      "collidable": true
+    }
+  ],
+  "interactables": [
+    {
+      "id": "bilik_mandi",
+      "action": "bath",
+      "label": "Mandi Segar di Bilik MCK",
+      "x": 0,
+      "z": -0.9,
+      "radius": 2.5
+    }
+  ],
+  "staffPoints": [
+    {
+      "x": 2.8,
+      "z": 1.2,
+      "rotY": -1.57,
+      "role": "Penjaga MCK"
+    }
+  ],
+  "npcSpawnPoints": []
+}

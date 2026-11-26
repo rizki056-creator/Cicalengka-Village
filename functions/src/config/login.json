@@ -1,0 +1,109 @@
+{
+  "appName": "Cicalengka Life 3D",
+  "regionLabel": {
+    "id": "Kecamatan Cicalengka · Kabupaten Bandung",
+    "en": "Cicalengka District · Bandung Regency"
+  },
+  "tagline": {
+    "id": "Wilujeng Sumping di Cicalengka",
+    "en": "Welcome to Cicalengka"
+  },
+  "subtitle": {
+    "id": "Simulasi kehidupan kota tropis 3D: mulai langkahmu di peron stasiun, bangun usaha warga, dan jelajahi alun-alun.",
+    "en": "A 3D tropical town life simulation: step off the station platform, build local livelihoods, and explore the town square."
+  },
+  "buildVersion": "v1.0",
+  "links": {
+    "privacyPolicy": "#privasi",
+    "termsOfService": "#ketentuan",
+    "help": "#bantuan",
+    "credits": "#kredit"
+  },
+  "consent": {
+    "version": "2026-04-v1",
+    "minimumAge": 13,
+    "requireTermsAcceptance": true,
+    "requirePrivacyAcceptance": true,
+    "requireAgeConfirmation": true
+  },
+  "auth": {
+    "enableRedirectFallback": true,
+    "preferRedirectOnIosSafari": true,
+    "preferRedirectOnInAppWebView": true,
+    "promptSelectAccount": true,
+    "welcomeSplashMs": 1800
+  },
+  "scene": {
+    "cycleDurationSec": 96,
+    "initialHour": 16.6,
+    "reducedMotionStaticHour": 16.5,
+    "cameraOrbitSpeed": 0.045,
+    "cameraOrbitRadius": 54,
+    "cameraHeight": 23,
+    "lowFpsThreshold": 22,
+    "lowFpsSampleWindowMs": 2500,
+    "preloadWorldOnIdle": true,
+    "tipRotateMs": 6500,
+    "fallbackBackdropImage": "/assets/aistudio/Diorama_Kota_Indonesia_dengan_Stasiun_Kereta_53a7c2cc.png",
+    "fallbackStationImage": "/assets/aistudio/Stasiun_Kereta_Kolonial_Isometrik_83aa5a14.png"
+  },
+  "audio": {
+    "defaultMuted": true,
+    "clickSfxEnabled": true,
+    "ambientBgmEnabled": true,
+    "bgmVolume": 0.22,
+    "sfxVolume": 0.32
+  },
+  "announcements": [
+    {
+      "id": "opening-cutscene-launch",
+      "date": "2026-04",
+      "title": {
+        "id": "Layar Diorama & Cutscene Kedatangan Stasiun",
+        "en": "Living 3D Diorama & Station Arrival Cutscene"
+      },
+      "summary": {
+        "id": "Nikmati diorama Cicalengka berganti pagi–malam langsung di layar masuk beserta kisah pembuka saat tiba di Stasiun.",
+        "en": "Enjoy a live day-to-night Cicalengka diorama right on login plus the opening arrival story at the Station."
+      }
+    },
+    {
+      "id": "google-auth-launch",
+      "date": "2026-04",
+      "title": {
+        "id": "Masuk Lebih Praktis dengan Akun Google",
+        "en": "Simpler Sign-In with Google Account"
+      },
+      "summary": {
+        "id": "Kini seluruh pemain masuk memakai akun Google resmi dengan perlindungan App Check.",
+        "en": "Players now sign in with official Google accounts backed by App Check protection."
+      }
+    },
+    {
+      "id": "station-hospital-update",
+      "date": "2026-04",
+      "title": {
+        "id": "Keselamatan Lalu Lintas & Evakuasi IGD",
+        "en": "Traffic Safety & Emergency Hospital Rescue"
+      },
+      "summary": {
+        "id": "Kecelakaan lalu lintas kini mengevakuasi warga langsung ke Puskesmas dan mencatat tagihan bila tunai belum cukup.",
+        "en": "Traffic collisions now evacuate citizens directly to the clinic and record unpaid balances as bills."
+      }
+    }
+  ],
+  "loadingTips": {
+    "id": [
+      "Naik KRD Bandung Raya dari Stasiun Cicalengka atau jalan kaki menuju Alun-Alun.",
+      "Selalu tengok kanan-kiri sebelum menyeberang jalan raya di depan pasar.",
+      "Jika uang tunai menipis, biaya perawatan darurat di Puskesmas tetap ditangani dan masuk ke Tagihan.",
+      "Mampir ke Warung Teh Neng untuk sarapan hangat sebelum memulai shift kerjamu."
+    ],
+    "en": [
+      "Start at Cicalengka Station platform and stroll toward Alun-Alun and the local market.",
+      "Always look both ways before crossing the main road near the market.",
+      "Emergency clinic treatment is always provided even if cash runs low—remaining balances become bills.",
+      "Stop by Warung Teh Neng for a warm meal before starting your daily work shift."
+    ]
+  }
+}

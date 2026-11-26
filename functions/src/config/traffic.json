@@ -1,0 +1,212 @@
+{
+  "enabled": true,
+  "laneOffsetRatio": 0.25,
+  "speedLimitsMps": {
+    "arteri": 16.0,
+    "kolektor": 12.5,
+    "lingkungan": 9.0,
+    "gang": 5.5
+  },
+  "speedingToleranceMps": 2.5,
+  "maxActiveNpcVehiclesMobile": 14,
+  "maxActiveNpcVehiclesDesktop": 24,
+  "maxNpcMotorcyclesByQuality": {
+    "low": 10,
+    "medium": 20,
+    "high": 35
+  },
+  "maxActiveNpcVehiclesByQuality": {
+    "low": 14,
+    "medium": 26,
+    "high": 42
+  },
+  "weatherDensityMultipliers": {
+    "cerah": 1.0,
+    "gerimis": 0.78,
+    "hujan_deras": 0.5
+  },
+  "riderRoleSchedule": [
+    {
+      "startHour": 0,
+      "endHour": 5,
+      "weights": { "warga": 42, "ojek": 22, "kurir": 8, "pelajar": 2, "pekerja": 16, "polisi": 10 }
+    },
+    {
+      "startHour": 5,
+      "endHour": 9,
+      "weights": { "warga": 22, "ojek": 18, "kurir": 14, "pelajar": 20, "pekerja": 20, "polisi": 6 }
+    },
+    {
+      "startHour": 9,
+      "endHour": 15,
+      "weights": { "warga": 32, "ojek": 20, "kurir": 22, "pelajar": 8, "pekerja": 12, "polisi": 6 }
+    },
+    {
+      "startHour": 15,
+      "endHour": 19,
+      "weights": { "warga": 24, "ojek": 20, "kurir": 16, "pelajar": 16, "pekerja": 18, "polisi": 6 }
+    },
+    {
+      "startHour": 19,
+      "endHour": 24,
+      "weights": { "warga": 36, "ojek": 24, "kurir": 14, "pelajar": 2, "pekerja": 16, "polisi": 8 }
+    }
+  ],
+  "cullRadiusMeters": 88,
+  "lodSimpleRadiusMeters": 46,
+  "trafficLightCycleMs": 28000,
+  "trafficLightGreenMs": 11000,
+  "trafficLightYellowMs": 3000,
+  "trafficLights": [
+    {
+      "id": "tl_alun_barat",
+      "label": "Simpang Alun-Alun Barat",
+      "x": -18,
+      "z": -10,
+      "ewRoadId": "jalan_raya",
+      "nsRoadId": "jalan_alun_barat",
+      "phaseOffsetMs": 0
+    },
+    {
+      "id": "tl_alun_timur",
+      "label": "Simpang Alun-Alun Timur",
+      "x": 18,
+      "z": -10,
+      "ewRoadId": "jalan_raya",
+      "nsRoadId": "jalan_alun_timur",
+      "phaseOffsetMs": 14000
+    }
+  ],
+  "densityByHour": [
+    { "startHour": 0, "endHour": 5, "density": 0.25 },
+    { "startHour": 5, "endHour": 9, "density": 0.95 },
+    { "startHour": 9, "endHour": 15, "density": 0.72 },
+    { "startHour": 15, "endHour": 19, "density": 1.0 },
+    { "startHour": 19, "endHour": 24, "density": 0.48 }
+  ],
+  "halteSpots": [
+    { "id": "halte_stasiun", "label": "Halte Stasiun Cicalengka", "x": 4, "z": -40, "roadId": "jalan_stasiun" },
+    { "id": "halte_alun", "label": "Halte Alun-Alun", "x": 0, "z": -10, "roadId": "jalan_raya" },
+    { "id": "halte_pasar", "label": "Halte Pasar Sehat", "x": 44, "z": -10, "roadId": "jalan_raya" },
+    { "id": "halte_perumahan", "label": "Halte Perumahan Timur", "x": 60, "z": 18, "roadId": "jalan_perumahan_timur" }
+  ],
+  "npcPoolWeights": [
+    { "modelId": "motor_bebek", "weight": 22 },
+    { "modelId": "motor_matic", "weight": 26 },
+    { "modelId": "motor_ojek", "weight": 10 },
+    { "modelId": "motor_tua", "weight": 5 },
+    { "modelId": "mobil_angkot", "weight": 12 },
+    { "modelId": "mobil_city", "weight": 8 },
+    { "modelId": "mobil_mpv", "weight": 9 },
+    { "modelId": "mobil_pickup", "weight": 6 },
+    { "modelId": "npc_becak", "weight": 5 },
+    { "modelId": "npc_bus", "weight": 3 },
+    { "modelId": "npc_truk_besar", "weight": 3 },
+    { "modelId": "npc_polisi", "weight": 2 },
+    { "modelId": "npc_ambulans", "weight": 1 }
+  ],
+  "trafficOffenseFines": {
+    "noSimC": 25000,
+    "noSimA": 45000,
+    "expiredStnk": 35000,
+    "speeding": 30000,
+    "redLight": 40000,
+    "illegalParking": 25000,
+    "railwayGateViolation": 50000,
+    "pedestrianCollision": 35000
+  },
+  "pedestrianFaintSec": 3.5,
+  "ojek": {
+    "enabled": true,
+    "baseFare": 4000,
+    "perMeterFare": 65,
+    "minFare": 5000,
+    "maxFare": 35000,
+    "rushHours": [[6, 9], [16, 19]],
+    "rushHourMultiplier": 1.25,
+    "weatherFareMultipliers": {
+      "cerah": 1.0,
+      "gerimis": 1.2,
+      "hujan_deras": 1.45
+    },
+    "approachSpeedMps": 12,
+    "rideSpeedMps": 13,
+    "approachMinSec": 2.5,
+    "approachMaxSec": 8.5,
+    "maxCancelFee": 0,
+    "pangkalanPickupRadiusMeters": 6,
+    "pangkalans": [
+      {
+        "id": "pangkalan_stasiun",
+        "label": "Pangkalan Ojek Stasiun",
+        "x": 8,
+        "z": -40,
+        "spotX": 8,
+        "spotZ": -44.2,
+        "roadId": "jalan_stasiun"
+      },
+      {
+        "id": "pangkalan_alun",
+        "label": "Pangkalan Ojek Alun-Alun",
+        "x": -14,
+        "z": -10,
+        "spotX": -14,
+        "spotZ": -15.5,
+        "roadId": "jalan_raya"
+      },
+      {
+        "id": "pangkalan_pasar",
+        "label": "Pangkalan Ojek Pasar Sehat",
+        "x": 44,
+        "z": -10,
+        "spotX": 44,
+        "spotZ": -15.5,
+        "roadId": "jalan_raya"
+      },
+      {
+        "id": "pangkalan_perumahan",
+        "label": "Pangkalan Ojek Perumahan Timur",
+        "x": 60,
+        "z": 18,
+        "spotX": 64.5,
+        "spotZ": 18,
+        "roadId": "jalan_perumahan_timur"
+      }
+    ],
+    "destinations": [
+      { "id": "stasiun", "label": "Stasiun Cicalengka", "category": "transportasi", "x": 0, "z": -40 },
+      { "id": "alun_alun", "label": "Alun-Alun Cicalengka", "category": "publik", "x": 0, "z": -10 },
+      { "id": "polsek", "label": "Polsek & Samsat", "category": "layanan", "x": -38, "z": -10 },
+      { "id": "puskesmas", "label": "Puskesmas Cicalengka", "category": "kesehatan", "x": -46, "z": -40 },
+      { "id": "bank", "label": "Bank Priangan", "category": "keuangan", "x": -18, "z": -18 },
+      { "id": "kantor_desa", "label": "Kantor Desa & Agen", "category": "layanan", "x": 18, "z": -24 },
+      { "id": "pasar_sehat", "label": "Pasar Sehat & Grosir", "category": "belanja", "x": 42, "z": -10 },
+      { "id": "spbu", "label": "SPBU & Dealer Timur", "category": "otomotif", "x": 52, "z": -10 },
+      { "id": "bengkel", "label": "Bengkel & Showroom Selatan", "category": "otomotif", "x": 36, "z": 18 },
+      { "id": "pabrik", "label": "Kawasan Pabrik Selatan", "category": "kerja", "x": -46, "z": 48 },
+      { "id": "perumahan_timur", "label": "Perumahan Timur", "category": "hunian", "x": 60, "z": 18 },
+      { "id": "kampung_selatan", "label": "Kampung Selatan", "category": "hunian", "x": 0, "z": 48 },
+      { "id": "gang_hunian", "label": "Gang Hunian Selatan", "category": "hunian", "x": 0, "z": 66 }
+    ]
+  },
+  "camera": {
+    "defaultMode": "third_person",
+    "minPitch": 0.12,
+    "maxPitch": 1.28,
+    "minDistance": 2.4,
+    "maxDistance": 16.0,
+    "lerpSpeed": 18,
+    "cinematicSwitchSec": 4.5,
+    "collisionMarginMeters": 0.38,
+    "minGroundY": 0.45,
+    "observeMaxRadiusMeters": 95,
+    "modes": {
+      "third_person": { "label": "Belakang", "distance": 7.5, "pitch": 0.42, "yawOffset": 0, "lookHeight": 1.35 },
+      "side": { "label": "Samping", "distance": 5.6, "pitch": 0.22, "yawOffset": 1.38, "lookHeight": 1.25 },
+      "shoulder": { "label": "Bahu", "distance": 3.1, "pitch": 0.24, "yawOffset": 0.36, "lookHeight": 1.48 },
+      "first_person": { "label": "Orang Pertama", "distance": 0.35, "pitch": 0.08, "yawOffset": 0, "lookHeight": 1.62 },
+      "cinematic": { "label": "Sinematik", "distance": 7.8, "pitch": 0.32, "yawOffset": 0.85, "lookHeight": 1.35 },
+      "top_down": { "label": "Tampak Atas", "distance": 14.5, "pitch": 1.24, "yawOffset": 0, "lookHeight": 1.0 }
+    }
+  }
+}

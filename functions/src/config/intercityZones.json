@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "worldHalfSize": 120,
+  "driveBoundHalfSize": 116,
+  "highwayOrder": ["bandung", "rancaekek", "cicalengka", "nagreg"],
+  "spbuIds": [
+    "spbu_cicalengka",
+    "spbu_bandung",
+    "spbu_rancaekek",
+    "spbu_nagreg"
+  ],
+  "defaultParkingSpotByZone": {
+    "cicalengka": "alun_alun",
+    "bandung": "stasiun_bandung",
+    "rancaekek": "stasiun_rancaekek",
+    "nagreg": "stasiun_nagreg"
+  },
+  "parkingSpots": {
+    "stasiun": { "zone": "cicalengka", "x": 16, "y": 0.35, "z": -48, "label": "Parkir Stasiun Cicalengka" },
+    "pasar": { "zone": "cicalengka", "x": 36, "y": 0.35, "z": 12.2, "label": "Parkir Pasar Cicalengka" },
+    "bank": { "zone": "cicalengka", "x": -37, "y": 0.35, "z": -1, "label": "Parkir Bank Priangan" },
+    "alun_alun": { "zone": "cicalengka", "x": 12, "y": 0.35, "z": 2, "label": "Parkir Alun-Alun Cicalengka" },
+    "dealer_motor_baru": { "zone": "cicalengka", "x": -32, "y": 0.05, "z": -34.5, "rotY": 3.14159265, "label": "Halaman Dealer Motor Baru" },
+    "lapak_motor_bekas": { "zone": "cicalengka", "x": -65.0, "y": 0.05, "z": -30, "rotY": 1.57079633, "label": "Halaman Lapak Motor Bekas" },
+    "showroom_mobil_baru": { "zone": "cicalengka", "x": -30, "y": 0.05, "z": 19.4, "rotY": 3.14159265, "label": "Halaman Showroom Mobil Baru" },
+    "showroom_mobil_bekas": { "zone": "cicalengka", "x": -34, "y": 0.05, "z": -43.6, "rotY": 0, "label": "Halaman Showroom Mobil Bekas" },
+    "stasiun_bandung": { "zone": "bandung", "x": 14, "y": 0.35, "z": -39, "label": "Parkir Stasiun Bandung" },
+    "stasiun_rancaekek": { "zone": "rancaekek", "x": 14, "y": 0.35, "z": -39, "label": "Parkir Stasiun Rancaekek" },
+    "stasiun_nagreg": { "zone": "nagreg", "x": 14, "y": 0.35, "z": -39, "label": "Parkir Stasiun Nagreg" }
+  },
+  "zones": {
+    "bandung": {
+      "id": "bandung",
+      "label": "Kota Bandung",
+      "subtitle": "+709m · KOTA",
+      "worldHalfSize": 120,
+      "driveBoundHalfSize": 116,
+      "stationPlatformPos": { "x": 0, "y": 1, "z": -42, "rotY": 0 },
+      "railZ": -53.5,
+      "spbu": { "id": "spbu_bandung", "label": "SPBU Pasteur Bandung", "x": -66, "z": -14, "doorX": -66, "doorZ": -20.5 },
+      "highwayGates": [
+        {
+          "id": "gate_bandung_east",
+          "direction": "east",
+          "fromZone": "bandung",
+          "toZone": "rancaekek",
+          "toLabel": "Rancaekek",
+          "roadLabel": "Jalan Raya Soekarno-Hatta → Rancaekek",
+          "archPos": { "x": 109, "z": -28 },
+          "triggerCenter": { "x": 112.5, "z": -28 },
+          "triggerRadius": 7.5,
+          "spawnPos": { "x": -99, "y": 0.5, "z": -28, "rotY": 1.5707963 }
+        }
+      ],
+      "roads": [
+        { "id": "bdg_raya", "label": "Jalan Raya Soekarno-Hatta (Antar-Kota)", "hierarchy": "arteri", "points": [[-118, -28], [118, -28]], "width": 10, "sidewalkWidth": 1.5 },
+        { "id": "bdg_stasiun", "label": "Jalan Stasiun Bandung", "hierarchy": "kolektor", "points": [[-94, -40], [94, -40]], "width": 5, "sidewalkWidth": 1.2 },
+        { "id": "bdg_asia_afrika", "label": "Jalan Asia-Afrika Bandung", "hierarchy": "kolektor", "points": [[-94, 12], [94, 12]], "width": 8, "sidewalkWidth": 1.5 },
+        { "id": "bdg_buah_batu", "label": "Jalan Buah Batu Selatan", "hierarchy": "lingkungan", "points": [[-94, 52], [94, 52]], "width": 7, "sidewalkWidth": 1.5 },
+        { "id": "bdg_lingkar_selatan", "label": "Jalan Lingkar Bandung Selatan", "hierarchy": "lingkungan", "points": [[-94, 90], [94, 90]], "width": 6, "sidewalkWidth": 1.2 },
+        { "id": "bdg_barat_luar", "label": "Jalan Lingkar Pasteur Barat", "hierarchy": "kolektor", "points": [[-88, -42], [-88, 93]], "width": 6, "sidewalkWidth": 1.2 },
+        { "id": "bdg_barat", "label": "Jalan Merdeka Barat", "hierarchy": "kolektor", "points": [[-46, -42], [-46, 93]], "width": 6, "sidewalkWidth": 1.2 },
+        { "id": "bdg_pusat", "label": "Jalan Braga & Gedung Sate", "hierarchy": "arteri", "points": [[0, -44], [0, 93]], "width": 8, "sidewalkWidth": 1.5 },
+        { "id": "bdg_timur", "label": "Jalan Diponegoro Timur", "hierarchy": "kolektor", "points": [[46, -42], [46, 93]], "width": 6, "sidewalkWidth": 1.2 },
+        { "id": "bdg_timur_luar", "label": "Jalan Cibiru Timur", "hierarchy": "kolektor", "points": [[88, -42], [88, 93]], "width": 6, "sidewalkWidth": 1.2 }
+      ],
+      "plazas": [
+        { "id": "bdg_alun", "label": "ALUN-ALUN & TAMAN BANDUNG", "x": -23, "z": 32, "width": 26, "depth": 22 },
+        { "id": "bdg_taman_sate", "label": "LAPANGAN GASIBU", "x": 23, "z": 32, "width": 26, "depth": 22 }
+      ]
+    },
+    "rancaekek": {
+      "id": "rancaekek",
+      "label": "Kota Rancaekek",
+      "subtitle": "+668m · INDUSTRI",
+      "worldHalfSize": 120,
+      "driveBoundHalfSize": 116,
+      "stationPlatformPos": { "x": 0, "y": 1, "z": -42, "rotY": 0 },
+      "railZ": -53.5,
+      "spbu": { "id": "spbu_rancaekek", "label": "SPBU Jl. Raya Rancaekek", "x": -66, "z": -14, "doorX": -66, "doorZ": -20.5 },
+      "highwayGates": [
+        {
+          "id": "gate_rancaekek_west",
+          "direction": "west",
+          "fromZone": "rancaekek",
+          "toZone": "bandung",
+          "toLabel": "Kota Bandung",
+          "roadLabel": "Jalan Raya Barat → Kota Bandung",
+          "archPos": { "x": -109, "z": -28 },
+          "triggerCenter": { "x": -112.5, "z": -28 },
+          "triggerRadius": 7.5,
+          "spawnPos": { "x": 99, "y": 0.5, "z": -28, "rotY": -1.5707963 }
+        },
+        {
+          "id": "gate_rancaekek_east",
+          "direction": "east",
+          "fromZone": "rancaekek",
+          "toZone": "cicalengka",
+          "toLabel": "Cicalengka",
+          "roadLabel": "Jalan Raya Timur → Cicalengka",
+          "archPos": { "x": 109, "z": -28 },
+          "triggerCenter": { "x": 112.5, "z": -28 },
+          "triggerRadius": 7.5,
+          "spawnPos": { "x": -99, "y": 0.5, "z": -40, "rotY": 1.5707963 }
+        }
+      ],
+      "roads": [
+        { "id": "rck_raya", "label": "Jalan Raya Rancaekek (Antar-Kota)", "hierarchy": "arteri", "points": [[-118, -28], [118, -28]], "width": 10, "sidewalkWidth": 1.5 },
+        { "id": "rck_stasiun", "label": "Jalan Stasiun Rancaekek", "hierarchy": "kolektor", "points": [[-94, -40], [94, -40]], "width": 5, "sidewalkWidth": 1.2 },
+        { "id": "rck_industri", "label": "Jalan Kawasan Industri", "hierarchy": "kolektor", "points": [[-94, 12], [94, 12]], "width": 8, "sidewalkWidth": 1.5 },
+        { "id": "rck_kencana", "label": "Jalan Rancaekek Kencana", "hierarchy": "lingkungan", "points": [[-94, 52], [94, 52]], "width": 7, "sidewalkWidth": 1.5 },
+        { "id": "rck_lingkar_selatan", "label": "Jalan Lingkar Sawah Rancaekek", "hierarchy": "lingkungan", "points": [[-94, 90], [94, 90]], "width": 6, "sidewalkWidth": 1.2 },
+        { "id": "rck_barat_luar", "label": "Jalan Dangdeur Barat", "hierarchy": "kolektor", "points": [[-88, -42], [-88, 93]], "width": 6, "sidewalkWidth": 1.2 },
+        { "id": "rck_barat", "label": "Jalan Pendidikan Barat", "hierarchy": "kolektor", "points": [[-46, -42], [-46, 93]], "width": 6, "sidewalkWidth": 1.2 },
+        { "id": "rck_pusat", "label": "Jalan Utama Rancaekek", "hierarchy": "arteri", "points": [[0, -44], [0, 93]], "width": 8, "sidewalkWidth": 1.5 },
+        { "id": "rck_timur", "label": "Jalan Pabrik Timur", "hierarchy": "kolektor", "points": [[46, -42], [46, 93]], "width": 6, "sidewalkWidth": 1.2 },
+        { "id": "rck_timur_luar", "label": "Jalan Majalaya Utara", "hierarchy": "kolektor", "points": [[88, -42], [88, 93]], "width": 6, "sidewalkWidth": 1.2 }
+      ],
+      "plazas": [
+        { "id": "rck_alun", "label": "ALUN-ALUN RANCAEKEK", "x": -23, "z": 32, "width": 24, "depth": 20 }
+      ]
+    },
+    "cicalengka": {
+      "id": "cicalengka",
+      "label": "Kota Cicalengka",
+      "subtitle": "+685m · PUSAT KOTA",
+      "worldHalfSize": 120,
+      "driveBoundHalfSize": 116,
+      "stationPlatformPos": { "x": 0, "y": 1, "z": -46, "rotY": 0 },
+      "railZ": -62,
+      "spbu": { "id": "spbu_cicalengka", "label": "SPBU & Stasiun Cas Cicalengka", "x": -70, "z": -14, "doorX": -65.2, "doorZ": -14 },
+      "highwayGates": [
+        {
+          "id": "gate_cicalengka_west",
+          "direction": "west",
+          "fromZone": "cicalengka",
+          "toZone": "rancaekek",
+          "toLabel": "Rancaekek",
+          "roadLabel": "Jalan Raya Barat → Stasiun Rancaekek",
+          "archPos": { "x": -109, "z": -40 },
+          "triggerCenter": { "x": -112.5, "z": -40 },
+          "triggerRadius": 7.5,
+          "spawnPos": { "x": 99, "y": 0.5, "z": -28, "rotY": -1.5707963 }
+        },
+        {
+          "id": "gate_cicalengka_east",
+          "direction": "east",
+          "fromZone": "cicalengka",
+          "toZone": "nagreg",
+          "toLabel": "Nagreg",
+          "roadLabel": "Jalan Raya Timur → Puncak Nagreg",
+          "archPos": { "x": 109, "z": -40 },
+          "triggerCenter": { "x": 112.5, "z": -40 },
+          "triggerRadius": 7.5,
+          "spawnPos": { "x": -99, "y": 0.5, "z": -28, "rotY": 1.5707963 }
+        }
+      ],
+      "roads": [],
+      "plazas": []
+    },
+    "nagreg": {
+      "id": "nagreg",
+      "label": "Kawasan Nagreg",
+      "subtitle": "+848m · PEGUNUNGAN",
+      "worldHalfSize": 120,
+      "driveBoundHalfSize": 116,
+      "stationPlatformPos": { "x": 0, "y": 1, "z": -42, "rotY": 0 },
+      "railZ": -53.5,
+      "spbu": { "id": "spbu_nagreg", "label": "SPBU Jalur Lingkar Nagreg", "x": -66, "z": -14, "doorX": -66, "doorZ": -20.5 },
+      "highwayGates": [
+        {
+          "id": "gate_nagreg_west",
+          "direction": "west",
+          "fromZone": "nagreg",
+          "toZone": "cicalengka",
+          "toLabel": "Cicalengka",
+          "roadLabel": "Jalan Raya Lingkar → Cicalengka",
+          "archPos": { "x": -109, "z": -28 },
+          "triggerCenter": { "x": -112.5, "z": -28 },
+          "triggerRadius": 7.5,
+          "spawnPos": { "x": 99, "y": 0.5, "z": -40, "rotY": -1.5707963 }
+        }
+      ],
+      "roads": [
+        { "id": "ngr_raya", "label": "Jalan Raya Lingkar Nagreg (Antar-Kota)", "hierarchy": "arteri", "points": [[-118, -28], [118, -28]], "width": 10, "sidewalkWidth": 1.5 },
+        { "id": "ngr_stasiun", "label": "Jalan Stasiun Nagreg", "hierarchy": "kolektor", "points": [[-94, -40], [94, -40]], "width": 5, "sidewalkWidth": 1.2 },
+        { "id": "ngr_tengah", "label": "Jalan Kelok Nagreg Tengah", "hierarchy": "kolektor", "points": [[-94, 12], [94, 12]], "width": 8, "sidewalkWidth": 1.5 },
+        { "id": "ngr_lembah", "label": "Jalan Lembah Cikaledong", "hierarchy": "lingkungan", "points": [[-94, 52], [94, 52]], "width": 7, "sidewalkWidth": 1.5 },
+        { "id": "ngr_bukit", "label": "Jalan Wisata Puncak Nagreg", "hierarchy": "lingkungan", "points": [[-94, 90], [94, 90]], "width": 6, "sidewalkWidth": 1.2 },
+        { "id": "ngr_barat_luar", "label": "Jalan Tanjakan Barat", "hierarchy": "kolektor", "points": [[-88, -42], [-88, 93]], "width": 6, "sidewalkWidth": 1.2 },
+        { "id": "ngr_barat", "label": "Jalan Rest Area Barat", "hierarchy": "kolektor", "points": [[-46, -42], [-46, 93]], "width": 6, "sidewalkWidth": 1.2 },
+        { "id": "ngr_stasiun_conn", "label": "Jalan Akses Stasiun Nagreg", "hierarchy": "arteri", "points": [[0, -44], [0, -23]], "width": 8, "sidewalkWidth": 1.5 },
+        { "id": "ngr_pusat_selatan", "label": "Jalan Panorama Nagreg", "hierarchy": "arteri", "points": [[0, 8], [0, 93]], "width": 8, "sidewalkWidth": 1.5 },
+        { "id": "ngr_timur", "label": "Jalan Perkebunan Timur", "hierarchy": "kolektor", "points": [[46, -42], [46, 93]], "width": 6, "sidewalkWidth": 1.2 },
+        { "id": "ngr_timur_luar", "label": "Jalan Lingkar Timur Nagreg", "hierarchy": "kolektor", "points": [[88, -42], [88, 93]], "width": 6, "sidewalkWidth": 1.2 }
+      ],
+      "plazas": [
+        { "id": "ngr_gazebo_plaza", "label": "GAZEBO PUNCAK NAGREG", "x": 0, "z": -10, "width": 22, "depth": 22 }
+      ]
+    }
+  }
+}

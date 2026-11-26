@@ -1,0 +1,89 @@
+{
+  "id": "hunian_kos",
+  "category": "hunian",
+  "displayName": "Kamar Kos Standar",
+  "dimensions": {
+    "width": 7,
+    "depth": 7,
+    "height": 3
+  },
+  "palette": {
+    "wall": "#F5EBD8",
+    "plinth": "#B87842",
+    "floor": "#C7A27A",
+    "ceiling": "#F5EBD8",
+    "accent": "#2E7AC4",
+    "trim": "#744A2D"
+  },
+  "door": {
+    "x": 0,
+    "z": 3.5,
+    "width": 1.35,
+    "height": 2.2
+  },
+  "spawn": {
+    "x": 0,
+    "y": 0.001,
+    "z": 0.9,
+    "rotY": 3.1416
+  },
+  "exitRadius": 1.8,
+  "windows": [
+    {
+      "wall": "north",
+      "offset": 0,
+      "y": 1.75,
+      "width": 1.9,
+      "height": 1.15
+    }
+  ],
+  "props": [
+    {
+      "id": "kasur_kos",
+      "kind": "cot_bed",
+      "x": -2.1,
+      "z": -2,
+      "width": 1.4,
+      "depth": 2.1,
+      "height": 0.75,
+      "color": "#B87842",
+      "accentColor": "#2E7AC4",
+      "collidable": true
+    },
+    {
+      "id": "meja_belajar_kos",
+      "kind": "office_desk",
+      "x": 2.1,
+      "z": -2.4,
+      "width": 1.5,
+      "depth": 0.85,
+      "height": 0.8,
+      "color": "#744A2D",
+      "collidable": true
+    },
+    {
+      "id": "lemari_kos",
+      "kind": "shelf_tall",
+      "x": 2.8,
+      "z": 0.2,
+      "rotY": 1.5708,
+      "width": 1.5,
+      "depth": 0.55,
+      "height": 2,
+      "color": "#B87842",
+      "collidable": true
+    }
+  ],
+  "interactables": [
+    {
+      "id": "istirahat_kos",
+      "action": "kontrakan_rest",
+      "label": "Istirahat & Tidur di Kamar Kos",
+      "x": -1.8,
+      "z": -0.5,
+      "radius": 2.2
+    }
+  ],
+  "staffPoints": [],
+  "npcSpawnPoints": []
+}

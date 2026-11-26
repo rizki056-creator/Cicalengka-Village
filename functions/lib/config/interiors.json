@@ -1,0 +1,733 @@
+{
+    "maxPlayersPerRoomInstance": 16,
+    "buildings": [
+        {
+            "id": "stasiun",
+            "name": "Stasiun Cicalengka",
+            "category": "layanan_publik",
+            "templateId": "stasiun_hall",
+            "locationId": "stasiun",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "loket_tiket",
+            "name": "Loket & Ruang Tunggu Stasiun",
+            "category": "layanan_publik",
+            "templateId": "stasiun_hall",
+            "locationId": "loket_tiket",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "station_rancaekek",
+            "name": "Stasiun Rancaekek",
+            "category": "layanan_publik",
+            "templateId": "stasiun_hall",
+            "locationId": "station_rancaekek",
+            "zone": "rancaekek",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "station_bandung",
+            "name": "Stasiun Bandung",
+            "category": "layanan_publik",
+            "templateId": "stasiun_hall",
+            "locationId": "station_bandung",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "station_nagreg",
+            "name": "Stasiun Nagreg",
+            "category": "layanan_publik",
+            "templateId": "stasiun_hall",
+            "locationId": "station_nagreg",
+            "zone": "nagreg",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "puskesmas",
+            "name": "Puskesmas Cicalengka",
+            "category": "layanan_publik",
+            "templateId": "klinik",
+            "locationId": "puskesmas",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "klinik_swasta",
+            "name": "Klinik Sehat Pratama",
+            "category": "layanan_publik",
+            "templateId": "klinik",
+            "locationId": "klinik_swasta",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "bank",
+            "name": "Bank Priangan Cicalengka",
+            "category": "layanan_publik",
+            "templateId": "bank",
+            "locationId": "bank",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "kantor_desa",
+            "name": "Kantor Desa & Loket Samsat Cicalengka",
+            "category": "layanan_publik",
+            "templateId": "kantor_pemerintah",
+            "locationId": "kantor_desa",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "kantor_agen",
+            "name": "Kantor Agen Properti & KPR",
+            "category": "layanan_publik",
+            "templateId": "kantor_pemerintah",
+            "locationId": "kantor_agen",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "polsek",
+            "name": "Polsek Cicalengka",
+            "category": "layanan_publik",
+            "templateId": "kantor_polisi_dengan_sel",
+            "locationId": "polsek",
+            "zone": "cicalengka",
+            "accessRule": "police_cell_restricted",
+            "maxCapacity": 14
+        },
+        {
+            "id": "sekolah",
+            "name": "Balai Kursus & Sekolah Cicalengka",
+            "category": "layanan_publik",
+            "templateId": "kelas",
+            "locationId": "sekolah",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "school_bandung",
+            "name": "SDN Harapan Bandung",
+            "category": "layanan_publik",
+            "templateId": "kelas",
+            "locationId": "school_bandung",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "penampungan",
+            "name": "Balai Penampungan Warga",
+            "category": "layanan_publik",
+            "templateId": "penampungan",
+            "locationId": "penampungan",
+            "zone": "cicalengka",
+            "accessRule": "scheduled",
+            "openHoursSource": "housing.homelessSettings.shelter",
+            "maxCapacity": 16
+        },
+        {
+            "id": "bath_mck",
+            "name": "MCK Umum Alun-Alun",
+            "category": "layanan_publik",
+            "templateId": "mck",
+            "locationId": "bath_mck",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 10
+        },
+        {
+            "id": "warung",
+            "name": "Warung Nasi Teh Neng",
+            "category": "perdagangan",
+            "templateId": "toko_kecil",
+            "locationId": "warung",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "toko_mebel",
+            "name": "Toko Mebel Jaya",
+            "category": "perdagangan",
+            "templateId": "toko_kecil",
+            "locationId": "toko_mebel",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "minimarket",
+            "name": "Minimarket Cicalengka",
+            "category": "perdagangan",
+            "templateId": "minimarket",
+            "locationId": "minimarket",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "pasar",
+            "name": "Pasar Baru Cicalengka",
+            "category": "perdagangan",
+            "templateId": "pasar_lorong",
+            "locationId": "pasar",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "pasar_grosir",
+            "name": "Pasar Grosir Induk",
+            "category": "perdagangan",
+            "templateId": "pasar_lorong",
+            "locationId": "pasar_grosir",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "balai_lelang",
+            "name": "Balai Lelang Kota",
+            "category": "perdagangan",
+            "templateId": "pasar_lorong",
+            "locationId": "balai_lelang",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "dealer_motor_baru",
+            "name": "Dealer Motor Siliwangi Baru",
+            "category": "perdagangan",
+            "templateId": "showroom",
+            "locationId": "dealer_motor_baru",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "lapak_motor_bekas",
+            "name": "Lapak Motor Bekas Kang Ujang",
+            "category": "perdagangan",
+            "templateId": "showroom",
+            "locationId": "lapak_motor_bekas",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "showroom_mobil_baru",
+            "name": "Showroom Mobil Priangan Baru",
+            "category": "perdagangan",
+            "templateId": "showroom",
+            "locationId": "showroom_mobil_baru",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "showroom_mobil_bekas",
+            "name": "Showroom Mobil Bekas Jaya",
+            "category": "perdagangan",
+            "templateId": "showroom",
+            "locationId": "showroom_mobil_bekas",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "bengkel_umum",
+            "name": "Bengkel Resmi Priangan",
+            "category": "perdagangan",
+            "templateId": "bengkel",
+            "locationId": "bengkel_umum",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "kontrakan_1",
+            "name": "Kontrakan Pak Ujang",
+            "category": "hunian",
+            "templateId": "hunian_kontrakan",
+            "locationId": "kontrakan_1",
+            "zone": "cicalengka",
+            "accessRule": "owner_tenant",
+            "maxCapacity": 8
+        },
+        {
+            "id": "kontrakan_2",
+            "name": "Kontrakan Teh Ani",
+            "category": "hunian",
+            "templateId": "hunian_kontrakan",
+            "locationId": "kontrakan_2",
+            "zone": "cicalengka",
+            "accessRule": "owner_tenant",
+            "maxCapacity": 8
+        },
+        {
+            "id": "kontrakan_3",
+            "name": "Kontrakan Babakan 3",
+            "category": "hunian",
+            "templateId": "hunian_kontrakan",
+            "locationId": "kontrakan_3",
+            "zone": "cicalengka",
+            "accessRule": "owner_tenant",
+            "maxCapacity": 8
+        },
+        {
+            "id": "kontrakan_4",
+            "name": "Kontrakan Mang Dedi",
+            "category": "hunian",
+            "templateId": "hunian_kontrakan",
+            "locationId": "kontrakan_4",
+            "zone": "cicalengka",
+            "accessRule": "owner_tenant",
+            "maxCapacity": 8
+        },
+        {
+            "id": "kontrakan_5",
+            "name": "Kontrakan Bu Haji",
+            "category": "hunian",
+            "templateId": "hunian_kontrakan",
+            "locationId": "kontrakan_5",
+            "zone": "cicalengka",
+            "accessRule": "owner_tenant",
+            "maxCapacity": 8
+        },
+        {
+            "id": "pabrik_reserved",
+            "name": "Pabrik Tekstil Cicalengka Utara",
+            "category": "industri",
+            "templateId": "pabrik",
+            "locationId": "pabrik_reserved",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "factory_rancaekek",
+            "name": "PT Tekstil Rancaekek",
+            "category": "industri",
+            "templateId": "pabrik",
+            "locationId": "factory_rancaekek",
+            "zone": "rancaekek",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "masjid_reserved",
+            "name": "Masjid Agung Cicalengka",
+            "category": "ibadah",
+            "templateId": "masjid",
+            "locationId": "masjid_reserved",
+            "zone": "cicalengka",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "gedung_sate",
+            "name": "Gedung Sate Bandung",
+            "category": "layanan_publik",
+            "templateId": "kantor_pemerintah",
+            "locationId": "gedung_sate",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "koridor_braga",
+            "name": "Koridor Braga Kafe & Galeri",
+            "category": "perdagangan",
+            "templateId": "toko_kecil",
+            "locationId": "koridor_braga",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "plaza_cibiru",
+            "name": "Plaza Cibiru",
+            "category": "perdagangan",
+            "templateId": "minimarket",
+            "locationId": "plaza_cibiru",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "soekarno_hatta",
+            "name": "Kantor & Bisnis Soekarno-Hatta",
+            "category": "layanan_publik",
+            "templateId": "kantor_pemerintah",
+            "locationId": "soekarno_hatta",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "antapani_square",
+            "name": "Antapani Square Bandung",
+            "category": "perdagangan",
+            "templateId": "minimarket",
+            "locationId": "antapani_square",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "kuliner_buah_batu",
+            "name": "Kuliner Buah Batu Bandung",
+            "category": "perdagangan",
+            "templateId": "toko_kecil",
+            "locationId": "kuliner_buah_batu",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "klinik_bandung",
+            "name": "Klinik Medika Bandung",
+            "category": "layanan_publik",
+            "templateId": "klinik",
+            "locationId": "klinik_bandung",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "bank_bandung",
+            "name": "Bank Priangan Bandung",
+            "category": "layanan_publik",
+            "templateId": "bank",
+            "locationId": "bank_bandung",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "bengkel_bandung",
+            "name": "Bengkel Asia-Afrika Bandung",
+            "category": "perdagangan",
+            "templateId": "bengkel",
+            "locationId": "bengkel_bandung",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "gudang_ekspedisi_rancaekek",
+            "name": "Gudang Ekspedisi Timur Rancaekek",
+            "category": "industri",
+            "templateId": "pabrik",
+            "locationId": "gudang_ekspedisi_rancaekek",
+            "zone": "rancaekek",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "ruko_dangdeur",
+            "name": "Ruko Dangdeur Rancaekek",
+            "category": "perdagangan",
+            "templateId": "minimarket",
+            "locationId": "ruko_dangdeur",
+            "zone": "rancaekek",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "perumahan_kencana",
+            "name": "Kantor Layanan Perumahan Kencana",
+            "category": "layanan_publik",
+            "templateId": "kantor_pemerintah",
+            "locationId": "perumahan_kencana",
+            "zone": "rancaekek",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "warung_kencana",
+            "name": "Warung Kencana Rancaekek",
+            "category": "perdagangan",
+            "templateId": "toko_kecil",
+            "locationId": "warung_kencana",
+            "zone": "rancaekek",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "klinik_rancaekek",
+            "name": "Puskesmas Rancaekek",
+            "category": "layanan_publik",
+            "templateId": "klinik",
+            "locationId": "klinik_rancaekek",
+            "zone": "rancaekek",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "bank_rancaekek",
+            "name": "Bank Priangan Rancaekek",
+            "category": "layanan_publik",
+            "templateId": "bank",
+            "locationId": "bank_rancaekek",
+            "zone": "rancaekek",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "bengkel_rancaekek",
+            "name": "Bengkel Industri Rancaekek",
+            "category": "perdagangan",
+            "templateId": "bengkel",
+            "locationId": "bengkel_rancaekek",
+            "zone": "rancaekek",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "rest_area_nagreg",
+            "name": "Rest Area & Warung Nagreg",
+            "category": "perdagangan",
+            "templateId": "toko_kecil",
+            "locationId": "rest_area_nagreg",
+            "zone": "nagreg",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "gardu_pandang_nagreg",
+            "name": "Pos Wisata Gardu Pandang Nagreg",
+            "category": "layanan_publik",
+            "templateId": "kantor_pemerintah",
+            "locationId": "gardu_pandang_nagreg",
+            "zone": "nagreg",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "puskesmas_nagreg",
+            "name": "Puskesmas Nagreg",
+            "category": "layanan_publik",
+            "templateId": "klinik",
+            "locationId": "puskesmas_nagreg",
+            "zone": "nagreg",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "bengkel_nagreg",
+            "name": "Bengkel Touring Nagreg",
+            "category": "perdagangan",
+            "templateId": "bengkel",
+            "locationId": "bengkel_nagreg",
+            "zone": "nagreg",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "kios_oleh_oleh_nagreg",
+            "name": "Kios Oleh-Oleh & Kopi Sunda Nagreg",
+            "category": "perdagangan",
+            "templateId": "minimarket",
+            "locationId": "kios_oleh_oleh_nagreg",
+            "zone": "nagreg",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "bank_nagreg",
+            "name": "Bank Priangan Nagreg",
+            "category": "layanan_publik",
+            "templateId": "bank",
+            "locationId": "bank_nagreg",
+            "zone": "nagreg",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "pvj_mall_bandung",
+            "name": "PVJ Mall Bandung",
+            "category": "perdagangan",
+            "templateId": "minimarket",
+            "locationId": "pvj_mall_bandung",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 20
+        },
+        {
+            "id": "pasteur_mart",
+            "name": "Pasteur Mart 24H",
+            "category": "perdagangan",
+            "templateId": "minimarket",
+            "locationId": "pasteur_mart",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "pasar_kosambi_bandung",
+            "name": "Pasar Kosambi Bandung",
+            "category": "perdagangan",
+            "templateId": "pasar_lorong",
+            "locationId": "pasar_kosambi_bandung",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 18
+        },
+        {
+            "id": "masjid_raya_bandung",
+            "name": "Masjid Raya Bandung",
+            "category": "layanan_publik",
+            "templateId": "masjid",
+            "locationId": "masjid_raya_bandung",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 24
+        },
+        {
+            "id": "balai_kota_bandung",
+            "name": "Balai Kota Bandung",
+            "category": "layanan_publik",
+            "templateId": "kantor_pemerintah",
+            "locationId": "balai_kota_bandung",
+            "zone": "bandung",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "minimarket_rancaekek",
+            "name": "Rancaekek Mart 24H",
+            "category": "perdagangan",
+            "templateId": "minimarket",
+            "locationId": "minimarket_rancaekek",
+            "zone": "rancaekek",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "kecamatan_rancaekek",
+            "name": "Kantor Kecamatan Rancaekek",
+            "category": "layanan_publik",
+            "templateId": "kantor_pemerintah",
+            "locationId": "kecamatan_rancaekek",
+            "zone": "rancaekek",
+            "accessRule": "public",
+            "maxCapacity": 14
+        },
+        {
+            "id": "masjid_rancaekek",
+            "name": "Masjid Agung Rancaekek",
+            "category": "layanan_publik",
+            "templateId": "masjid",
+            "locationId": "masjid_rancaekek",
+            "zone": "rancaekek",
+            "accessRule": "public",
+            "maxCapacity": 20
+        },
+        {
+            "id": "minimarket_nagreg",
+            "name": "Nagreg Mart Wisata",
+            "category": "perdagangan",
+            "templateId": "minimarket",
+            "locationId": "minimarket_nagreg",
+            "zone": "nagreg",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "masjid_nagreg",
+            "name": "Masjid Al-Hidayah Nagreg",
+            "category": "layanan_publik",
+            "templateId": "masjid",
+            "locationId": "masjid_nagreg",
+            "zone": "nagreg",
+            "accessRule": "public",
+            "maxCapacity": 18
+        },
+        {
+            "id": "pasar_wisata_nagreg",
+            "name": "Pasar Wisata Nagreg",
+            "category": "perdagangan",
+            "templateId": "pasar_lorong",
+            "locationId": "pasar_wisata_nagreg",
+            "zone": "nagreg",
+            "accessRule": "public",
+            "maxCapacity": 16
+        },
+        {
+            "id": "pos_terpadu_nagreg",
+            "name": "Pos Terpadu Nagreg",
+            "category": "layanan_publik",
+            "templateId": "kantor_pemerintah",
+            "locationId": "pos_terpadu_nagreg",
+            "zone": "nagreg",
+            "accessRule": "public",
+            "maxCapacity": 14
+        }
+    ],
+    "exteriorOnlyObjects": [
+        {
+            "id": "pos_kurir",
+            "name": "Pos Kurir Cicalengka",
+            "reason": "Loket dispatch & muat paket outdoor langsung ke motor/pickup kurir tanpa perlu ruang tertutup terpisah."
+        },
+        {
+            "id": "atm_stasiun",
+            "name": "ATM Stasiun Cicalengka",
+            "reason": "Anjungan tunai mandiri berdiri sendiri di trotoar stasiun untuk akses cepat."
+        },
+        {
+            "id": "atm_alun",
+            "name": "ATM Alun-Alun Cicalengka",
+            "reason": "Anjungan tunai mandiri berdiri sendiri di tepi alun-alun."
+        },
+        {
+            "id": "atm_pasar",
+            "name": "ATM Pasar Cicalengka",
+            "reason": "Anjungan tunai mandiri berdiri sendiri di area depan pasar."
+        },
+        {
+            "id": "pangkalan_ojek",
+            "name": "Pangkalan CikOjek Stasiun",
+            "reason": "Pangkalan tunggu terbuka di pinggir jalan stasiun."
+        },
+        {
+            "id": "terminal_angkot",
+            "name": "Terminal & Halte Stasiun",
+            "reason": "Halte pemberhentian terbuka untuk naik-turun angkutan."
+        },
+        {
+            "id": "emperan_stasiun",
+            "name": "Emperan Teras Stasiun",
+            "reason": "Bangku emperan terbuka di teras luar stasiun."
+        },
+        {
+            "id": "emperan_pasar",
+            "name": "Teras Emperan Pasar",
+            "reason": "Area emperan terbuka di depan ruko pasar."
+        },
+        {
+            "id": "spbu_cicalengka",
+            "name": "SPBU & Stasiun Cas Cicalengka",
+            "reason": "Kanopi pengisian BBM & stasiun pengisian EV terbuka agar kendaraan dapat langsung masuk area pompa."
+        }
+    ]
+}

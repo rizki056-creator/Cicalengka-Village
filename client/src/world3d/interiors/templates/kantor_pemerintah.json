@@ -1,0 +1,170 @@
+{
+  "id": "kantor_pemerintah",
+  "category": "layanan_publik",
+  "displayName": "Kantor Pelayanan & Administrasi",
+  "dimensions": {
+    "width": 11,
+    "depth": 9,
+    "height": 3.5
+  },
+  "palette": {
+    "wall": "#F5EBD8",
+    "plinth": "#9A9590",
+    "floor": "#D4C3AD",
+    "ceiling": "#F5EBD8",
+    "accent": "#28644B",
+    "trim": "#F2BC2E"
+  },
+  "door": {
+    "x": 0,
+    "z": 4.5,
+    "width": 1.8,
+    "height": 2.35
+  },
+  "spawn": {
+    "x": 0,
+    "y": 0.001,
+    "z": 1.85,
+    "rotY": 3.1416
+  },
+  "exitRadius": 2.1,
+  "windows": [
+    {
+      "wall": "north",
+      "offset": 0,
+      "y": 1.85,
+      "width": 2.6,
+      "height": 1.25
+    },
+    {
+      "wall": "west",
+      "offset": 0,
+      "y": 1.85,
+      "width": 2.1,
+      "height": 1.2
+    }
+  ],
+  "props": [
+    {
+      "id": "meja_pelayanan",
+      "kind": "counter_desk",
+      "x": -2,
+      "z": -2.4,
+      "width": 3.2,
+      "depth": 0.95,
+      "height": 1.05,
+      "color": "#28644B",
+      "accentColor": "#F2BC2E",
+      "collidable": true,
+      "label": "Pelayanan"
+    },
+    {
+      "id": "meja_samsat_kpr",
+      "kind": "office_desk",
+      "x": 3.1,
+      "z": -1.8,
+      "width": 2.1,
+      "depth": 1,
+      "height": 0.85,
+      "color": "#B87842",
+      "accentColor": "#28644B",
+      "collidable": true
+    },
+    {
+      "id": "rak_arsip_1",
+      "kind": "shelf_tall",
+      "x": -4.6,
+      "z": -3.5,
+      "width": 1.6,
+      "depth": 0.55,
+      "height": 2.1,
+      "color": "#744A2D",
+      "collidable": true
+    },
+    {
+      "id": "rak_arsip_2",
+      "kind": "shelf_tall",
+      "x": 4.6,
+      "z": -3.5,
+      "width": 1.6,
+      "depth": 0.55,
+      "height": 2.1,
+      "color": "#744A2D",
+      "collidable": true
+    },
+    {
+      "id": "bendera_ruangan",
+      "kind": "flag_stand",
+      "x": 2.2,
+      "z": -3.7,
+      "width": 0.45,
+      "depth": 0.45,
+      "height": 2.4,
+      "color": "#E13630",
+      "accentColor": "#F7F6F2",
+      "collidable": true
+    },
+    {
+      "id": "bangku_warga",
+      "kind": "bench",
+      "x": -2,
+      "z": 0.7,
+      "width": 2.2,
+      "depth": 0.75,
+      "height": 0.85,
+      "color": "#B87842",
+      "collidable": true
+    },
+    {
+      "id": "pot_kantor",
+      "kind": "plant_pot",
+      "x": 4.4,
+      "z": 3.1,
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 1.1,
+      "color": "#BD532D",
+      "accentColor": "#69AD3B",
+      "collidable": true
+    }
+  ],
+  "interactables": [
+    {
+      "id": "loket_utama",
+      "action": "gov_main",
+      "label": "Loket Pelayanan Utama",
+      "x": -2,
+      "z": -1.25,
+      "radius": 2.5
+    },
+    {
+      "id": "loket_kedua",
+      "action": "gov_secondary",
+      "label": "Loket Administrasi Tambahan",
+      "x": 3,
+      "z": -0.65,
+      "radius": 2.4
+    }
+  ],
+  "staffPoints": [
+    {
+      "x": -2,
+      "z": -3.2,
+      "rotY": 0,
+      "role": "Aparat Pelayanan"
+    },
+    {
+      "x": 3.1,
+      "z": -2.6,
+      "rotY": 0,
+      "role": "Petugas Administrasi"
+    }
+  ],
+  "npcSpawnPoints": [
+    {
+      "x": -2,
+      "z": 1.5,
+      "rotY": 3.14
+    }
+  ]
+}

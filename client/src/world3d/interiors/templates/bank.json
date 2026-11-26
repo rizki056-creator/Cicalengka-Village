@@ -1,0 +1,169 @@
+{
+  "id": "bank",
+  "category": "layanan_publik",
+  "displayName": "Bank Priangan",
+  "dimensions": {
+    "width": 11.5,
+    "depth": 9,
+    "height": 3.8
+  },
+  "palette": {
+    "wall": "#F5EBD8",
+    "plinth": "#9A9590",
+    "floor": "#D4C3AD",
+    "ceiling": "#F5EBD8",
+    "accent": "#1F5FC4",
+    "trim": "#F2BC2E"
+  },
+  "door": {
+    "x": 0,
+    "z": 4.5,
+    "width": 1.8,
+    "height": 2.4
+  },
+  "spawn": {
+    "x": 0,
+    "y": 0.001,
+    "z": 1.85,
+    "rotY": 3.1416
+  },
+  "exitRadius": 2.1,
+  "windows": [
+    {
+      "wall": "west",
+      "offset": -0.5,
+      "y": 1.85,
+      "width": 2.4,
+      "height": 1.3
+    },
+    {
+      "wall": "east",
+      "offset": -0.5,
+      "y": 1.85,
+      "width": 2.4,
+      "height": 1.3
+    }
+  ],
+  "props": [
+    {
+      "id": "loket_teller",
+      "kind": "teller_booth",
+      "x": -1.4,
+      "z": -2.8,
+      "width": 4.2,
+      "depth": 1.1,
+      "height": 2.25,
+      "color": "#1F5FC4",
+      "accentColor": "#F2BC2E",
+      "collidable": true,
+      "label": "Teller"
+    },
+    {
+      "id": "pintu_brankas",
+      "kind": "vault_door",
+      "x": 3.6,
+      "z": -4.25,
+      "width": 1.9,
+      "depth": 0.35,
+      "height": 2.4,
+      "color": "#9198A2",
+      "accentColor": "#F2BC2E",
+      "collidable": true
+    },
+    {
+      "id": "meja_kpr",
+      "kind": "office_desk",
+      "x": 3.3,
+      "z": -0.6,
+      "width": 2,
+      "depth": 1,
+      "height": 0.85,
+      "color": "#B87842",
+      "accentColor": "#1F5FC4",
+      "collidable": true,
+      "label": "Meja KPR"
+    },
+    {
+      "id": "atm_dalam",
+      "kind": "atm_kiosk",
+      "x": -4.7,
+      "z": 1.9,
+      "width": 0.9,
+      "depth": 0.8,
+      "height": 1.9,
+      "color": "#1F5FC4",
+      "accentColor": "#F2BC2E",
+      "collidable": true
+    },
+    {
+      "id": "bangku_tunggu",
+      "kind": "bench",
+      "x": -1.4,
+      "z": 0.6,
+      "width": 2.4,
+      "depth": 0.75,
+      "height": 0.85,
+      "color": "#744A2D",
+      "collidable": true
+    },
+    {
+      "id": "pot_bank",
+      "kind": "plant_pot",
+      "x": 4.7,
+      "z": 3.2,
+      "width": 0.6,
+      "depth": 0.6,
+      "height": 1.15,
+      "color": "#BD532D",
+      "accentColor": "#69AD3B",
+      "collidable": true
+    }
+  ],
+  "interactables": [
+    {
+      "id": "teller_bank",
+      "action": "bank",
+      "label": "Loket Teller & Kredit Bank",
+      "x": -1.4,
+      "z": -1.5,
+      "radius": 2.5
+    },
+    {
+      "id": "meja_kpr_desk",
+      "action": "apply_mortgage",
+      "label": "Meja Pengajuan KPR & Asuransi",
+      "x": 3.2,
+      "z": 0.5,
+      "radius": 2.3
+    },
+    {
+      "id": "atm_internal",
+      "action": "atm",
+      "label": "Mesin ATM Dalam Bank",
+      "x": -3.8,
+      "z": 1.9,
+      "radius": 2
+    }
+  ],
+  "staffPoints": [
+    {
+      "x": -1.4,
+      "z": -3.55,
+      "rotY": 0,
+      "role": "Teller Bank"
+    },
+    {
+      "x": 3.3,
+      "z": -1.3,
+      "rotY": 0,
+      "role": "Analis Kredit & KPR"
+    }
+  ],
+  "npcSpawnPoints": [
+    {
+      "x": -1.4,
+      "z": 1.4,
+      "rotY": 3.14
+    }
+  ]
+}

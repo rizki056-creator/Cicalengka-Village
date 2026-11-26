@@ -1,0 +1,729 @@
+{
+  "affinityGainCooldownMs": 60000,
+  "maxAffinityDeltaPerChoice": 4,
+  "memoryRetentionDays": 30,
+  "maxFlagsPerNpcMemory": 24,
+  "maxSummaryChars": 280,
+  "roleTrees": {
+    "polisi_patroli": {
+      "id": "tree_polisi_patroli",
+      "rootNodeId": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "text": "Selamat bertugas di Cicalengka, {playerName}. Ada laporan atau yang ingin ditanyakan seputar keamanan?",
+          "textVariants": [
+            "Wilujeng {timeOfDay}, {playerName}. Situasi di {zoneTag} terpantau kondusif, ada yang perlu dibantu?",
+            "Siap {playerName}, saya sedang {npcActivity} di sekitar {zoneTag}. Ada informasi penting untuk Polsek?",
+            "Hati-hati di jalan {playerName}, cuaca hari ini {weatherLabel}. Ada keperluan dengan patroli?"
+          ],
+          "conditionalTexts": [
+            {
+              "condition": { "minWanted": 1 },
+              "text": "Sebentar, {playerName}. Data Polsek mencatat kamu sedang dalam pantauan (Wanted). Sebaiknya segera selesaikan denda atau urusan hukummu."
+            },
+            {
+              "condition": { "minAffinity": 75, "maxWanted": 0 },
+              "text": "Eh, {playerName}! Mitra siskamling andalan kita. Gimana kabar sekitar {zoneTag} hari ini?"
+            }
+          ],
+          "choices": [
+            {
+              "id": "c_tanya_keamanan",
+              "label": "Bagaimana kondisi keamanan & titik CCTV hari ini?",
+              "nextNodeId": "info_cctv",
+              "effects": { "affinityDelta": 1, "summaryNote": "Menanyakan titik aman & patroli" }
+            },
+            {
+              "id": "c_tips_hukum",
+              "label": "Bagaimana cara melapor kalau melihat pencurian?",
+              "nextNodeId": "info_lapor",
+              "effects": { "setFlags": ["tahu_prosedur_polsek"] }
+            },
+            {
+              "id": "c_hujan_patroli",
+              "label": "Hujan begini patroli tetap keliling, Pak/Bu?",
+              "nextNodeId": "hujan_jawab",
+              "condition": { "weather": ["hujan", "mendung"] },
+              "effects": { "affinityDelta": 2, "setFlags": ["peduli_petugas"] }
+            },
+            {
+              "id": "c_partner_polisi",
+              "label": "Koordinasi tugas antar sesama anggota Kepolisian",
+              "nextNodeId": "koordinasi_polisi",
+              "condition": { "requiredJobIds": ["polisi"] },
+              "effects": { "affinityDelta": 2, "setFlags": ["rekan_patroli"] }
+            },
+            {
+              "id": "c_buka_polsek",
+              "label": "Saya mau urus denda / jaminan di Panel Hukum",
+              "nextNodeId": null,
+              "effects": { "uiHint": "law_panel" }
+            },
+            {
+              "id": "c_pamit",
+              "label": "Terima kasih, lanjutkan patrolinya.",
+              "nextNodeId": "tutup"
+            }
+          ]
+        },
+        "info_cctv": {
+          "id": "info_cctv",
+          "text": "Titik rawan seperti Alun-Alun, Stasiun, dan Pasar Grosir terpasang CCTV aktif. Malam hari penjagaan diperketat agar warga nyaman beristirahat.",
+          "choices": [
+            {
+              "id": "c_cctv_tips",
+              "label": "Bagaimana cara melindungi rumah saya sendiri?",
+              "nextNodeId": "info_proteksi"
+            },
+            {
+              "id": "c_cctv_back",
+              "label": "Kembali ke topik awal",
+              "nextNodeId": "root"
+            }
+          ]
+        },
+        "info_proteksi": {
+          "id": "info_proteksi",
+          "text": "Pasang kunci ganda, alarm, atau sewa satpam dan asuransi properti. Kalau ada insiden, bukti tercatat otomatis untuk klaim.",
+          "choices": [
+            { "id": "c_prot_back", "label": "Siap, mengerti.", "nextNodeId": "root" }
+          ]
+        },
+        "info_lapor": {
+          "id": "info_lapor",
+          "text": "Segera catat lokasi dan datangi anggota patroli atau buka Panel Hukum Polsek. Pelapor yang jujur membantu menaikkan reputasi lingkungan.",
+          "choices": [
+            {
+              "id": "c_lapor_panel",
+              "label": "Buka Panel Hukum sekarang",
+              "nextNodeId": null,
+              "effects": { "uiHint": "law_panel" }
+            },
+            { "id": "c_lapor_back", "label": "Terima kasih infonya.", "nextNodeId": "root" }
+          ]
+        },
+        "hujan_jawab": {
+          "id": "hujan_jawab",
+          "text": "Betul, jas hujan sudah disiapkan di pos. Justru saat hujan, pengendara motor dan lalu lintas stasiun harus ekstra hati-hati.",
+          "choices": [
+            { "id": "c_hujan_back", "label": "Tetap semangat bertugas!", "nextNodeId": "root" }
+          ]
+        },
+        "koordinasi_polisi": {
+          "id": "koordinasi_polisi",
+          "text": "Mantap rekan! Pastikan setiap penindakan disertai bukti sah, karena Unit Propam mengaudit seluruh tindakan lapangan.",
+          "choices": [
+            { "id": "c_pol_back", "label": "Siap laksanakan.", "nextNodeId": "root" }
+          ]
+        },
+        "tutup": {
+          "id": "tutup",
+          "text": "Mangga, hati-hati di jalan dan jaga ketertiban Cicalengka.",
+          "endDialogue": true,
+          "choices": []
+        }
+      }
+    },
+    "polisi_atasan": {
+      "id": "tree_polisi_atasan",
+      "rootNodeId": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "text": "Saya Kompol Hendar dari Propam. Setiap penegakan hukum di Cicalengka wajib transparan dan berdasar bukti.",
+          "textVariants": [
+            "Selamat {timeOfDay}, {playerName}. Propam memantau profesionalitas seluruh anggota di lapangan.",
+            "Ada keluhan soal penindakan atau ingin berkonsultasi mengenai prosedur hukum, {playerName}?"
+          ],
+          "choices": [
+            {
+              "id": "c_propam_audit",
+              "label": "Bagaimana mekanisme audit & banding warga?",
+              "nextNodeId": "audit_info",
+              "effects": { "affinityDelta": 1 }
+            },
+            {
+              "id": "c_propam_panel",
+              "label": "Buka Panel Hukum & Audit Polsek",
+              "nextNodeId": null,
+              "effects": { "uiHint": "law_panel" }
+            },
+            { "id": "c_propam_bye", "label": "Permisi, Komandan.", "nextNodeId": "tutup" }
+          ]
+        },
+        "audit_info": {
+          "id": "audit_info",
+          "text": "Warga bisa mengajukan banding bila merasa ditilang atau ditahan tanpa bukti kuat. Anggota yang menyalahgunakan wewenang langsung dikenai sanksi.",
+          "choices": [
+            { "id": "c_audit_back", "label": "Jelas, terima kasih.", "nextNodeId": "root" }
+          ]
+        },
+        "tutup": {
+          "id": "tutup",
+          "text": "Jaga nama baik lingkungan kita.",
+          "endDialogue": true,
+          "choices": []
+        }
+      }
+    },
+    "pedagang": {
+      "id": "tree_pedagang",
+      "rootNodeId": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "text": "Mangga mampir, {playerName}! Lagi cari makan hangat atau ngobrol kabar warga sekitar?",
+          "textVariants": [
+            "Wilujeng {timeOfDay}, {playerName}! Dagangan baru matang, mau pesan apa hari ini?",
+            "Wah {playerName} lewat juga ke warung! Cuaca {weatherLabel} begini enaknya minum yang hangat-hangat."
+          ],
+          "conditionalTexts": [
+            {
+              "condition": { "requiredFlags": ["pelanggan_setia"] },
+              "text": "Eh pelanggan setia {playerName}! Seperti biasa, menu spesial warung siap disajikan kapan saja."
+            },
+            {
+              "condition": { "requiredQuestStatus": { "questId": "q_antar_kopi_polsek", "status": "active" } },
+              "text": "Oh iya {playerName}, kopi pesanannya jangan lupa diantar hangat-hangat ke Briptu Rina di Polsek ya!"
+            }
+          ],
+          "choices": [
+            {
+              "id": "c_kabar_warung",
+              "label": "Gimana ramainya pembeli hari ini?",
+              "nextNodeId": "kabar_pasar",
+              "effects": { "affinityDelta": 2, "setFlags": ["pelanggan_setia"], "summaryNote": "Mengobrol akrab di warung" }
+            },
+            {
+              "id": "c_tips_hemat",
+              "label": "Ada tips hemat hidup merantau di Cicalengka?",
+              "nextNodeId": "tips_hemat"
+            },
+            {
+              "id": "c_pagi_sarapan",
+              "label": "Menu andalan pagi ini apa saja?",
+              "nextNodeId": "menu_pagi",
+              "condition": { "timeOfDay": ["pagi"] },
+              "effects": { "affinityDelta": 1 }
+            },
+            {
+              "id": "c_rumor_pasar",
+              "label": "Dengar info ekonomi & kejadian terbaru",
+              "nextNodeId": "info_rumor",
+              "effects": { "actionTrigger": "ask_rumor" }
+            },
+            { "id": "c_tutup", "label": "Nanti saya mampir lagi ya.", "nextNodeId": "tutup" }
+          ]
+        },
+        "kabar_pasar": {
+          "id": "kabar_pasar",
+          "text": "Alhamdulillah, pas jam berangkat kerja sama sore pulang kereta selalu ramai! Kalau kamu punya usaha sendiri, pastikan stok tidak kosong dan harga bersaing.",
+          "choices": [
+            { "id": "c_kabar_back", "label": "Sip, semoga makin laris!", "nextNodeId": "root" }
+          ]
+        },
+        "tips_hemat": {
+          "id": "tips_hemat",
+          "text": "Catat pengeluaran harian, jangan lupa bayar sewa atau tagihan listrik sebelum jatuh tempo, dan simpan sebagian gaji ke tabungan Bank Priangan.",
+          "choices": [
+            { "id": "c_tips_back", "label": "Saran yang bagus!", "nextNodeId": "root" }
+          ]
+        },
+        "menu_pagi": {
+          "id": "menu_pagi",
+          "text": "Nasi telur hangat sama kopi tubruk paling laris buat bekal kerja pagi. Kamu bisa langsung beli di menu Pilihan Cepat!",
+          "choices": [
+            { "id": "c_pagi_back", "label": "Oke, saya lihat menunya.", "nextNodeId": "root" }
+          ]
+        },
+        "info_rumor": {
+          "id": "info_rumor",
+          "text": "Katanya harga barang di pasar dinamis mengikuti stok warga, jadi pintar-pintar atur kulakan barang ya.",
+          "choices": [
+            { "id": "c_rumor_back", "label": "Menarik infonya.", "nextNodeId": "root" }
+          ]
+        },
+        "tutup": {
+          "id": "tutup",
+          "text": "Hatur nuhun sudah mampir, {playerName}!",
+          "endDialogue": true,
+          "choices": []
+        }
+      }
+    },
+    "pedagang_grosir": {
+      "id": "tree_pedagang_grosir",
+      "rootNodeId": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "text": "Selamat datang di Grosir Timur, {playerName}! Mau belanja stok sembako atau material bangunan?",
+          "textVariants": [
+            "Mangga {playerName}, gudang grosir penuh dengan beras, semen, bata, dan bahan bangunan hari ini.",
+            "Wilujeng {timeOfDay}, {playerName}. Butuh pasokan grosir untuk toko atau proyek konstruksi?"
+          ],
+          "choices": [
+            {
+              "id": "c_tanya_material",
+              "label": "Material apa saja yang wajib untuk bangun rumah?",
+              "nextNodeId": "info_material",
+              "effects": { "affinityDelta": 1, "setFlags": ["tahu_material_grosir"] }
+            },
+            {
+              "id": "c_tanya_kulak",
+              "label": "Bagaimana cara usaha warung cepat untung?",
+              "nextNodeId": "tips_kulak",
+              "effects": { "affinityDelta": 1 }
+            },
+            { "id": "c_tutup", "label": "Terima kasih, Mang.", "nextNodeId": "tutup" }
+          ]
+        },
+        "info_material": {
+          "id": "info_material",
+          "text": "Minimal siapkan semen sak, bata merah, kayu, genteng, dan cat tembok sebelum lapor ke Mandor Budi untuk mulai pondasi.",
+          "choices": [
+            { "id": "c_mat_back", "label": "Siap, saya siapkan stoknya.", "nextNodeId": "root" }
+          ]
+        },
+        "tips_kulak": {
+          "id": "tips_kulak",
+          "text": "Beli stok grosir saat suplai tinggi, buka toko di jam ramai Stasiun atau Pasar, dan pasang promosi berkala.",
+          "choices": [
+            { "id": "c_kulak_back", "label": "Oke, catat!", "nextNodeId": "root" }
+          ]
+        },
+        "tutup": {
+          "id": "tutup",
+          "text": "Sukses terus usahanya, {playerName}!",
+          "endDialogue": true,
+          "choices": []
+        }
+      }
+    },
+    "agen_properti": {
+      "id": "tree_agen_properti",
+      "rootNodeId": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "text": "Halo {playerName}! Tertarik berburu kavling strategis atau ingin berkarier sebagai agen properti?",
+          "textVariants": [
+            "Wilujeng {timeOfDay}, {playerName}! Harga tanah dekat Stasiun dan Alun-Alun sedang aktif diminati.",
+            "Selamat datang, {playerName}! Kalau butuh rekomendasi rumah atau ruko untuk bisnis, saya siap bantu."
+          ],
+          "choices": [
+            {
+              "id": "c_tips_properti",
+              "label": "Area mana yang paling bagus untuk investasi properti?",
+              "nextNodeId": "lokasi_strategis",
+              "effects": { "affinityDelta": 1 }
+            },
+            {
+              "id": "c_syarat_agen",
+              "label": "Apa syarat menjadi Agen Properti berlisensi?",
+              "nextNodeId": "syarat_agen",
+              "effects": { "setFlags": ["tertarik_agen"] }
+            },
+            {
+              "id": "c_buka_agen",
+              "label": "Buka Bursa Kavling & Agen Properti",
+              "nextNodeId": null,
+              "effects": { "uiHint": "agent_panel" }
+            },
+            { "id": "c_tutup", "label": "Nanti saya kabari lagi, Kang.", "nextNodeId": "tutup" }
+          ]
+        },
+        "lokasi_strategis": {
+          "id": "lokasi_strategis",
+          "text": "Area Stasiun & Pasar sangat cocok untuk ruko dan kos, sedangkan Perumahan Timur tenang untuk rumah tinggal dengan nilai KPR stabil.",
+          "choices": [
+            { "id": "c_lok_back", "label": "Masuk akal, terima kasih.", "nextNodeId": "root" }
+          ]
+        },
+        "syarat_agen": {
+          "id": "syarat_agen",
+          "text": "Tingkatkan kemampuan Komunikasi dan Hitung di Balai Kursus, jaga reputasi tetap baik, lalu daftarkan lisensi resmi di Kantor Agen.",
+          "choices": [
+            { "id": "c_ag_back", "label": "Baik, akan saya pelajari.", "nextNodeId": "root" }
+          ]
+        },
+        "tutup": {
+          "id": "tutup",
+          "text": "Kabari saja kalau mau survei lokasi!",
+          "endDialogue": true,
+          "choices": []
+        }
+      }
+    },
+    "pejabat_desa": {
+      "id": "tree_pejabat_desa",
+      "rootNodeId": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "text": "Wilujeng sumping, {playerName}. Pemerintah Desa selalu mendukung warga yang tertib administrasi dan rukun.",
+          "textVariants": [
+            "Selamat {timeOfDay}, {playerName}. Ada urusan IMB kavling, surat tanah, atau usulan untuk kemajuan desa?",
+            "Halo {playerName}, terima kasih sudah ikut menjaga ketertiban dan kebersihan lingkungan Cicalengka."
+          ],
+          "choices": [
+            {
+              "id": "c_prosedur_imb",
+              "label": "Bagaimana prosedur pengurusan IMB tanah kavling?",
+              "nextNodeId": "info_imb",
+              "effects": { "affinityDelta": 1 }
+            },
+            {
+              "id": "c_buka_desa",
+              "label": "Buka Layanan Kavling & IMB Desa",
+              "nextNodeId": null,
+              "effects": { "uiHint": "land_panel" }
+            },
+            { "id": "c_tutup", "label": "Hatur nuhun, Pak Kades.", "nextNodeId": "tutup" }
+          ]
+        },
+        "info_imb": {
+          "id": "info_imb",
+          "text": "Setelah membeli kavling bersertifikat, ajukan permohonan IMB di Kantor Desa. Begitu disetujui, Anda bebas memilih cetak biru bangunan bersama kontraktor.",
+          "choices": [
+            { "id": "c_imb_back", "label": "Siap, Pak Kades.", "nextNodeId": "root" }
+          ]
+        },
+        "tutup": {
+          "id": "tutup",
+          "text": "Mangga, salam untuk tetangga sekitar.",
+          "endDialogue": true,
+          "choices": []
+        }
+      }
+    },
+    "pegawai_bank": {
+      "id": "tree_pegawai_bank",
+      "rootNodeId": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "text": "Selamat datang di Bank Priangan, {playerName}. Saya siap membantu simulasi tabungan, pinjaman usaha, maupun KPR.",
+          "textVariants": [
+            "Selamat {timeOfDay}, {playerName}. Menabung rutin membantu menaikkan skor kredit Anda di Bank Priangan.",
+            "Halo {playerName}, ada rencana investasi properti atau butuh tambahan modal usaha hari ini?"
+          ],
+          "choices": [
+            {
+              "id": "c_syarat_kpr",
+              "label": "Apa saja syarat agar pengajuan KPR disetujui?",
+              "nextNodeId": "info_kpr",
+              "effects": { "affinityDelta": 1 }
+            },
+            {
+              "id": "c_skor_kredit",
+              "label": "Bagaimana cara cepat menaikkan skor kredit?",
+              "nextNodeId": "info_kredit"
+            },
+            {
+              "id": "c_buka_kpr",
+              "label": "Buka Simulasi & Layanan KPR Bank",
+              "nextNodeId": null,
+              "effects": { "uiHint": "mortgage_panel" }
+            },
+            { "id": "c_tutup", "label": "Terima kasih atas penjelasannya.", "nextNodeId": "tutup" }
+          ]
+        },
+        "info_kpr": {
+          "id": "info_kpr",
+          "text": "Pastikan skor kredit minimal 65, tidak sedang buron, pernah menyelesaikan beberapa shift kerja, dan siapkan uang muka minimal 20%.",
+          "choices": [
+            { "id": "c_kpr_back", "label": "Mengerti, terima kasih.", "nextNodeId": "root" }
+          ]
+        },
+        "info_kredit": {
+          "id": "info_kredit",
+          "text": "Lunasi tagihan dan cicilan tepat waktu, hindari denda menumpuk, dan pertahankan saldo rekening Bank Priangan secara konsisten.",
+          "choices": [
+            { "id": "c_kr_back", "label": "Baik, akan saya jaga.", "nextNodeId": "root" }
+          ]
+        },
+        "tutup": {
+          "id": "tutup",
+          "text": "Bank Priangan selalu siap melayani warga Cicalengka.",
+          "endDialogue": true,
+          "choices": []
+        }
+      }
+    },
+    "kontraktor": {
+      "id": "tree_kontraktor",
+      "rootNodeId": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "text": "Halo {playerName}! Mau bangun rumah baru dari nol atau renovasi kamar dan garasi?",
+          "textVariants": [
+            "Selamat {timeOfDay}, {playerName}. Tim tukang siap pasang pondasi begitu IMB dan material lengkap.",
+            "Siap {playerName}! Cek juga paket renovasi kalau rumah sudah sempit atau butuh garasi motor dan mobil."
+          ],
+          "choices": [
+            {
+              "id": "c_tahap_bangun",
+              "label": "Ada berapa tahap sampai rumah selesai dibangun?",
+              "nextNodeId": "info_tahap",
+              "effects": { "affinityDelta": 1 }
+            },
+            {
+              "id": "c_buka_konstruksi",
+              "label": "Buka Panel Konstruksi & Renovasi",
+              "nextNodeId": null,
+              "effects": { "uiHint": "construction_panel" }
+            },
+            { "id": "c_tutup", "label": "Sip, nanti saya hubungi lagi.", "nextNodeId": "tutup" }
+          ]
+        },
+        "info_tahap": {
+          "id": "info_tahap",
+          "text": "Ada empat tahap utama: pondasi, dinding, atap, lalu finishing. Tiap tahap berjalan berbasis waktu nyata yang bisa dipantau di panel proyek.",
+          "choices": [
+            { "id": "c_thp_back", "label": "Oke, paham.", "nextNodeId": "root" }
+          ]
+        },
+        "tutup": {
+          "id": "tutup",
+          "text": "Kabari kalau semen dan batanya sudah turun ya!",
+          "endDialogue": true,
+          "choices": []
+        }
+      }
+    },
+    "ojek": {
+      "id": "tree_ojek",
+      "rootNodeId": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "text": "Mau ke mana hari ini, {playerName}? Dari Stasiun ke Pasar atau Alun-Alun tinggal naik!",
+          "textVariants": [
+            "Mangga {playerName}, helm penumpang bersih siap pakai! Lagi buru-buru ke stasiun?",
+            "Cuaca {weatherLabel} begini jalanan cukup lancar. Kalau capek jalan kaki, pesan ojek lewat HP saja!"
+          ],
+          "conditionalTexts": [
+            {
+              "condition": { "weather": ["hujan"] },
+              "text": "Waduh lagi hujan nih {playerName}! Tenang, saya sedia jas hujan cadangan, cuma tarif hujan ada tambahan dikit ya."
+            }
+          ],
+          "choices": [
+            {
+              "id": "c_ojek_rute",
+              "label": "Rute mana yang paling sering macet atau ramai?",
+              "nextNodeId": "info_rute",
+              "effects": { "affinityDelta": 2, "setFlags": ["kenal_tukang_ojek"] }
+            },
+            {
+              "id": "c_ojek_sim",
+              "label": "Kalau punya motor sendiri, bikin SIM C di mana?",
+              "nextNodeId": "info_sim"
+            },
+            { "id": "c_tutup", "label": "Sip Mang, hati-hati nariknya!", "nextNodeId": "tutup" }
+          ]
+        },
+        "info_rute": {
+          "id": "info_rute",
+          "text": "Simpang Stasiun sama depan Pasar selalu ramai pas jam kerja dan kereta datang. Jangan lupa berhenti di perlintasan rel dan lampu merah!",
+          "choices": [
+            { "id": "c_rute_back", "label": "Siap, makasih infonya Mang.", "nextNodeId": "root" }
+          ]
+        },
+        "info_sim": {
+          "id": "info_sim",
+          "text": "Ujian SIM C dan pengurusan STNK bisa langsung ke Samsat / Polsek. Tanpa SIM C resmi, bisa kena tilang patroli!",
+          "choices": [
+            { "id": "c_sim_back", "label": "Oke, penting tuh!", "nextNodeId": "root" }
+          ]
+        },
+        "tutup": {
+          "id": "tutup",
+          "text": "Siap {playerName}, gas terus!",
+          "endDialogue": true,
+          "choices": []
+        }
+      }
+    },
+    "petani": {
+      "id": "tree_petani",
+      "rootNodeId": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "text": "Wilujeng {timeOfDay}, {playerName}. Hasil kebun kampung masih segar baru dipetik subuh tadi.",
+          "textVariants": [
+            "Mangga {playerName}, cuaca {weatherLabel} sangat berpengaruh ke hasil panen sayur dan beras kampung.",
+            "Salam dari warga pinggiran, {playerName}. Kalau butuh beras atau sayur segar, mampir saja."
+          ],
+          "choices": [
+            {
+              "id": "c_panen",
+              "label": "Bagaimana hasil panen minggu ini, Abah?",
+              "nextNodeId": "kabar_panen",
+              "effects": { "affinityDelta": 2 }
+            },
+            { "id": "c_tutup", "label": "Sehat selalu ya, Abah.", "nextNodeId": "tutup" }
+          ]
+        },
+        "kabar_panen": {
+          "id": "kabar_panen",
+          "text": "Alhamdulillah cukup untuk pasok pasar pagi Cicalengka. Selama warga rajin belanja lokal, petani ikut sejahtera.",
+          "choices": [
+            { "id": "c_panen_back", "label": "Alhamdulillah, Abah.", "nextNodeId": "root" }
+          ]
+        },
+        "tutup": {
+          "id": "tutup",
+          "text": "Hatur nuhun, nak {playerName}.",
+          "endDialogue": true,
+          "choices": []
+        }
+      }
+    },
+    "ibu_rumah_tangga": {
+      "id": "tree_ibu_rumah_tangga",
+      "rootNodeId": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "text": "Eh {playerName}! Sudah makan dan istirahat hari ini? Jangan lupa jaga kebersihan kamar kos atau rumah ya.",
+          "textVariants": [
+            "Halo {playerName}, warga sekitar sini akrab semua. Kalau ada waktu luang, ikut kerja bakti kampung yuk!",
+            "Wilujeng {timeOfDay}, {playerName}. Jangan lupa bayar iuran & jaga keamanan rumah kalau mau bepergian."
+          ],
+          "choices": [
+            {
+              "id": "c_warga_baru",
+              "label": "Ada pesan buat warga yang tinggal di kos atau kontrakan?",
+              "nextNodeId": "tips_tetangga",
+              "effects": { "affinityDelta": 2 }
+            },
+            { "id": "c_tutup", "label": "Siap Bu RT, permisi dulu ya.", "nextNodeId": "tutup" }
+          ]
+        },
+        "tips_tetangga": {
+          "id": "tips_tetangga",
+          "text": "Sering menyapa tetangga, bayar sewa tepat waktu, dan selalu kunci pintu. Reputasi baik bikin semua urusan dengan warga jadi gampang.",
+          "choices": [
+            { "id": "c_ttg_back", "label": "Pasti Bu, terima kasih!", "nextNodeId": "root" }
+          ]
+        },
+        "tutup": {
+          "id": "tutup",
+          "text": "Mangga {playerName}, jangan kecapekan ya.",
+          "endDialogue": true,
+          "choices": []
+        }
+      }
+    },
+    "guru": {
+      "id": "tree_guru",
+      "rootNodeId": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "text": "Selamat {timeOfDay}, {playerName}! Terus asah keterampilan di Balai Kursus supaya peluang karier dan gajimu meningkat.",
+          "textVariants": [
+            "Halo {playerName}, keterampilan komunikasi, hitung, teknis, dan fisik sangat berguna di Cicalengka.",
+            "Senang melihat warga semangat belajar hal baru, {playerName}!"
+          ],
+          "choices": [
+            {
+              "id": "c_kursus",
+              "label": "Skill apa yang paling berguna dipelajari duluan?",
+              "nextNodeId": "saran_skill",
+              "effects": { "affinityDelta": 1 }
+            },
+            { "id": "c_tutup", "label": "Terima kasih ilmunya, Bu Guru.", "nextNodeId": "tutup" }
+          ]
+        },
+        "saran_skill": {
+          "id": "saran_skill",
+          "text": "Skill Hitung & Komunikasi membantu bisnis dan lisensi agen, sementara Teknis & Fisik berguna untuk bengkel, patroli, dan kerja shift harian.",
+          "choices": [
+            { "id": "c_sk_back", "label": "Saya catat, Bu!", "nextNodeId": "root" }
+          ]
+        },
+        "tutup": {
+          "id": "tutup",
+          "text": "Semangat belajar terus ya, {playerName}!",
+          "endDialogue": true,
+          "choices": []
+        }
+      }
+    },
+    "anak_sekolah": {
+      "id": "tree_anak_sekolah",
+      "rootNodeId": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "text": "Kak {playerName}! Udah pernah naik kereta dari Stasiun Cicalengka ke Bandung atau Garut belum?",
+          "textVariants": [
+            "Halo Kak {playerName}! Seru banget liat kereta lokal lewat pas sore di perlintasan stasiun.",
+            "Wah Kak {playerName} lewat! Hati-hati kalau nyeberang rel kereta pas palang turun ya."
+          ],
+          "choices": [
+            {
+              "id": "c_kereta",
+              "label": "Jadwal kereta lewat sini rame pas jam berapa?",
+              "nextNodeId": "info_kereta",
+              "effects": { "affinityDelta": 1 }
+            },
+            { "id": "c_tutup", "label": "Belajar yang rajin ya!", "nextNodeId": "tutup" }
+          ]
+        },
+        "info_kereta": {
+          "id": "info_kereta",
+          "text": "Kereta lokal melintas rutin sepanjang hari! Cek papan tiket di loket stasiun buat berangkat ke Rancaekek, Bandung, atau Nagreg.",
+          "choices": [
+            { "id": "c_kr_back", "label": "Oke makasih!", "nextNodeId": "root" }
+          ]
+        },
+        "tutup": {
+          "id": "tutup",
+          "text": "Siap Kak! Dahhh!",
+          "endDialogue": true,
+          "choices": []
+        }
+      }
+    },
+    "default": {
+      "id": "tree_default",
+      "rootNodeId": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "text": "Wilujeng {timeOfDay}, {playerName}! Semoga harimu di Cicalengka berjalan lancar.",
+          "choices": [
+            {
+              "id": "c_def_rumor",
+              "label": "Bagaimana kabar warga sekitar hari ini?",
+              "nextNodeId": "rumor",
+              "effects": { "affinityDelta": 1, "actionTrigger": "ask_rumor" }
+            },
+            { "id": "c_def_bye", "label": "Permisi, lanjut beraktivitas.", "nextNodeId": "tutup" }
+          ]
+        },
+        "rumor": {
+          "id": "rumor",
+          "text": "Suasana Cicalengka cukup tertib, cuaca {weatherLabel}. Pastikan istirahat cukup biar tidak pingsan di jalan.",
+          "choices": [
+            { "id": "c_def_back", "label": "Terima kasih.", "nextNodeId": "root" }
+          ]
+        },
+        "tutup": {
+          "id": "tutup",
+          "text": "Mangga, hati-hati di jalan!",
+          "endDialogue": true,
+          "choices": []
+        }
+      }
+    }
+  },
+  "npcTrees": {}
+}

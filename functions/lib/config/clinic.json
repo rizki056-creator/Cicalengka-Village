@@ -1,0 +1,182 @@
+{
+    "clinics": [
+        {
+            "id": "puskesmas",
+            "name": "Puskesmas Cicalengka",
+            "tier": "murah",
+            "zone": "cicalengka",
+            "location": { "x": -48, "z": -22 },
+            "description": "Layanan kesehatan terjangkau milik pemerintah, perlu antre sebentar.",
+            "packages": [
+                {
+                    "id": "pemeriksaan",
+                    "name": "Pemeriksaan Umum",
+                    "cost": 10000,
+                    "healthRestore": 25,
+                    "moodRestore": 5,
+                    "waitSec": 12
+                },
+                {
+                    "id": "obat",
+                    "name": "Tebus Obat & Vitamin",
+                    "cost": 18000,
+                    "healthRestore": 50,
+                    "moodRestore": 10,
+                    "waitSec": 20
+                },
+                {
+                    "id": "rawat_inap",
+                    "name": "Rawat Inap Puskesmas",
+                    "cost": 35000,
+                    "healthRestore": 90,
+                    "moodRestore": 15,
+                    "waitSec": 35
+                }
+            ]
+        },
+        {
+            "id": "klinik_swasta",
+            "name": "Klinik Medika Cicalengka",
+            "tier": "cepat",
+            "zone": "cicalengka",
+            "location": { "x": -46, "z": 26 },
+            "description": "Klinik swasta modern dengan penanganan instan tanpa antre panjang.",
+            "packages": [
+                {
+                    "id": "pemeriksaan",
+                    "name": "Konsultasi Dokter Cepat",
+                    "cost": 28000,
+                    "healthRestore": 30,
+                    "moodRestore": 8,
+                    "waitSec": 3
+                },
+                {
+                    "id": "obat",
+                    "name": "Paket Obat Paten",
+                    "cost": 45000,
+                    "healthRestore": 60,
+                    "moodRestore": 14,
+                    "waitSec": 5
+                },
+                {
+                    "id": "rawat_inap",
+                    "name": "VIP Recovery Care",
+                    "cost": 75000,
+                    "healthRestore": 100,
+                    "moodRestore": 25,
+                    "waitSec": 8
+                }
+            ]
+        },
+        {
+            "id": "klinik_bandung",
+            "name": "Klinik Medika Bandung",
+            "tier": "cepat",
+            "zone": "bandung",
+            "location": { "x": 22, "z": 70 },
+            "description": "Klinik modern kota Bandung dengan layanan spesialis dan pemulihan cepat.",
+            "packages": [
+                {
+                    "id": "pemeriksaan",
+                    "name": "Konsultasi Dokter Umum",
+                    "cost": 25000,
+                    "healthRestore": 32,
+                    "moodRestore": 8,
+                    "waitSec": 4
+                },
+                {
+                    "id": "obat",
+                    "name": "Paket Vitamin & Obat Kota",
+                    "cost": 42000,
+                    "healthRestore": 62,
+                    "moodRestore": 14,
+                    "waitSec": 6
+                },
+                {
+                    "id": "rawat_inap",
+                    "name": "Suite Pemulihan Medika",
+                    "cost": 72000,
+                    "healthRestore": 100,
+                    "moodRestore": 24,
+                    "waitSec": 8
+                }
+            ]
+        },
+        {
+            "id": "klinik_rancaekek",
+            "name": "Puskesmas Rancaekek",
+            "tier": "murah",
+            "zone": "rancaekek",
+            "location": { "x": 23, "z": 32 },
+            "description": "Puskesmas kecamatan Rancaekek dengan layanan kesehatan terjangkau bagi pekerja industri.",
+            "packages": [
+                {
+                    "id": "pemeriksaan",
+                    "name": "Pemeriksaan Umum",
+                    "cost": 10000,
+                    "healthRestore": 26,
+                    "moodRestore": 6,
+                    "waitSec": 10
+                },
+                {
+                    "id": "obat",
+                    "name": "Tebus Obat & Multivitamin",
+                    "cost": 19000,
+                    "healthRestore": 52,
+                    "moodRestore": 10,
+                    "waitSec": 18
+                },
+                {
+                    "id": "rawat_inap",
+                    "name": "Rawat Inap Puskesmas",
+                    "cost": 36000,
+                    "healthRestore": 90,
+                    "moodRestore": 16,
+                    "waitSec": 30
+                }
+            ]
+        },
+        {
+            "id": "puskesmas_nagreg",
+            "name": "Puskesmas Nagreg",
+            "tier": "murah",
+            "zone": "nagreg",
+            "location": { "x": -66, "z": 30 },
+            "description": "Puskesmas jalur pegunungan Nagreg untuk pemulihan fisik dan pertolongan pertama touring.",
+            "packages": [
+                {
+                    "id": "pemeriksaan",
+                    "name": "Cek Tensi & Kesehatan Touring",
+                    "cost": 10000,
+                    "healthRestore": 28,
+                    "moodRestore": 6,
+                    "waitSec": 10
+                },
+                {
+                    "id": "obat",
+                    "name": "Tebus Obat & Hangat Pegunungan",
+                    "cost": 18000,
+                    "healthRestore": 54,
+                    "moodRestore": 12,
+                    "waitSec": 18
+                },
+                {
+                    "id": "rawat_inap",
+                    "name": "Perawatan Istirahat Nagreg",
+                    "cost": 34000,
+                    "healthRestore": 92,
+                    "moodRestore": 18,
+                    "waitSec": 28
+                }
+            ]
+        }
+    ],
+    "faintPenalty": {
+        "hospitalPos": { "x": -48, "y": 1.0, "z": -16, "rotY": 0 },
+        "maxFee": 25000,
+        "reviveHealth": 35,
+        "reviveEnergy": 35,
+        "reviveHunger": 30,
+        "reviveThirst": 30
+    }
+}

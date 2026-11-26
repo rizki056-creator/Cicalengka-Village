@@ -1,0 +1,181 @@
+{
+  "id": "kelas",
+  "category": "layanan_publik",
+  "displayName": "Ruang Kelas & Balai Kursus",
+  "dimensions": {
+    "width": 11,
+    "depth": 8.5,
+    "height": 3.4
+  },
+  "palette": {
+    "wall": "#F5EBD8",
+    "plinth": "#9A9590",
+    "floor": "#E5C59A",
+    "ceiling": "#F5EBD8",
+    "accent": "#D64937",
+    "trim": "#B87842"
+  },
+  "door": {
+    "x": -2.4,
+    "z": 4.25,
+    "width": 1.6,
+    "height": 2.3
+  },
+  "spawn": {
+    "x": -2.4,
+    "y": 0.001,
+    "z": 1.6,
+    "rotY": 3.1416
+  },
+  "exitRadius": 2.1,
+  "windows": [
+    {
+      "wall": "west",
+      "offset": -0.5,
+      "y": 1.75,
+      "width": 2.4,
+      "height": 1.2
+    },
+    {
+      "wall": "east",
+      "offset": -0.5,
+      "y": 1.75,
+      "width": 2.4,
+      "height": 1.2
+    }
+  ],
+  "props": [
+    {
+      "id": "papan_tulis",
+      "kind": "blackboard",
+      "x": 0,
+      "z": -4.08,
+      "width": 4.2,
+      "depth": 0.16,
+      "height": 1.4,
+      "color": "#28644B",
+      "accentColor": "#B87842",
+      "collidable": false
+    },
+    {
+      "id": "meja_guru",
+      "kind": "office_desk",
+      "x": 1.8,
+      "z": -2.7,
+      "width": 1.9,
+      "depth": 0.9,
+      "height": 0.85,
+      "color": "#B87842",
+      "accentColor": "#D64937",
+      "collidable": true
+    },
+    {
+      "id": "meja_murid_1",
+      "kind": "school_desk",
+      "x": -2.2,
+      "z": -0.5,
+      "width": 1.4,
+      "depth": 0.75,
+      "height": 0.78,
+      "color": "#CFA261",
+      "collidable": true
+    },
+    {
+      "id": "meja_murid_2",
+      "kind": "school_desk",
+      "x": 0.2,
+      "z": -0.5,
+      "width": 1.4,
+      "depth": 0.75,
+      "height": 0.78,
+      "color": "#CFA261",
+      "collidable": true
+    },
+    {
+      "id": "meja_murid_3",
+      "kind": "school_desk",
+      "x": 2.6,
+      "z": -0.5,
+      "width": 1.4,
+      "depth": 0.75,
+      "height": 0.78,
+      "color": "#CFA261",
+      "collidable": true
+    },
+    {
+      "id": "meja_murid_4",
+      "kind": "school_desk",
+      "x": 0.2,
+      "z": 1.3,
+      "width": 1.4,
+      "depth": 0.75,
+      "height": 0.78,
+      "color": "#CFA261",
+      "collidable": true
+    },
+    {
+      "id": "meja_murid_5",
+      "kind": "school_desk",
+      "x": 2.6,
+      "z": 1.3,
+      "width": 1.4,
+      "depth": 0.75,
+      "height": 0.78,
+      "color": "#CFA261",
+      "collidable": true
+    },
+    {
+      "id": "rak_buku_kelas",
+      "kind": "shelf_tall",
+      "x": -4.5,
+      "z": -3.4,
+      "width": 1.5,
+      "depth": 0.55,
+      "height": 2,
+      "color": "#744A2D",
+      "collidable": true
+    },
+    {
+      "id": "bendera_kelas",
+      "kind": "flag_stand",
+      "x": 4.4,
+      "z": -3.4,
+      "width": 0.45,
+      "depth": 0.45,
+      "height": 2.3,
+      "color": "#E13630",
+      "accentColor": "#F7F6F2",
+      "collidable": true
+    }
+  ],
+  "interactables": [
+    {
+      "id": "meja_kursus",
+      "action": "school",
+      "label": "Meja Guru & Pendaftaran Kursus",
+      "x": 1.7,
+      "z": -1.65,
+      "radius": 2.5
+    }
+  ],
+  "staffPoints": [
+    {
+      "x": 1.8,
+      "z": -3.4,
+      "rotY": 0,
+      "role": "Instruktur & Guru"
+    }
+  ],
+  "npcSpawnPoints": [
+    {
+      "x": -2.2,
+      "z": 0.2,
+      "rotY": 3.14
+    },
+    {
+      "x": 2.6,
+      "z": 0.2,
+      "rotY": 3.14
+    }
+  ]
+}

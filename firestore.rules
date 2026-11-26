@@ -1,0 +1,1082 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isGoogleAuth() {
+      return isSignedIn()
+        && 'firebase' in request.auth.token
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUsernameId(id) {
+      return id is string
+        && id.size() >= 3
+        && id.size() <= 18
+        && id.matches('^[a-z0-9._]+$')
+        && !id.matches('^\\..*')
+        && !id.matches('.*\\.$')
+        && !id.matches('.*\\.\\..*');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function isActivePolice() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/characters/$(request.auth.uid))
+        && get(/databases/$(database)/documents/characters/$(request.auth.uid)).data.currentJob != null
+        && get(/databases/$(database)/documents/characters/$(request.auth.uid)).data.currentJob.jobId == 'polisi';
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserConsent(c) {
+      return c is map
+        && c.keys().hasAll(['accepted', 'version', 'minimumAgeConfirmed', 'acceptedAt'])
+        && c.keys().hasOnly(['accepted', 'version', 'minimumAgeConfirmed', 'acceptedAt'])
+        && c.accepted == true
+        && c.version is string
+        && c.version.size() >= 1
+        && c.version.size() <= 32
+        && c.minimumAgeConfirmed is number
+        && c.minimumAgeConfirmed >= 13
+        && c.minimumAgeConfirmed <= 120
+        && c.acceptedAt is timestamp;
+    }
+
+    function isValidUserIntro(intro) {
+      return intro is map
+        && intro.keys().hasAll(['seen', 'version', 'skipped', 'seenAtMs', 'updatedAt'])
+        && intro.keys().hasOnly(['seen', 'version', 'skipped', 'seenAtMs', 'updatedAt'])
+        && intro.seen is bool
+        && intro.version is string
+        && intro.version.size() >= 1
+        && intro.version.size() <= 32
+        && intro.skipped is bool
+        && intro.seenAtMs is number
+        && intro.seenAtMs >= 0
+        && intro.updatedAt is timestamp;
+    }
+
+    function isValidUserPayload(data, uid) {
+      return data.keys().hasAll(['uid', 'provider', 'createdAt', 'lastLoginAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'provider', 'consent', 'intro', 'createdAt', 'lastLoginAt'])
+        && data.uid is string
+        && data.uid == uid
+        && (!('email' in data) || (data.email is string && data.email.size() <= 254))
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64))
+        && data.provider is string
+        && data.provider == 'google.com'
+        && (!('consent' in data) || isValidUserConsent(data.consent))
+        && (!('intro' in data) || isValidUserIntro(data.intro))
+        && data.createdAt is timestamp
+        && data.lastLoginAt is timestamp;
+    }
+
+    function isValidHexColor(c) {
+      return c is string && c.size() == 7 && c.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidWorldPresencePayload(data, uid) {
+      return data.keys().hasAll([
+          'uid', 'name', 'gender', 'skinColor', 'hairColor', 'shirtColor', 'pantsColor',
+          'x', 'y', 'z', 'rotY', 'anim', 'zone', 'currentZone', 'online', 'inTrain', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'name', 'gender', 'skinColor', 'hairColor', 'shirtColor', 'pantsColor',
+          'x', 'y', 'z', 'rotY', 'anim', 'zone', 'currentZone', 'online', 'inTrain', 'updatedAt',
+          'interiorRoomId', 'inHomeId', 'inBusinessId', 'drivingVehicleId', 'passengerVehicleId',
+          'seatIndex', 'chatText', 'chatAtMs'
+        ])
+        && isValidId(data.uid)
+        && data.uid == uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 32
+        && data.gender is string && data.gender in ['laki-laki', 'perempuan']
+        && isValidHexColor(data.skinColor)
+        && isValidHexColor(data.hairColor)
+        && isValidHexColor(data.shirtColor)
+        && isValidHexColor(data.pantsColor)
+        && data.x is number && data.x >= -125 && data.x <= 125
+        && data.y is number && data.y >= -5 && data.y <= 45
+        && data.z is number && data.z >= -125 && data.z <= 125
+        && data.rotY is number && data.rotY >= -7 && data.rotY <= 7
+        && data.anim is string && data.anim in ['idle', 'walk', 'driving', 'passenger']
+        && data.zone is string && data.zone.size() >= 1 && data.zone.size() <= 32
+        && data.currentZone is string && data.currentZone in ['cicalengka', 'rancaekek', 'bandung', 'nagreg']
+        && data.online is bool
+        && data.inTrain is bool
+        && data.updatedAt is timestamp
+        && (!('interiorRoomId' in data) || (isValidId(data.interiorRoomId) && data.interiorRoomId.size() <= 80))
+        && (!('inHomeId' in data) || (isValidId(data.inHomeId) && data.inHomeId.size() <= 64))
+        && (!('inBusinessId' in data) || (isValidId(data.inBusinessId) && data.inBusinessId.size() <= 64))
+        && (!('drivingVehicleId' in data) || (isValidId(data.drivingVehicleId) && data.drivingVehicleId.size() <= 64))
+        && (!('passengerVehicleId' in data) || (isValidId(data.passengerVehicleId) && data.passengerVehicleId.size() <= 64))
+        && (!('seatIndex' in data) || (data.seatIndex is number && data.seatIndex >= 0 && data.seatIndex <= 12))
+        && (!('chatText' in data) || (data.chatText is string && data.chatText.size() <= 180))
+        && (!('chatAtMs' in data) || (data.chatAtMs is number && data.chatAtMs >= 0));
+    }
+
+    function isValidMinigameBall(b) {
+      return b is map
+        && b.keys().hasAll(['x', 'y', 'z', 'vx', 'vy', 'vz', 'carrierUid', 'lastTouchUid', 'shotSeq'])
+        && b.keys().hasOnly([
+          'x', 'y', 'z', 'vx', 'vy', 'vz', 'carrierUid', 'lastTouchUid', 'shotSeq',
+          'shotFromX', 'shotFromZ', 'shotTargetX', 'shotTargetY', 'shotTargetZ', 'shotScored', 'shotPoints'
+        ])
+        && b.x is number && b.x >= -150 && b.x <= 150
+        && b.y is number && b.y >= -5 && b.y <= 50
+        && b.z is number && b.z >= -150 && b.z <= 150
+        && b.vx is number && b.vx >= -60 && b.vx <= 60
+        && b.vy is number && b.vy >= -60 && b.vy <= 60
+        && b.vz is number && b.vz >= -60 && b.vz <= 60
+        && (b.carrierUid == null || isValidId(b.carrierUid))
+        && (b.lastTouchUid == null || isValidId(b.lastTouchUid))
+        && b.shotSeq is number && b.shotSeq >= 0 && b.shotSeq <= 1000000
+        && (!('shotFromX' in b) || (b.shotFromX is number && b.shotFromX >= -150 && b.shotFromX <= 150))
+        && (!('shotFromZ' in b) || (b.shotFromZ is number && b.shotFromZ >= -150 && b.shotFromZ <= 150))
+        && (!('shotTargetX' in b) || (b.shotTargetX is number && b.shotTargetX >= -150 && b.shotTargetX <= 150))
+        && (!('shotTargetY' in b) || (b.shotTargetY is number && b.shotTargetY >= -5 && b.shotTargetY <= 50))
+        && (!('shotTargetZ' in b) || (b.shotTargetZ is number && b.shotTargetZ >= -150 && b.shotTargetZ <= 150))
+        && (!('shotScored' in b) || b.shotScored is bool)
+        && (!('shotPoints' in b) || (b.shotPoints is number && b.shotPoints >= 0 && b.shotPoints <= 10));
+    }
+
+    function isValidMinigameRoomPayload(data, roomId) {
+      return data.keys().hasAll([
+          'id', 'venueId', 'kind', 'zone', 'hostUid', 'hostName', 'title',
+          'status', 'mode', 'participantUids', 'participants', 'scoreA', 'scoreB',
+          'ball', 'lastEventText', 'countdownEndsAtMs', 'matchEndsAtMs',
+          'createdAtMs', 'updatedAtMs', 'updatedByUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'roomCode', 'venueId', 'kind', 'zone', 'hostUid', 'hostName', 'title',
+          'status', 'mode', 'participantUids', 'participants', 'scoreA', 'scoreB',
+          'ball', 'lastEventText', 'countdownEndsAtMs', 'matchEndsAtMs',
+          'createdAtMs', 'updatedAtMs', 'updatedByUid', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == roomId
+        && (!('roomCode' in data) || (data.roomCode is string && data.roomCode.size() >= 4 && data.roomCode.size() <= 12 && data.roomCode.matches('^[A-Z0-9]+$')))
+        && isValidId(data.venueId)
+        && data.kind is string && data.kind in ['futsal', 'basket', 'balap_motor']
+        && data.zone is string && data.zone in ['cicalengka', 'rancaekek', 'bandung', 'nagreg']
+        && isValidId(data.hostUid)
+        && data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 40
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 60
+        && data.status is string && data.status in ['lobby', 'countdown', 'playing', 'finished']
+        && data.mode is string && data.mode in ['solo_practice', 'multiplayer']
+        && data.participantUids is list
+        && data.participantUids.size() >= 1
+        && data.participantUids.size() <= 10
+        && data.participantUids[0] is string
+        && data.participants is map
+        && data.participants.size() >= 1
+        && data.participants.size() <= 10
+        && data.scoreA is number && data.scoreA >= 0 && data.scoreA <= 500
+        && data.scoreB is number && data.scoreB >= 0 && data.scoreB <= 500
+        && isValidMinigameBall(data.ball)
+        && data.lastEventText is string && data.lastEventText.size() <= 120
+        && (data.countdownEndsAtMs == null || (data.countdownEndsAtMs is number && data.countdownEndsAtMs >= 0))
+        && (data.matchEndsAtMs == null || (data.matchEndsAtMs is number && data.matchEndsAtMs >= 0))
+        && data.createdAtMs is number && data.createdAtMs >= 0
+        && data.updatedAtMs is number && data.updatedAtMs >= 0
+        && isValidId(data.updatedByUid)
+        && data.updatedAt is timestamp;
+    }
+
+    // 1. Private User Account Profile (PII isolated to owner; Google Sign-In only)
+    match /users/{uid} {
+      allow get: if isValidId(uid) && isOwner(uid) && isGoogleAuth();
+      allow list: if false;
+      allow create: if isValidId(uid)
+        && isOwner(uid)
+        && isGoogleAuth()
+        && isValidUserPayload(incoming(), uid)
+        && incoming().createdAt == request.time
+        && incoming().lastLoginAt == request.time
+        && (!('consent' in incoming()) || incoming().consent.acceptedAt == request.time)
+        && (!('intro' in incoming()) || incoming().intro.updatedAt == request.time);
+      allow update: if isValidId(uid)
+        && isOwner(uid)
+        && isGoogleAuth()
+        && isValidUserPayload(incoming(), uid)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'provider', 'consent', 'intro', 'lastLoginAt'])
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().lastLoginAt == request.time
+        && (!('consent' in incoming().diff(existing()).affectedKeys()) || incoming().consent.acceptedAt == request.time)
+        && (!('intro' in incoming().diff(existing()).affectedKeys()) || incoming().intro.updatedAt == request.time);
+      allow delete: if false;
+    }
+
+    // 2. Characters (Owner read only; ALL writes strictly via Cloud Functions)
+    match /characters/{uid} {
+      allow get: if isValidId(uid) && isOwner(uid);
+      allow list: if false;
+      allow write: if false;
+
+      match /transactions/{txId} {
+        allow get: if isValidId(uid) && isValidId(txId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+        allow write: if false;
+      }
+
+      match /bills/{billId} {
+        allow get: if isValidId(uid) && isValidId(billId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+        allow write: if false;
+      }
+
+      match /employments/{empId} {
+        allow get: if isValidId(uid) && isValidId(empId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+        allow write: if false;
+      }
+
+      match /shifts/{shiftId} {
+        allow get: if isValidId(uid) && isValidId(shiftId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+        allow write: if false;
+      }
+
+      // Server-only mini-game answers (never readable by client)
+      match /shift_secrets/{shiftId} {
+        allow read, write: if false;
+      }
+
+      match /tickets/{ticketId} {
+        allow get: if isValidId(uid) && isValidId(ticketId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+        allow write: if false;
+      }
+
+      match /clinic_visits/{visitId} {
+        allow get: if isValidId(uid) && isValidId(visitId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+        allow write: if false;
+      }
+
+      match /course_enrollments/{enrollId} {
+        allow get: if isValidId(uid) && isValidId(enrollId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+        allow write: if false;
+      }
+
+      // Fase 3: Player inventory (furniture, food, materials, evicted storage)
+      match /inventory/{itemId} {
+        allow get: if isValidId(uid) && isValidId(itemId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+        allow write: if false;
+      }
+
+      // Fase 6: Player Quest Log (Owner read only; writes strictly via Cloud Functions)
+      match /quest_log/{logId} {
+        allow get: if isValidId(uid) && isValidId(logId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+        allow write: if false;
+      }
+
+      // Arena Minigame Claims (Owner read only; writes strictly via Cloud Function claimMinigameReward)
+      match /minigame_claims/{roomId} {
+        allow get: if isValidId(uid) && isValidId(roomId) && isOwner(uid);
+        allow list: if isValidId(uid) && isOwner(uid);
+        allow write: if false;
+      }
+    }
+
+    // 3. Character Name Uniqueness Locks (Server-only)
+    match /character_names/{nameLower} {
+      allow read, write: if false;
+    }
+
+    // 4. Character Survival Stats (Owner read only; ALL writes via Cloud Functions)
+    match /character_stats/{uid} {
+      allow get: if isValidId(uid) && isOwner(uid);
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // 5. Legacy Player Inventory Items (Owner read only; ALL writes via Cloud Functions)
+    match /items/{itemDocId} {
+      allow get: if isSignedIn() && isValidId(itemDocId) && existing().uid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // 6. Warung Shop Menu (Signed-in read only for available items; writes server-only)
+    match /shop_menu/{itemId} {
+      allow get: if isSignedIn() && isValidId(itemId) && existing().available == true;
+      allow list: if isSignedIn() && resource.data.available == true;
+      allow write: if false;
+    }
+
+    // 7. Global Chat Logs, Player Blocks & Chat Moderation Reports
+    match /chat_logs/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId) && existing().channel == 'global';
+      allow list: if isSignedIn() && resource.data.channel == 'global';
+      allow write: if false;
+    }
+
+    match /blocks/{uid}/blocked/{targetUid} {
+      allow get: if isValidId(uid) && isValidId(targetUid) && isOwner(uid);
+      allow list: if isValidId(uid) && isOwner(uid);
+      allow write: if false;
+    }
+
+    match /chat_reports/{reportId} {
+      allow read, write: if false;
+    }
+
+    // 8. Global Game Configs (Signed-in read only for known config docs; writes server-only)
+    match /config/{docId} {
+      allow get: if isSignedIn() && docId in [
+        'game', 'jobs', 'clinic', 'courses', 'trainSchedule',
+        'economy', 'housing', 'furniture', 'bank', 'business', 'products', 'tax',
+        'law', 'npcs', 'quests', 'mortgage', 'land', 'construction', 'dialogues',
+        'vehicles', 'traffic', 'dealer', 'interiors', 'balance', 'chat', 'social', 'workSystem'
+      ];
+      allow list: if false;
+      allow write: if false;
+    }
+
+    function hasValidPropertyAccess(propertyId, uid) {
+      return exists(/databases/$(database)/documents/property_access/$(propertyId)/members/$(uid))
+        && (
+          !('expiresAtMs' in get(/databases/$(database)/documents/property_access/$(propertyId)/members/$(uid)).data)
+          || get(/databases/$(database)/documents/property_access/$(propertyId)/members/$(uid)).data.expiresAtMs == null
+          || (
+            get(/databases/$(database)/documents/property_access/$(propertyId)/members/$(uid)).data.expiresAtMs is number
+            && get(/databases/$(database)/documents/property_access/$(propertyId)/members/$(uid)).data.expiresAtMs > request.time.toMillis()
+          )
+        );
+    }
+
+    // 9. Fase 3: Properties (Interior & furniture gated strictly by ownerId or non-expired property_access ACL; writes server-only)
+    match /properties/{propertyId} {
+      allow get: if isSignedIn()
+        && isValidId(propertyId)
+        && (
+          existing().ownerId == request.auth.uid
+          || hasValidPropertyAccess(propertyId, request.auth.uid)
+        );
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // 10. Fase 3: Property Access ACL (Member reads own access pass only; writes strictly via Cloud Functions)
+    match /property_access/{propertyId}/members/{uid} {
+      allow get: if isValidId(propertyId) && isValidId(uid) && isOwner(uid) && existing().uid == uid;
+      allow list: if isValidId(propertyId) && isSignedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // 11. Fase 3: Property Listings (Active listings public to signed-in players + owner history; writes server-only)
+    match /property_listings/{listingId} {
+      allow get: if isSignedIn()
+        && isValidId(listingId)
+        && (existing().status == 'active' || existing().ownerId == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.status == 'active' || resource.data.ownerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // 12. Fase 3: Negotiation Offers (Participant-only read; writes server-only)
+    match /offers/{offerId} {
+      allow get: if isSignedIn()
+        && isValidId(offerId)
+        && (existing().buyerId == request.auth.uid || existing().ownerId == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.buyerId == request.auth.uid || resource.data.ownerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // 13. Fase 3: Rental Leases (Tenant, owner, roommate, or invitee read only; writes server-only)
+    match /leases/{leaseId} {
+      allow get: if isSignedIn()
+        && isValidId(leaseId)
+        && (
+          existing().tenantId == request.auth.uid
+          || existing().ownerId == request.auth.uid
+          || ('roommateIds' in existing() && existing().roommateIds is list && request.auth.uid in existing().roommateIds)
+          || ('pendingInviteUids' in existing() && existing().pendingInviteUids is list && request.auth.uid in existing().pendingInviteUids)
+        );
+      allow list: if isSignedIn()
+        && (
+          resource.data.tenantId == request.auth.uid
+          || resource.data.ownerId == request.auth.uid
+          || ('roommateIds' in resource.data && resource.data.roommateIds is list && request.auth.uid in resource.data.roommateIds)
+          || ('pendingInviteUids' in resource.data && resource.data.pendingInviteUids is list && request.auth.uid in resource.data.pendingInviteUids)
+        );
+      allow write: if false;
+    }
+
+    // 14. Fase 3: Property Viewings Log (Viewer or owner read only; writes server-only)
+    match /property_viewings/{viewingId} {
+      allow get: if isSignedIn()
+        && isValidId(viewingId)
+        && (existing().viewerId == request.auth.uid || existing().ownerId == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.viewerId == request.auth.uid || resource.data.ownerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // 15. Fase 4: Bank Accounts (Owner + Google Sign-In read only; writes strictly via Cloud Functions)
+    match /accounts/{uid} {
+      allow get: if isValidId(uid) && isOwner(uid) && isGoogleAuth();
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // 16. Fase 4: Bank Loans (Borrower + Google Sign-In read only; writes strictly via Cloud Functions)
+    match /loans/{loanId} {
+      allow get: if isGoogleAuth() && isValidId(loanId) && existing().borrowerId == request.auth.uid;
+      allow list: if isGoogleAuth() && resource.data.borrowerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // 17. Fase 4: Financial Double-Entry Ledger (Participant + Google Sign-In read only; immutable & server-only)
+    match /ledger/{entryId} {
+      allow get: if isGoogleAuth()
+        && isValidId(entryId)
+        && (existing().from == request.auth.uid || existing().to == request.auth.uid);
+      allow list: if isGoogleAuth()
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow write: if false;
+    }
+
+    // 18. Fase 4: Businesses (Active businesses public for 3D signage/storefront + owner read; writes server-only)
+    match /businesses/{businessId} {
+      allow get: if isSignedIn()
+        && isValidId(businessId)
+        && (existing().status == 'active' || existing().ownerId == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.status == 'active' || resource.data.ownerId == request.auth.uid);
+      allow write: if false;
+
+      match /stock/{itemId} {
+        allow get, list: if isSignedIn() && isValidId(businessId);
+        allow write: if false;
+      }
+
+      match /employees/{empId} {
+        allow get: if isSignedIn()
+          && isValidId(businessId)
+          && isValidId(empId)
+          && (existing().ownerId == request.auth.uid || existing().uid == request.auth.uid);
+        allow list: if isSignedIn()
+          && isValidId(businessId)
+          && (resource.data.ownerId == request.auth.uid || resource.data.uid == request.auth.uid);
+        allow write: if false;
+      }
+
+      match /daily_reports/{dayKey} {
+        allow get: if isSignedIn()
+          && isValidId(businessId)
+          && isValidId(dayKey)
+          && existing().ownerId == request.auth.uid;
+        allow list: if isSignedIn()
+          && isValidId(businessId)
+          && resource.data.ownerId == request.auth.uid;
+        allow write: if false;
+      }
+
+      match /promotions/{promoId} {
+        allow get: if isSignedIn()
+          && isValidId(businessId)
+          && isValidId(promoId)
+          && existing().ownerId == request.auth.uid;
+        allow list: if isSignedIn()
+          && isValidId(businessId)
+          && resource.data.ownerId == request.auth.uid;
+        allow write: if false;
+      }
+    }
+
+    // 19. Fase 4: Business Job Posts (Open job posts public to signed-in players + owner; writes server-only)
+    match /business_job_posts/{postId} {
+      allow get: if isSignedIn()
+        && isValidId(postId)
+        && (existing().status == 'open' || existing().ownerId == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.status == 'open' || resource.data.ownerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // 20. Fase 4: P2P Marketplace Listings (Active listings public + seller history; writes server-only)
+    match /market_listings/{listingId} {
+      allow get: if isSignedIn()
+        && isValidId(listingId)
+        && (existing().status == 'active' || existing().sellerId == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.status == 'active' || resource.data.sellerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // 21. Fase 4: Auctions & Bids (Active/settled auctions public to signed-in players + seller; writes server-only)
+    match /auctions/{auctionId} {
+      allow get: if isSignedIn()
+        && isValidId(auctionId)
+        && (existing().status in ['active', 'settled'] || existing().sellerId == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.status in ['active', 'settled'] || resource.data.sellerId == request.auth.uid);
+      allow write: if false;
+
+      match /bids/{bidId} {
+        allow get: if isSignedIn()
+          && isValidId(auctionId)
+          && isValidId(bidId)
+          && existing().auctionId == auctionId;
+        allow list: if isSignedIn()
+          && isValidId(auctionId)
+          && resource.data.auctionId == auctionId;
+        allow write: if false;
+      }
+    }
+
+    // 22. Fase 4: Dynamic Market Stats & Wholesale Suppliers (Signed-in read only; writes server-only)
+    match /market_stats/{itemId} {
+      allow get: if isSignedIn() && isValidId(itemId);
+      allow list: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /suppliers/{supplierId} {
+      allow get: if isSignedIn() && isValidId(supplierId);
+      allow list: if isSignedIn();
+      allow write: if false;
+    }
+
+    // 23. Fase 4 & 6: National Treasury, Macro Indicators & Daily Law Recap (Signed-in read only; writes server-only)
+    match /state/{docId} {
+      allow get: if isSignedIn() && docId in ['treasury', 'law_recap'];
+      allow list: if false;
+      allow write: if false;
+    }
+
+    match /crime_recaps/{dayKey} {
+      allow get: if isSignedIn() && isValidId(dayKey);
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // 24. Fase 6: Crime Records (Pemilik record, polisi aktif, atau admin saja; writes server-only)
+    match /crime_records/{recordId} {
+      allow get: if isSignedIn()
+        && isValidId(recordId)
+        && (existing().characterId == request.auth.uid || isActivePolice() || isAdmin());
+      allow list: if isSignedIn()
+        && (resource.data.characterId == request.auth.uid || isActivePolice() || isAdmin());
+      allow write: if false;
+    }
+
+    // 25. Fase 6: Jail Sentences (Pemilik, polisi aktif, atau admin; writes server-only)
+    match /sentences/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isActivePolice() || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isActivePolice() || isAdmin());
+      allow write: if false;
+    }
+
+    // 26. Fase 6: Police Enforcement Audit Log (Officer, target, polisi aktif, atau admin; writes server-only)
+    match /police_actions/{actionId} {
+      allow get: if isSignedIn()
+        && isValidId(actionId)
+        && (
+          existing().officerId == request.auth.uid
+          || existing().targetId == request.auth.uid
+          || isActivePolice()
+          || isAdmin()
+        );
+      allow list: if isSignedIn()
+        && (
+          resource.data.officerId == request.auth.uid
+          || resource.data.targetId == request.auth.uid
+          || isActivePolice()
+          || isAdmin()
+        );
+      allow write: if false;
+    }
+
+    // 27. Fase 6: Property & Business Security Installs (Owner read only; writes server-only)
+    match /security_installs/{propertyId} {
+      allow get: if isSignedIn() && isValidId(propertyId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // 28. Fase 6: Insurance Policies & Claims (Owner read only; writes server-only)
+    match /insurance/{insuranceId} {
+      allow get: if isSignedIn() && isValidId(insuranceId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /insurance_claims/{claimId} {
+      allow get: if isSignedIn() && isValidId(claimId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // 29. Fase 6: NPC Mutable State & Private Per-Player Memory
+    match /npc_state/{npcId} {
+      allow get: if isSignedIn() && isValidId(npcId);
+      allow list: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /npc_memory/{memoryId} {
+      allow get: if isSignedIn() && isValidId(memoryId) && existing().uid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // 30. Fase 6: Active Quests Catalog (Signed-in read for active quests; writes server-only)
+    match /quests/{questId} {
+      allow get: if isSignedIn() && isValidId(questId) && existing().active == true;
+      allow list: if isSignedIn() && resource.data.active == true;
+      allow write: if false;
+    }
+
+    // 31. Fase 6: Mortgages / KPR (Borrower + Google Sign-In read only; writes server-only)
+    match /mortgages/{mortgageId} {
+      allow get: if isGoogleAuth() && isValidId(mortgageId) && existing().borrowerId == request.auth.uid;
+      allow list: if isGoogleAuth() && resource.data.borrowerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // 32. Fase 6: Land Plots (Signed-in public read for kavling map; writes server-only)
+    match /land_plots/{plotId} {
+      allow get: if isSignedIn() && isValidId(plotId);
+      allow list: if isSignedIn();
+      allow write: if false;
+    }
+
+    // 33. Fase 6: Constructions (Active 3D builds public to signed-in players + owner; writes server-only)
+    match /constructions/{constructionId} {
+      allow get: if isSignedIn()
+        && isValidId(constructionId)
+        && (existing().status == 'active' || existing().ownerId == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.status == 'active' || resource.data.ownerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // 34. Fase 6: Major Renovations (Owner read only; writes server-only)
+    match /renovations/{renovationId} {
+      allow get: if isSignedIn() && isValidId(renovationId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // 35. Fase 6: Real Estate Agent Clients & Developer Projects (Owner read only; writes server-only)
+    match /agent_clients/{clientId} {
+      allow get: if isSignedIn() && isValidId(clientId) && existing().agentId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.agentId == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /dev_projects/{projectId} {
+      allow get: if isSignedIn() && isValidId(projectId) && existing().developerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.developerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // 36. (Dialog NPC kini menggunakan skrip bercabang statis via config/dialogues & npc_memory)
+
+    // 37. Sistem Kendaraan: Kendaraan Pemain, Riwayat Servis & Kunci Plat Bandung
+    match /vehicles/{vehicleId} {
+      allow get: if isSignedIn()
+        && isValidId(vehicleId)
+        && (
+          existing().ownerId == request.auth.uid
+          || existing().driverId == request.auth.uid
+          || ('passengerIds' in existing() && existing().passengerIds is list && request.auth.uid in existing().passengerIds)
+          || existing().isPublicActive == true
+          || isActivePolice()
+          || isAdmin()
+        );
+      allow list: if isSignedIn()
+        && (
+          resource.data.ownerId == request.auth.uid
+          || resource.data.isPublicActive == true
+          || isActivePolice()
+          || isAdmin()
+        );
+      allow write: if false;
+
+      match /service_logs/{logId} {
+        allow get: if isSignedIn()
+          && isValidId(vehicleId)
+          && isValidId(logId)
+          && existing().ownerId == request.auth.uid
+          && existing().vehicleId == vehicleId
+          && get(/databases/$(database)/documents/vehicles/$(vehicleId)).data.ownerId == request.auth.uid;
+        allow list: if isSignedIn()
+          && isValidId(vehicleId)
+          && resource.data.ownerId == request.auth.uid
+          && resource.data.vehicleId == vehicleId;
+        allow write: if false;
+      }
+    }
+
+    match /vehicle_plates/{plateKey} {
+      allow read, write: if false;
+    }
+
+    // 38. Sistem Kendaraan: SIM A & C, Leasing Kendaraan, Listing & Test Drive
+    match /driver_licenses/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isActivePolice() || isAdmin());
+      allow list: if false;
+      allow write: if false;
+    }
+
+    match /vehicle_leases/{leaseId} {
+      allow get: if isSignedIn() && isValidId(leaseId) && existing().borrowerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.borrowerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /vehicle_listings/{listingId} {
+      allow get: if isSignedIn()
+        && isValidId(listingId)
+        && (existing().status == 'active' || existing().ownerId == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.status == 'active' || resource.data.ownerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /vehicle_test_drives/{uid} {
+      allow get: if isValidId(uid) && isOwner(uid);
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // 39. Live Multiplayer World Presence (Fallback real-time sync saat RTDB tidak tersedia)
+    match /world_presence/{uid} {
+      allow get: if isSignedIn()
+        && isValidId(uid)
+        && (existing().online == true || isOwner(uid));
+      allow list: if isSignedIn()
+        && (resource.data.online == true || resource.data.uid == request.auth.uid);
+      allow create: if isValidId(uid)
+        && isOwner(uid)
+        && isValidWorldPresencePayload(incoming(), uid)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(uid)
+        && isOwner(uid)
+        && isValidWorldPresencePayload(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'gender', 'skinColor', 'hairColor', 'shirtColor', 'pantsColor',
+          'x', 'y', 'z', 'rotY', 'anim', 'zone', 'currentZone', 'online', 'inTrain', 'updatedAt',
+          'interiorRoomId', 'inHomeId', 'inBusinessId', 'drivingVehicleId', 'passengerVehicleId',
+          'seatIndex', 'chatText', 'chatAtMs'
+        ]);
+      allow delete: if isValidId(uid) && isOwner(uid);
+    }
+
+    // 40. Username Unik, Daftar Teman & Permintaan Teman (writes strictly via Cloud Functions)
+    match /usernames/{username} {
+      allow get: if isSignedIn() && isValidUsernameId(username);
+      allow list: if false;
+      allow write: if false;
+    }
+
+    match /friends/{uid}/list/{friendUid} {
+      allow get: if isValidId(uid) && isValidId(friendUid) && isOwner(uid);
+      allow list: if isValidId(uid) && isOwner(uid);
+      allow write: if false;
+    }
+
+    match /friend_requests/{requestId} {
+      allow get: if isSignedIn()
+        && isValidId(requestId)
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // 41. Pesan Pribadi (DM) & Grup Obrolan Kecil (writes strictly via Cloud Functions)
+    match /dm_threads/{threadId} {
+      allow get: if isSignedIn()
+        && isValidId(threadId)
+        && ('memberUids' in existing() && existing().memberUids is list && existing().memberUids.size() == 2 && request.auth.uid in existing().memberUids);
+      allow list: if isSignedIn()
+        && ('memberUids' in resource.data && resource.data.memberUids is list && request.auth.uid in resource.data.memberUids);
+      allow write: if false;
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn()
+          && isValidId(threadId)
+          && isValidId(messageId)
+          && request.auth.uid in get(/databases/$(database)/documents/dm_threads/$(threadId)).data.memberUids;
+        allow list: if isSignedIn()
+          && isValidId(threadId)
+          && request.auth.uid in get(/databases/$(database)/documents/dm_threads/$(threadId)).data.memberUids;
+        allow write: if false;
+      }
+    }
+
+    match /{path=**}/group_members/{memberUid} {
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /groups/{groupId} {
+      allow get: if isSignedIn()
+        && isValidId(groupId)
+        && exists(/databases/$(database)/documents/groups/$(groupId)/group_members/$(request.auth.uid));
+      allow list: if false;
+      allow write: if false;
+
+      match /group_members/{memberUid} {
+        allow get: if isSignedIn()
+          && isValidId(groupId)
+          && isValidId(memberUid)
+          && (
+            memberUid == request.auth.uid
+            || exists(/databases/$(database)/documents/groups/$(groupId)/group_members/$(request.auth.uid))
+          );
+        allow list: if isSignedIn()
+          && isValidId(groupId)
+          && exists(/databases/$(database)/documents/groups/$(groupId)/group_members/$(request.auth.uid));
+        allow write: if false;
+      }
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn()
+          && isValidId(groupId)
+          && isValidId(messageId)
+          && exists(/databases/$(database)/documents/groups/$(groupId)/group_members/$(request.auth.uid));
+        allow list: if isSignedIn()
+          && isValidId(groupId)
+          && exists(/databases/$(database)/documents/groups/$(groupId)/group_members/$(request.auth.uid));
+        allow write: if false;
+      }
+    }
+
+    // 42. Ekonomi P2P Antar Pemain: Tagihan, Patungan, Hadiah & Barter/Trade Escrow (writes strictly via Cloud Functions)
+    match /p2p_invoices/{invoiceId} {
+      allow get: if isGoogleAuth()
+        && isValidId(invoiceId)
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
+      allow list: if isGoogleAuth()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /p2p_split_bills/{splitId} {
+      allow get: if isSignedIn()
+        && isValidId(splitId)
+        && ('memberUids' in existing() && existing().memberUids is list && request.auth.uid in existing().memberUids);
+      allow list: if isSignedIn()
+        && ('memberUids' in resource.data && resource.data.memberUids is list && request.auth.uid in resource.data.memberUids);
+      allow write: if false;
+    }
+
+    match /p2p_gifts/{giftId} {
+      allow get: if isSignedIn()
+        && isValidId(giftId)
+        && (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /p2p_trades/{tradeId} {
+      allow get: if isGoogleAuth()
+        && isValidId(tradeId)
+        && ('uids' in existing() && existing().uids is list && existing().uids.size() == 2 && request.auth.uid in existing().uids);
+      allow list: if isGoogleAuth()
+        && ('uids' in resource.data && resource.data.uids is list && request.auth.uid in resource.data.uids);
+      allow write: if false;
+    }
+
+    // 43. Pinjaman P2P, Pekerjaan Lepas Escrow, Kemitraan Bisnis, Kas Bersama & Anti-Abuse (writes strictly via Cloud Functions)
+    match /p2p_loans/{loanId} {
+      allow get: if isGoogleAuth()
+        && isValidId(loanId)
+        && ('uids' in existing() && existing().uids is list && existing().uids.size() == 2 && request.auth.uid in existing().uids);
+      allow list: if isGoogleAuth()
+        && ('uids' in resource.data && resource.data.uids is list && request.auth.uid in resource.data.uids);
+      allow write: if false;
+    }
+
+    match /gigs/{gigId} {
+      allow get: if isSignedIn()
+        && isValidId(gigId)
+        && (existing().status == 'open' || existing().posterUid == request.auth.uid || existing().workerUid == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.status == 'open' || resource.data.posterUid == request.auth.uid || resource.data.workerUid == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /business_partnerships/{partnershipId} {
+      allow get: if isSignedIn()
+        && isValidId(partnershipId)
+        && ('uids' in existing() && existing().uids is list && request.auth.uid in existing().uids);
+      allow list: if isSignedIn()
+        && ('uids' in resource.data && resource.data.uids is list && request.auth.uid in resource.data.uids);
+      allow write: if false;
+    }
+
+    match /group_savings/{savingId} {
+      allow get: if isSignedIn()
+        && isValidId(savingId)
+        && ('memberUids' in existing() && existing().memberUids is list && request.auth.uid in existing().memberUids);
+      allow list: if isSignedIn()
+        && ('memberUids' in resource.data && resource.data.memberUids is list && request.auth.uid in resource.data.memberUids);
+      allow write: if false;
+    }
+
+    match /p2p_reports/{reportId} {
+      allow get: if isSignedIn()
+        && isValidId(reportId)
+        && (existing().reporterUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn()
+        && (resource.data.reporterUid == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+
+    match /p2p_abuse_flags/{flagId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /p2p_pair_stats/{pairKey} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // 44. Layanan Ojek NPC (Owner read only; writes strictly via Cloud Functions)
+    match /ojek_rides/{rideId} {
+      allow get: if isSignedIn() && isValidId(rideId) && existing().uid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // 45. Arena Minigame Multiplayer (Futsal, Basket, Balap Motor) - Sync realtime room
+    match /minigame_rooms/{roomId} {
+      allow get: if isSignedIn() && isValidId(roomId);
+      allow list: if isSignedIn() && resource.data.status in ['lobby', 'countdown', 'playing', 'finished'];
+      allow create: if isSignedIn()
+        && isValidId(roomId)
+        && isValidMinigameRoomPayload(incoming(), roomId)
+        && incoming().hostUid == request.auth.uid
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().status == 'lobby'
+        && incoming().mode == 'solo_practice'
+        && incoming().participantUids.size() == 1
+        && incoming().participantUids[0] == request.auth.uid
+        && incoming().scoreA == 0
+        && incoming().scoreB == 0
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(roomId)
+        && isValidMinigameRoomPayload(incoming(), roomId)
+        && incoming().id == existing().id
+        && incoming().venueId == existing().venueId
+        && incoming().kind == existing().kind
+        && incoming().zone == existing().zone
+        && incoming().createdAtMs == existing().createdAtMs
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Pemain baru bergabung ke room
+          (
+            existing().status in ['lobby', 'countdown', 'playing']
+            && !(request.auth.uid in existing().participantUids)
+            && request.auth.uid in incoming().participantUids
+            && incoming().participantUids.size() == existing().participantUids.size() + 1
+            && incoming().hostUid == existing().hostUid
+            && incoming().hostName == existing().hostName
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'mode', 'participantUids', 'participants', 'lastEventText',
+              'updatedAtMs', 'updatedByUid', 'updatedAt'
+            ])
+          )
+          // Action 2: Peserta keluar dari room (host berpindah ke peserta tersisa)
+          || (
+            request.auth.uid in existing().participantUids
+            && !(request.auth.uid in incoming().participantUids)
+            && incoming().participantUids.size() == existing().participantUids.size() - 1
+            && incoming().hostUid in incoming().participantUids
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'hostUid', 'hostName', 'mode', 'participantUids', 'participants', 'ball',
+              'lastEventText', 'updatedAtMs', 'updatedByUid', 'updatedAt'
+            ])
+          )
+          // Action 3: Host memulai hitungan mundur pertandingan
+          || (
+            existing().status == 'lobby'
+            && existing().hostUid == request.auth.uid
+            && request.auth.uid in existing().participantUids
+            && incoming().hostUid == existing().hostUid
+            && incoming().participantUids == existing().participantUids
+            && incoming().status == 'countdown'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'mode', 'participants', 'scoreA', 'scoreB', 'ball',
+              'lastEventText', 'countdownEndsAtMs', 'matchEndsAtMs',
+              'updatedAtMs', 'updatedByUid', 'updatedAt'
+            ])
+          )
+          // Action 4: Peserta bermain (dribble/bola/skor/checkpoint) atau akhiri laga (terkunci setelah finished)
+          || (
+            existing().status in ['lobby', 'countdown', 'playing']
+            && request.auth.uid in existing().participantUids
+            && incoming().hostUid == existing().hostUid
+            && incoming().participantUids == existing().participantUids
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'participants', 'scoreA', 'scoreB', 'ball',
+              'lastEventText', 'updatedAtMs', 'updatedByUid', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isSignedIn()
+        && isValidId(roomId)
+        && existing().participantUids is list
+        && existing().participantUids.size() == 1
+        && request.auth.uid in existing().participantUids;
+    }
+
+    // 46. Work System Generik (Pekerjaan Nyata 3D): Sesi kerja per pemain & antrean tempat kerja (writes strictly via Cloud Functions)
+    match /workSessions/{uid} {
+      allow get: if isValidId(uid) && isOwner(uid);
+      allow list: if false;
+      allow write: if false;
+    }
+
+    match /workplaces/{workplaceId} {
+      allow get: if isSignedIn() && isValidId(workplaceId);
+      allow list: if false;
+      allow write: if false;
+    }
+  }
+}

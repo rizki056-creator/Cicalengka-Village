@@ -1,0 +1,17 @@
+export {
+  CameraRig as ThirdPersonCamera,
+  CAMERA_MODE_LABELS,
+  CAMERA_MODE_ORDER,
+  buildExteriorCameraObstacles,
+  clampCameraToInteriorBounds,
+  cycleCameraMode,
+  loadSavedCameraMode,
+  resolveCameraObstaclePushForward,
+  saveCameraMode,
+  type CameraModeId,
+  type CameraObstacleBox,
+  type CameraOrbitState,
+  type CameraRigProps,
+  type DroneCameraState,
+  type DroneTelemetry,
+} from './camera/CameraRig';

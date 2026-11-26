@@ -1,0 +1,17 @@
+{
+  "rateLimitMs": 1500,
+  "maxMessageLength": 160,
+  "globalPageSize": 50,
+  "maxLocalHistoryItems": 50,
+  "localBubbleTtlMs": 7000,
+  "localChatHistoryTtlMs": 300000,
+  "localChatRadiusMeters": 35,
+  "globalLogTtlDays": 7,
+  "duplicateWindowMs": 10000,
+  "spamRepeatLimit": 3,
+  "autoMuteReportsThreshold": 3,
+  "autoMuteDurationMs": 300000,
+  "blockLinks": true,
+  "maxRenderedMessages": 100,
+  "maxReportReasonLength": 200
+}

@@ -1,0 +1,351 @@
+{
+  "version": "1.0.0",
+  "settings": {
+    "skipUnlockDelaySec": 2.0,
+    "skipConfirmTimeoutSec": 3.0,
+    "transitionFadeSec": 0.45,
+    "letterboxHeightDesktopPx": 64,
+    "letterboxHeightMobilePx": 44,
+    "lowFpsThreshold": 22,
+    "defaultFov": 55,
+    "tapHintDelaySec": 3.2
+  },
+  "cutscenes": {
+    "opening_cicalengka_v1": {
+      "id": "opening_cicalengka_v1",
+      "version": "1.0.0",
+      "canSkip": true,
+      "hidePlayerDuringPlayback": true,
+      "pausePhysics": true,
+      "autoAdvance": true,
+      "beats": [
+        {
+          "id": "sawahan_pagi",
+          "durationSec": 10.0,
+          "fadeInSec": 0.7,
+          "fadeOutSec": 0.35,
+          "timeOfDayStartHour": 6.25,
+          "timeOfDayEndHour": 7.05,
+          "camera": {
+            "snapOnEnter": true,
+            "fovStart": 50,
+            "fovEnd": 46,
+            "easing": "easeInOutCubic",
+            "posKeyframes": [
+              [82, 20, -44],
+              [62, 13, -55],
+              [34, 8.5, -67],
+              [12, 6.0, -68]
+            ],
+            "lookAtKeyframes": [
+              [56, 3, -18],
+              [22, 2.5, -56],
+              [-14, 2.2, -61.5],
+              [-4, 2.0, -61.5]
+            ]
+          },
+          "train": {
+            "visible": true,
+            "z": -61.5,
+            "fromX": -78,
+            "toX": -8,
+            "easing": "easeOutQuad"
+          },
+          "traveler": {
+            "visible": false,
+            "fromPos": [4, 0, -52.5],
+            "toPos": [4, 0, -52.5],
+            "rotY": 0,
+            "anim": "idle"
+          },
+          "warungSmoke": false,
+          "subtitles": [
+            {
+              "startOffsetSec": 0.8,
+              "endOffsetSec": 9.4,
+              "id": "Pagi di kaki bukit timur Bandung... KA Komuter Lokal baru saja tiba membawa harapan baru.",
+              "en": "Morning at the foot of Bandung's eastern hills... the local commuter train arrives with new hopes."
+            }
+          ],
+          "audioCues": [
+            { "atOffsetSec": 0.4, "cue": "rail_rumble" },
+            { "atOffsetSec": 1.6, "cue": "train_horn" }
+          ]
+        },
+        {
+          "id": "stasiun_kedatangan",
+          "durationSec": 9.0,
+          "fadeInSec": 0.35,
+          "fadeOutSec": 0.35,
+          "timeOfDayStartHour": 7.35,
+          "timeOfDayEndHour": 7.85,
+          "camera": {
+            "snapOnEnter": true,
+            "fovStart": 44,
+            "fovEnd": 47,
+            "easing": "easeInOutSine",
+            "posKeyframes": [
+              [10.5, 3.6, -45.5],
+              [6.8, 2.6, -44.2],
+              [3.8, 2.3, -42.5]
+            ],
+            "lookAtKeyframes": [
+              [1.5, 1.5, -54.5],
+              [1.2, 1.45, -50.2],
+              [0.0, 1.45, -48.0]
+            ]
+          },
+          "train": {
+            "visible": true,
+            "z": -61.5,
+            "fromX": -8,
+            "toX": 0,
+            "easing": "easeOutCubic"
+          },
+          "traveler": {
+            "visible": true,
+            "fromPos": [3.5, 0.08, -51.8],
+            "toPos": [0.0, 0.08, -46.8],
+            "rotY": -0.58,
+            "anim": "walk",
+            "arriveStopFraction": 0.82
+          },
+          "warungSmoke": true,
+          "subtitles": [
+            {
+              "startOffsetSec": 0.6,
+              "endOffsetSec": 8.4,
+              "id": "Bekalmu cuma satu: tekad, tas punggung, dan Rp 100.000 di saku.",
+              "en": "You carry just one thing: grit, a backpack, and Rp 100,000 in your pocket."
+            }
+          ],
+          "audioCues": [
+            { "atOffsetSec": 0.5, "cue": "door_chime" }
+          ]
+        },
+        {
+          "id": "denyut_pasar_warung",
+          "durationSec": 13.0,
+          "fadeInSec": 0.35,
+          "fadeOutSec": 0.35,
+          "timeOfDayStartHour": 10.0,
+          "timeOfDayEndHour": 11.4,
+          "camera": {
+            "snapOnEnter": true,
+            "fovStart": 52,
+            "fovEnd": 48,
+            "easing": "easeInOutCubic",
+            "posKeyframes": [
+              [62, 18, -14],
+              [36, 13, -18],
+              [-14, 11.5, -24],
+              [-44, 12.5, -6]
+            ],
+            "lookAtKeyframes": [
+              [44, 2.2, 3],
+              [18, 2.0, -8],
+              [-30, 2.4, -21],
+              [-46, 2.5, 22]
+            ]
+          },
+          "train": {
+            "visible": false,
+            "z": -61.5,
+            "fromX": 0,
+            "toX": 0,
+            "easing": "linear"
+          },
+          "traveler": {
+            "visible": false,
+            "fromPos": [0, 0, -46],
+            "toPos": [0, 0, -46],
+            "rotY": 0,
+            "anim": "idle"
+          },
+          "warungSmoke": true,
+          "subtitles": [
+            {
+              "startOffsetSec": 0.6,
+              "endOffsetSec": 12.2,
+              "id": "Dari lapak Pasar Cicalengka, kepulan Warung Teh Neng, hingga deru angkot dan ojol di Jalan Raya...",
+              "en": "From Pasar Cicalengka's stalls and steaming Warung Teh Neng to angkot and ojol along Jalan Raya..."
+            }
+          ],
+          "audioCues": [
+            { "atOffsetSec": 0.5, "cue": "town_ambience" }
+          ]
+        },
+        {
+          "id": "senja_alun_alun",
+          "durationSec": 11.0,
+          "fadeInSec": 0.35,
+          "fadeOutSec": 0.35,
+          "timeOfDayStartHour": 17.2,
+          "timeOfDayEndHour": 17.95,
+          "camera": {
+            "snapOnEnter": true,
+            "fovStart": 48,
+            "fovEnd": 45,
+            "easing": "easeInOutSine",
+            "posKeyframes": [
+              [-22, 10.5, 22],
+              [-4, 8.5, 25],
+              [18, 9.5, 20],
+              [22, 11.5, -8]
+            ],
+            "lookAtKeyframes": [
+              [0, 3.0, 6],
+              [4, 3.2, 5],
+              [20, 3.8, 3],
+              [10, 3.0, 2]
+            ]
+          },
+          "train": {
+            "visible": false,
+            "z": -61.5,
+            "fromX": 0,
+            "toX": 0,
+            "easing": "linear"
+          },
+          "traveler": {
+            "visible": false,
+            "fromPos": [0, 0, -46],
+            "toPos": [0, 0, -46],
+            "rotY": 0,
+            "anim": "idle"
+          },
+          "warungSmoke": true,
+          "subtitles": [
+            {
+              "startOffsetSec": 0.6,
+              "endOffsetSec": 10.4,
+              "id": "Cicalengka. Kota kecil dengan seribu cerita. Mulai dari nol: cari kerja, cari tempat tinggal, bangun hidupmu.",
+              "en": "Cicalengka. A small town with a thousand stories. Start from scratch: find work, find a home, build your life."
+            }
+          ],
+          "audioCues": [
+            { "atOffsetSec": 1.0, "cue": "evening_chime" }
+          ]
+        },
+        {
+          "id": "judul_stasiun",
+          "durationSec": 9.0,
+          "fadeInSec": 0.35,
+          "fadeOutSec": 0.65,
+          "timeOfDayStartHour": 18.15,
+          "timeOfDayEndHour": 18.65,
+          "camera": {
+            "snapOnEnter": true,
+            "fovStart": 46,
+            "fovEnd": 42,
+            "easing": "easeOutCubic",
+            "posKeyframes": [
+              [-8, 3.2, -37],
+              [-2, 4.4, -38.5],
+              [0, 5.8, -36]
+            ],
+            "lookAtKeyframes": [
+              [0, 3.8, -50.6],
+              [0, 4.15, -50.6],
+              [0, 4.6, -51.5]
+            ]
+          },
+          "train": {
+            "visible": true,
+            "z": -61.5,
+            "fromX": 0,
+            "toX": 22,
+            "easing": "easeInQuad"
+          },
+          "traveler": {
+            "visible": true,
+            "fromPos": [0.0, 0.08, -46.8],
+            "toPos": [0.0, 0.08, -46.8],
+            "rotY": 0,
+            "anim": "idle"
+          },
+          "warungSmoke": false,
+          "titleOverlay": {
+            "startOffsetSec": 1.6,
+            "endOffsetSec": 8.6,
+            "eyebrow": "SELAMAT DATANG DI",
+            "title": "Cicalengka Life 3D",
+            "subtitleId": "Waktunya menciptakan warga pertamamu",
+            "subtitleEn": "Time to create your first citizen"
+          },
+          "subtitles": [
+            {
+              "startOffsetSec": 0.5,
+              "endOffsetSec": 3.4,
+              "id": "Semua dimulai dari langkah pertamamu di depan Stasiun Cicalengka.",
+              "en": "Everything begins with your first step in front of Cicalengka Station."
+            }
+          ],
+          "audioCues": [
+            { "atOffsetSec": 1.5, "cue": "title_chord" }
+          ]
+        }
+      ]
+    },
+    "arrival_platform_v1": {
+      "id": "arrival_platform_v1",
+      "version": "1.0.0",
+      "canSkip": true,
+      "hidePlayerDuringPlayback": false,
+      "pausePhysics": true,
+      "autoAdvance": true,
+      "beats": [
+        {
+          "id": "peron_stasiun_baru",
+          "durationSec": 5.5,
+          "fadeInSec": 0.45,
+          "fadeOutSec": 0.35,
+          "timeOfDayStartHour": 8.0,
+          "timeOfDayEndHour": 8.25,
+          "camera": {
+            "snapOnEnter": true,
+            "fovStart": 46,
+            "fovEnd": 55,
+            "easing": "easeInOutCubic",
+            "posKeyframes": [
+              [6.2, 3.8, -41.5],
+              [3.4, 3.2, -39.5],
+              [0.0, 3.4, -38.8]
+            ],
+            "lookAtKeyframes": [
+              [0, 2.4, -49.5],
+              [0, 1.9, -47.0],
+              [0, 1.7, -45.5]
+            ]
+          },
+          "train": {
+            "visible": false,
+            "z": -61.5,
+            "fromX": 0,
+            "toX": 0,
+            "easing": "linear"
+          },
+          "traveler": {
+            "visible": false,
+            "fromPos": [0, 0, -46],
+            "toPos": [0, 0, -46],
+            "rotY": 0,
+            "anim": "idle"
+          },
+          "warungSmoke": true,
+          "subtitles": [
+            {
+              "startOffsetSec": 0.5,
+              "endOffsetSec": 5.1,
+              "id": "Selamat datang di Cicalengka! Langkahkan kakimu keluar stasiun dan temui warga sekitarmu.",
+              "en": "Welcome to Cicalengka! Step out of the station and meet your new neighbors."
+            }
+          ],
+          "audioCues": [
+            { "atOffsetSec": 0.35, "cue": "door_chime" }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+    "usernameMinLength": 3,
+    "usernameMaxLength": 18,
+    "usernameCooldownMs": 86400000,
+    "reservedUsernames": [
+        "admin",
+        "administrator",
+        "moderator",
+        "system",
+        "polsek",
+        "cicalengka",
+        "pemdes",
+        "bankpriangan",
+        "ojek",
+        "support",
+        "official"
+    ],
+    "maxFriends": 50,
+    "maxPendingFriendRequests": 25,
+    "maxSearchResults": 10,
+    "friendRequestCooldownMs": 5000,
+    "dmMaxMessageLength": 300,
+    "dmCooldownMs": 800,
+    "dmExpireDays": 30,
+    "dmMessagesLimit": 80,
+    "maxGroupsPerPlayer": 10,
+    "maxGroupMembers": 12,
+    "groupNameMinLength": 3,
+    "groupNameMaxLength": 32,
+    "groupMaxMessageLength": 300,
+    "groupCooldownMs": 800,
+    "typingTtlMs": 6000,
+    "privacyUpdateCooldownMs": 2000,
+    "maxLocalNotificationsReadKeys": 200,
+    "dmEmojiQuickList": ["👍", "🙏", "😄", "😂", "☕", "🏍️", "🚗", "🏠", "💰", "📍"],
+    "defaultPrivacy": {
+        "searchable": true,
+        "allowFriendRequests": "everyone",
+        "allowDmFrom": "everyone",
+        "showOnlineStatus": true,
+        "showZoneActivity": true
+    },
+    "notificationCategories": [
+        "friend_requests",
+        "messages",
+        "bills",
+        "p2p",
+        "property",
+        "vehicles",
+        "quests",
+        "law"
+    ]
+}

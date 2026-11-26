@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cicalengka Life 3D</title>
+    <meta name="description" content="Game web multiplayer simulasi kehidupan nyata 3D berlatar Kecamatan Cicalengka, Kabupaten Bandung, Jawa Barat." />
+    <meta property="og:title" content="Cicalengka Life 3D" />
+    <meta property="og:description" content="Game web multiplayer simulasi kehidupan nyata 3D berlatar Kecamatan Cicalengka, Kabupaten Bandung, Jawa Barat." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      html, body, #root {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        background-color: #0f172a;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      @keyframes cikBootSpin {
+        to { transform: rotate(360deg); }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="boot-splash" style="min-height:100%;width:100%;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#0f172a;">
+        <div style="width:100%;max-width:340px;border-radius:16px;border:1px solid rgba(16,185,129,0.28);background:#1e293b;padding:24px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.45);">
+          <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#34d399;">CICALENGKA LIFE 3D</div>
+          <div style="margin:14px auto;width:28px;height:28px;border-radius:9999px;border:3px solid rgba(16,185,129,0.25);border-top-color:#10b981;animation:cikBootSpin 0.85s linear infinite;"></div>
+          <div id="boot-status" style="font-size:13px;font-weight:600;color:#f8fafc;">Menyiapkan dunia Cicalengka...</div>
+          <div id="boot-detail" style="margin-top:6px;font-size:11px;color:#94a3b8;">Memuat modul aplikasi, mohon tunggu sebentar.</div>
+          <button id="boot-reload" type="button" onclick="window.location.reload()" style="display:none;margin:14px auto 0;border:0;border-radius:10px;background:#10b981;color:#020617;padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;">Muat Ulang</button>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        function showBootError(msg) {
+          if (window.__cicalengkaBooted) return;
+          var statusEl = document.getElementById('boot-status');
+          var detailEl = document.getElementById('boot-detail');
+          var reloadEl = document.getElementById('boot-reload');
+          if (statusEl) statusEl.textContent = 'Gagal Memuat Aplikasi';
+          if (detailEl) detailEl.textContent = msg || 'Terjadi gangguan saat memuat modul. Silakan muat ulang.';
+          if (reloadEl) reloadEl.style.display = 'inline-block';
+        }
+        window.addEventListener('error', function (ev) {
+          if (window.__cicalengkaBooted) return;
+          var msg = (ev && ev.message) ? ev.message : 'Kesalahan skrip saat startup.';
+          showBootError(msg);
+        });
+        window.addEventListener('unhandledrejection', function (ev) {
+          if (window.__cicalengkaBooted) return;
+          var reason = ev && ev.reason;
+          var msg = (reason && reason.message) ? reason.message : (reason ? String(reason) : 'Gagal memuat modul.');
+          showBootError(msg);
+        });
+        window.setTimeout(function () {
+          if (window.__cicalengkaBooted) return;
+          var detailEl = document.getElementById('boot-detail');
+          var reloadEl = document.getElementById('boot-reload');
+          if (detailEl) detailEl.textContent = 'Koneksi lambat atau sesi terputus. Anda bisa menunggu atau menekan Muat Ulang.';
+          if (reloadEl) reloadEl.style.display = 'inline-block';
+        }, 12000);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

@@ -1,0 +1,134 @@
+{
+  "id": "toko_kecil",
+  "category": "perdagangan",
+  "displayName": "Toko & Warung Ritel",
+  "dimensions": {
+    "width": 8.5,
+    "depth": 7.5,
+    "height": 3.2
+  },
+  "palette": {
+    "wall": "#F5EBD8",
+    "plinth": "#B87842",
+    "floor": "#D4C3AD",
+    "ceiling": "#F5EBD8",
+    "accent": "#C95534",
+    "trim": "#744A2D"
+  },
+  "door": {
+    "x": 0,
+    "z": 3.75,
+    "width": 1.6,
+    "height": 2.25
+  },
+  "spawn": {
+    "x": 0,
+    "y": 0.001,
+    "z": 1.1,
+    "rotY": 3.1416
+  },
+  "exitRadius": 1.9,
+  "windows": [
+    {
+      "wall": "west",
+      "offset": 0,
+      "y": 1.75,
+      "width": 2,
+      "height": 1.2
+    },
+    {
+      "wall": "east",
+      "offset": 0,
+      "y": 1.75,
+      "width": 2,
+      "height": 1.2
+    }
+  ],
+  "props": [
+    {
+      "id": "meja_kasir",
+      "kind": "counter_desk",
+      "x": -1.6,
+      "z": -2.2,
+      "width": 2.8,
+      "depth": 0.85,
+      "height": 1,
+      "color": "#B87842",
+      "accentColor": "#F2BC2E",
+      "collidable": true,
+      "label": "Meja Kasir & Etalase"
+    },
+    {
+      "id": "rak_tengah",
+      "kind": "display_rack",
+      "x": 1.8,
+      "z": -0.2,
+      "width": 2.2,
+      "depth": 0.75,
+      "height": 1.65,
+      "color": "#744A2D",
+      "accentColor": "#C95534",
+      "collidable": true
+    },
+    {
+      "id": "rak_dinding",
+      "kind": "shelf_tall",
+      "x": -3.7,
+      "z": -1.4,
+      "rotY": 1.5708,
+      "width": 2.4,
+      "depth": 0.5,
+      "height": 2,
+      "color": "#744A2D",
+      "collidable": true
+    },
+    {
+      "id": "kulkas_minuman",
+      "kind": "fridge_unit",
+      "x": 3.5,
+      "z": -2.7,
+      "width": 1,
+      "depth": 0.75,
+      "height": 2.05,
+      "color": "#CBD5E1",
+      "accentColor": "#4588AF",
+      "collidable": true
+    },
+    {
+      "id": "meja_makan_warung",
+      "kind": "dining_table",
+      "x": -2.2,
+      "z": 1.2,
+      "width": 1.6,
+      "depth": 1.1,
+      "height": 0.8,
+      "color": "#B87842",
+      "collidable": true
+    }
+  ],
+  "interactables": [
+    {
+      "id": "konter_toko",
+      "action": "shop_primary",
+      "label": "Etalase Belanja & Pemilik",
+      "x": -1.6,
+      "z": -1.1,
+      "radius": 2.5
+    }
+  ],
+  "staffPoints": [
+    {
+      "x": -1.6,
+      "z": -2.9,
+      "rotY": 0,
+      "role": "Penjaga Toko"
+    }
+  ],
+  "npcSpawnPoints": [
+    {
+      "x": 1.6,
+      "z": 1.1,
+      "rotY": 3.14
+    }
+  ]
+}

@@ -1,0 +1,1339 @@
+{
+  "version": "1.0.0",
+  "description": "Konfigurasi Work System deterministik, anti-AFK/anti-bot, antrean bersama, dan formula upah pekerjaan nyata 3D.",
+  "timeSlotHours": 4,
+  "sessionRules": {
+    "idleTimeoutSec": 45,
+    "maxBreakSec": 35,
+    "maxBreaksPerShift": 1,
+    "minUnitsForAnyPay": 1,
+    "minEventIntervalMs": 2200,
+    "maxEventsPerBatch": 10,
+    "maxRecentProcessedIds": 40,
+    "maxClaimedUnitsInWorkplace": 24,
+    "maxActiveWorkersPerWorkplace": 12,
+    "stationToleranceMeters": 3.8,
+    "fieldToleranceMeters": 7.0,
+    "maxTravelSpeedMps": 26,
+    "minWorkedSecondsForCompletion": 20,
+    "abandonedEnergyFactor": 0.4
+  },
+  "families": {
+    "kasir_toko": {
+      "label": "Kasir & Pelayanan Ritel",
+      "activeMinutePay": 2200,
+      "maxActiveMinutes": 3.2,
+      "qualityBonusMax": 3500,
+      "errorPenalty": 1200,
+      "expectedUnitsPerShift": 5,
+      "unitPay": {
+        "serve_customer": 2600,
+        "restock_shelf": 1800,
+        "handle_incident": 1500,
+        "settle_drawer": 600
+      },
+      "allowedEvents": [
+        "clock_check",
+        "claim_customer",
+        "serve_customer",
+        "restock_shelf",
+        "handle_incident",
+        "settle_drawer"
+      ],
+      "unitIncrementEvents": ["serve_customer", "restock_shelf"],
+      "shiftWindows": [
+        { "id": "pagi", "label": "Shift Pagi", "startHour": 7, "endHour": 14, "payBonusRate": 0 },
+        { "id": "siang", "label": "Shift Siang", "startHour": 14, "endHour": 21, "payBonusRate": 0.05 },
+        { "id": "malam", "label": "Shift Malam", "startHour": 21, "endHour": 4, "payBonusRate": 0.1 }
+      ]
+    },
+    "lapak_niaga": {
+      "label": "Lapak Pasar & Niaga",
+      "activeMinutePay": 2400,
+      "maxActiveMinutes": 3.2,
+      "qualityBonusMax": 4000,
+      "errorPenalty": 1500,
+      "expectedUnitsPerShift": 4,
+      "unitPay": {
+        "serve_buyer": 3400,
+        "restock_stall": 1500,
+        "resolve_incident": 1500
+      },
+      "allowedEvents": [
+        "claim_buyer",
+        "restock_stall",
+        "serve_buyer",
+        "resolve_incident"
+      ],
+      "unitIncrementEvents": ["serve_buyer", "restock_stall"],
+      "shiftWindows": [
+        { "id": "subuh", "label": "Pasar Subuh", "startHour": 4, "endHour": 11, "payBonusRate": 0.08 },
+        { "id": "siang", "label": "Pasar Siang", "startHour": 11, "endHour": 17, "payBonusRate": 0 }
+      ]
+    },
+    "rute_armada": {
+      "label": "Kurir & Armada Rute",
+      "activeMinutePay": 1800,
+      "maxActiveMinutes": 3.5,
+      "qualityBonusMax": 4500,
+      "errorPenalty": 1500,
+      "expectedUnitsPerShift": 4,
+      "unitPay": {
+        "pickup_parcel_batch": 800,
+        "deliver_parcel": 5500,
+        "return_parcel": 4500,
+        "complete_route_stop": 6200,
+        "settle_cod": 1000
+      },
+      "allowedEvents": [
+        "pickup_parcel_batch",
+        "deliver_parcel",
+        "return_parcel",
+        "complete_route_stop",
+        "settle_cod"
+      ],
+      "unitIncrementEvents": ["deliver_parcel", "return_parcel", "complete_route_stop"],
+      "shiftWindows": [
+        { "id": "pagi", "label": "Kloter Pagi", "startHour": 7, "endHour": 13, "payBonusRate": 0.04 },
+        { "id": "sore", "label": "Kloter Sore", "startHour": 13, "endHour": 21, "payBonusRate": 0 }
+      ]
+    },
+    "produksi_teknis": {
+      "label": "Lantai Produksi & Teknis",
+      "activeMinutePay": 2600,
+      "maxActiveMinutes": 3.5,
+      "qualityBonusMax": 4500,
+      "errorPenalty": 1800,
+      "expectedUnitsPerShift": 4,
+      "unitPay": {
+        "load_machine": 1200,
+        "produce_textile_unit": 6200,
+        "maintenance_fix": 1800,
+        "service_vehicle": 6000,
+        "dispatch_pallet": 5400,
+        "resolve_factory_incident": 1200
+      },
+      "allowedEvents": [
+        "load_machine",
+        "maintenance_fix",
+        "produce_textile_unit",
+        "service_vehicle",
+        "dispatch_pallet",
+        "resolve_factory_incident"
+      ],
+      "unitIncrementEvents": ["produce_textile_unit", "service_vehicle", "dispatch_pallet"],
+      "shiftWindows": [
+        { "id": "pagi", "label": "Shift Pagi", "startHour": 7, "endHour": 15, "payBonusRate": 0 },
+        { "id": "sore", "label": "Shift Sore", "startHour": 15, "endHour": 23, "payBonusRate": 0.06 }
+      ]
+    },
+    "guru_kelas": {
+      "label": "Pengajaran Kelas Sekolah",
+      "activeMinutePay": 2300,
+      "maxActiveMinutes": 3.4,
+      "qualityBonusMax": 4000,
+      "errorPenalty": 1200,
+      "expectedUnitsPerShift": 4,
+      "unitPay": {
+        "teach_board_lesson": 5500,
+        "assist_student_desk": 2400,
+        "grade_student_books": 3800,
+        "resolve_class_incident": 900
+      },
+      "allowedEvents": [
+        "teach_board_lesson",
+        "assist_student_desk",
+        "grade_student_books",
+        "resolve_class_incident"
+      ],
+      "unitIncrementEvents": ["teach_board_lesson", "assist_student_desk", "grade_student_books"],
+      "shiftWindows": [
+        { "id": "pagi", "label": "Jam Sekolah Utama", "startHour": 7, "endHour": 14, "payBonusRate": 0.05 },
+        { "id": "siang", "label": "Kelas Tambahan", "startHour": 14, "endHour": 17, "payBonusRate": 0 }
+      ]
+    },
+    "polisi_patroli": {
+      "label": "Piket Polsek & Patroli Kota",
+      "activeMinutePay": 2300,
+      "maxActiveMinutes": 3.5,
+      "qualityBonusMax": 4500,
+      "errorPenalty": 2000,
+      "expectedUnitsPerShift": 4,
+      "unitPay": {
+        "process_polsek_service": 3600,
+        "resolve_traffic_stop": 4200,
+        "resolve_field_incident": 6400,
+        "check_cell_zone": 1500
+      },
+      "allowedEvents": [
+        "equip_patrol_gear",
+        "process_polsek_service",
+        "resolve_traffic_stop",
+        "resolve_field_incident",
+        "check_cell_zone"
+      ],
+      "unitIncrementEvents": ["process_polsek_service", "resolve_traffic_stop", "resolve_field_incident"],
+      "shiftWindows": [
+        { "id": "siang", "label": "Regu Siang", "startHour": 6, "endHour": 18, "payBonusRate": 0 },
+        { "id": "malam", "label": "Patroli Malam", "startHour": 18, "endHour": 6, "payBonusRate": 0.08 }
+      ]
+    },
+    "administrasi_properti": {
+      "label": "Agen Properti & Administrasi",
+      "activeMinutePay": 1900,
+      "maxActiveMinutes": 3.2,
+      "qualityBonusMax": 3500,
+      "errorPenalty": 1500,
+      "expectedUnitsPerShift": 3,
+      "unitPay": {
+        "brief_client_and_pick_file": 1800,
+        "inspect_property_point": 2200,
+        "propose_valuation_and_close": 7800,
+        "process_archive_request": 5200
+      },
+      "allowedEvents": [
+        "brief_client_and_pick_file",
+        "inspect_property_point",
+        "propose_valuation_and_close",
+        "process_archive_request"
+      ],
+      "unitIncrementEvents": ["inspect_property_point", "propose_valuation_and_close", "process_archive_request"],
+      "shiftWindows": [
+        { "id": "kantor", "label": "Jam Layanan Kantor", "startHour": 8, "endHour": 17, "payBonusRate": 0 }
+      ]
+    }
+  },
+  "jobOverrides": {
+    "kasir_minimarket": {
+      "activeMinutePay": 1800,
+      "qualityBonusMax": 3000,
+      "unitPay": { "serve_customer": 2300 }
+    },
+    "kasir_dangdeur": {
+      "activeMinutePay": 2050,
+      "qualityBonusMax": 3500,
+      "unitPay": { "serve_customer": 2600 }
+    },
+    "barista_braga": {
+      "activeMinutePay": 2350,
+      "qualityBonusMax": 4000,
+      "unitPay": { "serve_customer": 2800 }
+    },
+    "pedagang_pasar": { "activeMinutePay": 2400, "qualityBonusMax": 4000 },
+    "pemandu_wisata_nagreg": { "activeMinutePay": 2300, "qualityBonusMax": 3600 },
+    "kurir": {
+      "activeMinutePay": 1600,
+      "qualityBonusMax": 3500,
+      "unitPay": { "deliver_parcel": 5350 }
+    },
+    "ojek_online": {
+      "activeMinutePay": 1800,
+      "qualityBonusMax": 4000,
+      "unitPay": { "complete_route_stop": 5700 }
+    },
+    "sopir_angkot": {
+      "activeMinutePay": 2100,
+      "qualityBonusMax": 4600,
+      "unitPay": { "complete_route_stop": 6050 }
+    },
+    "sopir_logistik": {
+      "activeMinutePay": 2200,
+      "qualityBonusMax": 4800,
+      "unitPay": {
+        "pickup_parcel_batch": 1200,
+        "complete_route_stop": 7300,
+        "settle_cod": 1200
+      }
+    },
+    "buruh_pabrik": { "activeMinutePay": 2600, "qualityBonusMax": 4500 },
+    "operator_gudang_rancaekek": { "activeMinutePay": 2400, "qualityBonusMax": 4200 },
+    "mekanik_nagreg": {
+      "activeMinutePay": 2500,
+      "qualityBonusMax": 4400,
+      "unitPay": { "service_vehicle": 5500 }
+    },
+    "guru_honorer": {
+      "activeMinutePay": 2300,
+      "qualityBonusMax": 4000,
+      "unitPay": {
+        "teach_board_lesson": 6000,
+        "assist_student_desk": 3200,
+        "grade_student_books": 5200
+      }
+    },
+    "polisi": { "activeMinutePay": 2300, "qualityBonusMax": 4500 },
+    "agen_properti": { "activeMinutePay": 1900, "qualityBonusMax": 3500 },
+    "staf_gedung_sate": {
+      "activeMinutePay": 2400,
+      "qualityBonusMax": 4200,
+      "unitPay": { "process_archive_request": 5600 }
+    }
+  },
+  "kasirMinimarket": {
+    "denominations": [50000, 20000, 10000, 5000, 2000, 1000, 500],
+    "startingDrawerCash": 150000,
+    "rackMaxStock": 6,
+    "initialRackStocks": {
+      "lorong_rak_1": 5,
+      "lorong_rak_2": 4,
+      "rak_pendingin": 5
+    },
+    "minCustomerDurationMs": 3500,
+    "minRestockDurationMs": 2000,
+    "restockSpeedBonusSec": 25,
+    "restockSpeedBonusQuality": 5,
+    "maxQueuePatienceSec": 40,
+    "returnBasketCapacity": 3,
+    "qrisMinRankIndex": 1,
+    "priceComplaintMinRankIndex": 2,
+    "auditMinRankIndex": 2,
+    "teamSupervisionBonusRate": 0.05,
+    "drawerToleranceRp": 1000,
+    "drawerShortagePenaltyRate": 0.5,
+    "productIds": [
+      "beras_5kg",
+      "telur_ayam",
+      "mie_instan_mentah",
+      "daun_teh_gula",
+      "minyak_goreng",
+      "kopi_sachet_pak",
+      "deterjen_cair",
+      "es_teh_jumbo",
+      "sayur_segar"
+    ],
+    "defectLabels": [
+      "Kemasan Penyok",
+      "Tanggal Kedaluwarsa",
+      "Segel Terbuka"
+    ],
+    "counterfeitLabels": [
+      "Uang Sobek & Nomor Seri Ganda",
+      "Bukti QRIS Nominal Tidak Cocok",
+      "Screenshot QRIS Kedaluwarsa"
+    ],
+    "stations": {
+      "clock_board": { "x": -4.4, "z": 3.0 },
+      "pos_kasir": { "x": -2.6, "z": 2.1 },
+      "rak_stok": { "x": -4.2, "z": -1.85 },
+      "lorong_rak_1": { "x": -1.8, "z": 0.25 },
+      "lorong_rak_2": { "x": 2.0, "z": 0.25 },
+      "rak_pendingin": { "x": -1.2, "z": -2.85 },
+      "insiden_tumpahan": { "x": 2.1, "z": 0.55 }
+    },
+    "supervisorMessages": {
+      "preShift": "Silakan absen masuk di papan absen pojok kasir sebelum melayani pelanggan.",
+      "awaitingClaim": "Shift selesai! Ambil slip gajimu di papan absen untuk pencairan.",
+      "onBreak": "Istirahat sebentar ya. Lanjutkan kerja lagi kalau sudah siap!",
+      "errorWarning": "Pelan-pelan, cek barang penyok & hitung kembalian dengan teliti!",
+      "afkNudge": "Ayo layani antrean di kasir — diam saja tidak dihitung gaji.",
+      "spillAlert": "Ada botol tumpah di dekat lorong rak 2, segera bersihkan!",
+      "returnFullAlert": "Keranjang retur penuh, buang barang rusak ke tempat sampah gudang!",
+      "seniorPraise": "Kerjaan kasir senior rapi! Jangan lupa cek brankas & bantu rekan."
+    }
+  },
+  "kasirTokoVariants": {
+    "ruko_dangdeur": {
+      "label": "Kasir Ruko Dangdeur",
+      "title": "Mesin Kasir Ruko Dangdeur",
+      "drawerTitle": "Laci Kas Ruko & Setoran Shift",
+      "shelfNames": {
+        "lorong_rak_1": "Rak Sembako Ruko",
+        "lorong_rak_2": "Rak Kebutuhan Harian",
+        "rak_pendingin": "Kulkas Minuman Ruko"
+      },
+      "stations": {
+        "clock_board": { "x": -4.4, "z": 3.0 },
+        "pos_kasir": { "x": -2.6, "z": 2.1 },
+        "rak_stok": { "x": -4.2, "z": -1.85 },
+        "lorong_rak_1": { "x": -1.8, "z": 0.25 },
+        "lorong_rak_2": { "x": 2.0, "z": 0.25 },
+        "rak_pendingin": { "x": -1.2, "z": -2.85 },
+        "insiden_tumpahan": { "x": 2.1, "z": 0.55 }
+      },
+      "supervisorMessages": {
+        "preShift": "Absen masuk dulu di papan absen pojok ruko sebelum buka mesin kasir.",
+        "awaitingClaim": "Shift beres! Ambil slip gajimu di papan absen ruko.",
+        "onBreak": "Silakan istirahat sebentar. Lanjutkan layani warga Dangdeur ya!",
+        "errorWarning": "Teliti baca harga dan hitung uang kembalian pelanggan ruko!",
+        "afkNudge": "Pelanggan ruko menunggu di meja kasir — diam saja tidak dihitung gaji.",
+        "spillAlert": "Ada botol pecah di dekat rak tengah ruko, tolong segera dipel!",
+        "returnFullAlert": "Keranjang retur ruko penuh, buang ke tempat sampah gudang!",
+        "seniorPraise": "Mantap! Pengawas ruko cekatan dan teliti urus kas."
+      }
+    },
+    "koridor_braga": {
+      "label": "Barista & Kasir Braga",
+      "title": "Mesin Kasir & Bar Kopi Braga",
+      "drawerTitle": "Laci Kas Kafe & Setoran Bar",
+      "shelfNames": {
+        "lorong_rak_1": "Rak Pastry & Roti Kafe",
+        "lorong_rak_2": "Rak Biji Kopi & Sirup",
+        "rak_pendingin": "Kulkas Susu & Es"
+      },
+      "stations": {
+        "clock_board": { "x": -3.55, "z": 2.35 },
+        "pos_kasir": { "x": -1.6, "z": -1.1 },
+        "rak_stok": { "x": -2.9, "z": -1.35 },
+        "lorong_rak_1": { "x": 1.8, "z": 0.7 },
+        "lorong_rak_2": { "x": 1.8, "z": -1.1 },
+        "rak_pendingin": { "x": 3.0, "z": -2.2 },
+        "insiden_tumpahan": { "x": 0.4, "z": -1.3 }
+      },
+      "catalog": [
+        { "id": "kopi_tubruk_braga", "name": "Kopi Tubruk Priangan (Cup)", "price": 14000, "category": "drink", "shelfId": "lorong_rak_2" },
+        { "id": "es_kopi_susu_braga", "name": "Es Kopi Susu Gula Aren", "price": 18000, "category": "drink", "shelfId": "rak_pendingin" },
+        { "id": "teh_tarik_hangat", "name": "Teh Tarik Malabar", "price": 13000, "category": "drink", "shelfId": "lorong_rak_2" },
+        { "id": "matcha_latte_dingin", "name": "Es Matcha Latte Braga", "price": 21000, "category": "drink", "shelfId": "rak_pendingin" },
+        { "id": "roti_bakar_keju", "name": "Roti Bakar Cokelat Keju", "price": 15000, "category": "food", "shelfId": "lorong_rak_1" },
+        { "id": "croissant_mentega", "name": "Croissant Butter Hangat", "price": 16500, "category": "food", "shelfId": "lorong_rak_1" },
+        { "id": "bolu_susu_lembang", "name": "Bolu Susu Lembang (Slice)", "price": 12000, "category": "food", "shelfId": "lorong_rak_1" }
+      ],
+      "defectLabels": [
+        "Gelas Retak",
+        "Salah Takaran Gula",
+        "Pastry Gosong"
+      ],
+      "supervisorMessages": {
+        "preShift": "Absen dulu di Papan Jadwal Barista sebelum meracik kopi Braga!",
+        "awaitingClaim": "Shift bar selesai! Ambil slip gajimu di papan jadwal.",
+        "onBreak": "Ngopi sebentar boleh, nanti lanjut layani pengunjung Braga lagi ya.",
+        "errorWarning": "Cek pesanan minuman & kembalian pelanggan dengan cermat!",
+        "afkNudge": "Pengunjung Braga antre di meja bar — ayo layani supaya gaji berjalan.",
+        "spillAlert": "Ada tumpahan espresso di dekat bar, segera lap biar tidak licin!",
+        "returnFullAlert": "Wadah gelas cacat penuh, buang ke tempat sampah bar!",
+        "seniorPraise": "Racikan & kasir kafe Braga juara! Jangan lupa audit laci bar."
+      }
+    }
+  },
+  "lapakNiaga": {
+    "minBuyerDurationMs": 4000,
+    "minRestockDurationMs": 2000,
+    "maxQueuePatienceSec": 45,
+    "weightStepsGrams": [-250, -50, 50, 250],
+    "weightToleranceGrams": 50,
+    "underweightCheatThresholdRatio": 0.85,
+    "maxStallStock": 6,
+    "initialStallStocks": {
+      "lapak_utama": 5,
+      "lapak_grosir": 4
+    },
+    "wasteBinCapacity": 3,
+    "defectRate": 0.36,
+    "multiItemMinRankIndex": 1,
+    "bulkOrderMinRankIndex": 2,
+    "teamSupervisionBonusRate": 0.05,
+    "bargainMinMarginRatio": 0.86,
+    "underpriceLossPenaltyThreshold": 0.8,
+    "overpriceWalkawayRatio": 1.12,
+    "bonusHerbDiscountEquivalentRp": 1000,
+    "pasar": {
+      "label": "Lapak Pasar Baru Cicalengka",
+      "stations": {
+        "clock_board": { "x": 0, "z": -2.25 },
+        "gudang_peti": { "x": -4.4, "z": 1.7 },
+        "timbangan_lapak": { "x": -3.6, "z": -0.6 },
+        "lapak_grosir": { "x": 3.6, "z": -0.6 },
+        "limbah_busuk": { "x": -5.1, "z": 0.7 },
+        "papan_harga_cabai": { "x": 1.2, "z": -2.25 }
+      },
+      "commodities": [
+        { "id": "cabai_merah", "name": "Cabai Merah Keriting", "pricePerKg": 36000, "stall": "lapak_utama", "perishable": true, "badLabel": "Cabai Busuk & Lembek" },
+        { "id": "bawang_merah", "name": "Bawang Merah Brebes", "pricePerKg": 32000, "stall": "lapak_utama", "perishable": true, "badLabel": "Bawang Bertunas/Memar" },
+        { "id": "tomat_lembang", "name": "Tomat Segar Lembang", "pricePerKg": 14000, "stall": "lapak_utama", "perishable": true, "badLabel": "Tomat Pecah & Layu" },
+        { "id": "sayur_bayam", "name": "Sayur Bayam & Seledri", "pricePerKg": 12000, "stall": "lapak_utama", "perishable": true, "badLabel": "Daun Kuning Layu" },
+        { "id": "telur_kampung", "name": "Telur Ayam Kampung", "pricePerKg": 28000, "stall": "lapak_grosir", "perishable": true, "badLabel": "Telur Retak" },
+        { "id": "beras_cianjur", "name": "Beras Cianjur Pandan Wangi", "pricePerKg": 15000, "stall": "lapak_grosir", "perishable": false, "badLabel": "Karung Sobek/Lembap" },
+        { "id": "minyak_curah", "name": "Minyak Goreng Sembako", "pricePerKg": 18000, "stall": "lapak_grosir", "perishable": false, "badLabel": "Kemasan Bocor" }
+      ],
+      "supervisorMessages": {
+        "preShift": "Absen dulu di Pos Retribusi Pasar sebelum buka lapak dan menimbang!",
+        "awaitingClaim": "Lapak tutup rapi! Ambil slip penghasilanmu di pos retribusi.",
+        "onBreak": "Ngadem sebentar di lapak ya. Jangan kelamaan nanti pembeli kabur.",
+        "errorWarning": "Sortir sayur busuknya & jaga timbangan pas biar pembeli langganan!",
+        "afkNudge": "Ibu-ibu pasar sudah antre di depan lapak — layani supaya dapat hasil!",
+        "wasteAlert": "Keranjang sortir busuk penuh! Segera buang ke bak limbah peti.",
+        "priceSurgeAlert": "Harga cabai naik mendadak! Perbarui papan kapur di pos pasar.",
+        "seniorPraise": "Juragan & Bandar Pasar mantap! Pesanan borongan warung lancar."
+      }
+    },
+    "kios_oleh_oleh_nagreg": {
+      "label": "Kios Oleh-Oleh & Kopi Sunda Nagreg",
+      "stations": {
+        "clock_board": { "x": -4.4, "z": 3.0 },
+        "gudang_peti": { "x": -4.2, "z": -1.85 },
+        "timbangan_lapak": { "x": -2.6, "z": 2.1 },
+        "lapak_grosir": { "x": 2.0, "z": 0.25 },
+        "limbah_busuk": { "x": -4.6, "z": -0.7 },
+        "papan_harga_cabai": { "x": -1.8, "z": 0.25 }
+      },
+      "commodities": [
+        { "id": "kopi_arabika_sunda", "name": "Biji Kopi Arabika Java Preanger", "pricePerKg": 64000, "stall": "lapak_utama", "perishable": false, "badLabel": "Biji Kopi Apek/Pecah" },
+        { "id": "dodol_garut", "name": "Dodol Ketan Khas Priangan", "pricePerKg": 38000, "stall": "lapak_utama", "perishable": true, "badLabel": "Kemasan Dodol Penyok" },
+        { "id": "peuyeum_bandung", "name": "Peuyeum Sampeu Manis", "pricePerKg": 22000, "stall": "lapak_utama", "perishable": true, "badLabel": "Peuyeum Terlalu Masam" },
+        { "id": "keripik_tempe", "name": "Keripik Tempe Renyah Nagreg", "pricePerKg": 34000, "stall": "lapak_grosir", "perishable": true, "badLabel": "Keripik Remuk/Melempem" },
+        { "id": "teh_malabar", "name": "Teh Hitam Gunung Malabar", "pricePerKg": 42000, "stall": "lapak_grosir", "perishable": false, "badLabel": "Kaleng Teh Penyok" },
+        { "id": "gula_aren_nagreg", "name": "Gula Aren Kawung Asli", "pricePerKg": 30000, "stall": "lapak_grosir", "perishable": true, "badLabel": "Gula Aren Meleleh" }
+      ],
+      "supervisorMessages": {
+        "preShift": "Absen masuk dulu di papan kios sebelum sambut wisatawan Nagreg!",
+        "awaitingClaim": "Shift kios selesai! Ambil slip gajimu di papan absen kios.",
+        "onBreak": "Istirahat sejenak, nanti lanjut jelaskan kopi & oleh-oleh ke pelancong.",
+        "errorWarning": "Cek kualitas kemasan oleh-oleh & timbang gramasi kopi dengan akurat!",
+        "afkNudge": "Bus wisata baru singgah! Layani pembeli di meja timbangan kios.",
+        "wasteAlert": "Keranjang sortir oleh-oleh rusak penuh, buang ke tempat limbah gudang!",
+        "priceSurgeAlert": "Promo kopi musim liburan aktif! Sesuaikan papan harga etalase.",
+        "seniorPraise": "Layanan wisata & paket borongan oleh-oleh Nagreg laris manis!"
+      }
+    }
+  },
+  "produksiTeknis": {
+    "minCarryDurationMs": 1400,
+    "minCycleDurationMs": 6000,
+    "minServiceDurationMs": 6000,
+    "overheatTempThreshold": 78,
+    "safeCoolingTemp": 44,
+    "teamTargetUnits": 4,
+    "teamQuotaBonusRate": 0.08,
+    "conveyorCalibrationBonusQuality": 6,
+    "factory_rancaekek": {
+      "label": "Pabrik Tekstil Rancaekek",
+      "stations": {
+        "clock_board": { "x": 4.5, "z": -2.0 },
+        "rak_bahan_pabrik": { "x": 4.2, "z": 1.9 },
+        "mesin_press_1": { "x": -4.2, "z": -2.3 },
+        "mesin_press_2": { "x": 1.2, "z": -2.3 },
+        "konveyor_qc": { "x": 0.8, "z": -0.1 }
+      },
+      "materials": [
+        { "id": "katun_combed_30s", "name": "Rol Benang Katun Combed 30s", "outputName": "Gulungan Kain Katun 30s" },
+        { "id": "denim_twill_indigo", "name": "Rol Benang Denim Indigo", "outputName": "Gulungan Kain Denim Indigo" },
+        { "id": "linen_tenun_bandung", "name": "Rol Benang Linen Priangan", "outputName": "Gulungan Kain Linen Halus" },
+        { "id": "rayon_viscose_cerah", "name": "Rol Serat Rayon Viscose", "outputName": "Gulungan Kain Rayon Viscose" }
+      ],
+      "clearDefects": [
+        "Anyaman Sobek Tepi",
+        "Benang Putus Tengah"
+      ],
+      "subtleDefects": [
+        "Warna Luntur Tidak Merata",
+        "Noda Oli Halus Pinggir"
+      ],
+      "supervisorMessages": {
+        "preShift": "Absen masuk di meja mandor & pakai helm proyek sebelum sentuh mesin!",
+        "awaitingClaim": "Target shift selesai! Ambil slip upahmu di meja mandor.",
+        "onBreak": "Istirahat sejenak di dekat pintu. Jangan lupa tutup katup jika mesin menyala.",
+        "overheatAlert": "Katup uap merah! Segera putar pendingin sebelum mesin berhenti otomatis!",
+        "jamAlert": "Benang tersangkut di mesin tenun! Urai dulu sebelum lanjut.",
+        "moldyAlert": "Ada rol bahan baku lembap/berjamur di tumpukan! Segera buang.",
+        "errorWarning": "Periksa kain di lampu QC dengan teliti — jangan sampai kain cacat lolos ekspor!",
+        "afkNudge": "Lini produksi menunggu! Ambil rol bahan & jalankan mesin tenun.",
+        "seniorPraise": "Lini 2 mesin & kontrol mutu mandor sangat rapi! Target tim tercapai."
+      }
+    },
+    "gudang_ekspedisi_rancaekek": {
+      "label": "Gudang Ekspedisi Timur Rancaekek",
+      "stations": {
+        "clock_board": { "x": 4.5, "z": -2.0 },
+        "rak_bahan_pabrik": { "x": 4.2, "z": 1.9 },
+        "mesin_press_1": { "x": -4.2, "z": -2.3 },
+        "mesin_press_2": { "x": 1.2, "z": -2.3 },
+        "konveyor_qc": { "x": 0.8, "z": -0.1 }
+      },
+      "materials": [
+        { "id": "peti_tekstil_ekspor", "name": "Peti Kargo Tekstil Lokal", "outputName": "Palet Ekspor Tekstil" },
+        { "id": "peti_elektronik_priangan", "name": "Koli Komponen Mesin", "outputName": "Palet Suku Cadang" },
+        { "id": "karung_beras_koperasi", "name": "Karung Sembako Koperasi", "outputName": "Palet Sembako Kargo" },
+        { "id": "karton_kemasan_dingin", "name": "Karton Produk Kemasan", "outputName": "Palet Kargo Retail" }
+      ],
+      "clearDefects": [
+        "Segel Peti Sobek",
+        "Lakban Palet Terbuka"
+      ],
+      "subtleDefects": [
+        "Barcode Tujuan Tertukar",
+        "Label Berat Tidak Cocok"
+      ],
+      "supervisorMessages": {
+        "preShift": "Absen masuk di meja kepala gudang sebelum muat peti ke jalur sortir!",
+        "awaitingClaim": "Shift gudang selesai! Ambil slip upah di meja kepala gudang.",
+        "onBreak": "Istirahat dulu sejenak. Nanti lanjut cek manifes palet ekspor ya.",
+        "overheatAlert": "Motor ban berjalan panas! Dinginkan panel hidrolik dulu!",
+        "jamAlert": "Roller konveyor tersangkut peti! Lepaskan sumbatan sebelum muat.",
+        "moldyAlert": "Ada peti lembap bocor di tumpukan bongkar! Pisahkan & buang.",
+        "errorWarning": "Cek manifes & segel peti di meja sortir sebelum naik palet ekspor!",
+        "afkNudge": "Tumpukan peti menumpuk! Angkat ke jalur sortir sekarang.",
+        "seniorPraise": "Pengaturan 2 jalur sortir & manifes kepala gudang super presisi!"
+      }
+    },
+    "bengkel_nagreg": {
+      "label": "Bengkel Touring Nagreg",
+      "stations": {
+        "clock_board": { "x": 3.0, "z": -1.9 },
+        "rak_perkakas": { "x": -4.4, "z": -2.4 },
+        "area_servis": { "x": -2.5, "z": 0.4 },
+        "meja_montir": { "x": 1.8, "z": -1.9 }
+      },
+      "materials": [
+        { "id": "paket_rem_tanjakan", "name": "Oli Mesin & Kampas Rem Tanjakan", "outputName": "Unit Motor/Mobil Siap Tanjakan" },
+        { "id": "servis_oli_filter", "name": "Oli Gardan & Filter Udara", "outputName": "Unit Mesin Halus" },
+        { "id": "stel_ban_rantai", "name": "Set Kunci Rantai & Pompa Ban", "outputName": "Unit Kaki-Kaki Stabil" }
+      ],
+      "clearDefects": [
+        "Kebocoran Selang Oli",
+        "Baut Roda Kendur"
+      ],
+      "subtleDefects": [
+        "Kampas Rem Aus Tipis",
+        "Tekanan Angin Ban Kurang"
+      ],
+      "supervisorMessages": {
+        "preShift": "Absen di meja kepala montir dulu sebelum ambil oli & masuk bay servis!",
+        "awaitingClaim": "Shift bengkel kelar! Ambil slip gajimu di meja kepala montir.",
+        "onBreak": "Ngopi sebentar di bengkel boleh, asal kunci torsi tidak tercecer.",
+        "overheatAlert": "Mesin kendaraan tamu kepanasan di tanjakan! Cek radiator dulu!",
+        "jamAlert": "Baut as roda macet karatan! Semprot & kendurkan sebelum pasang.",
+        "moldyAlert": "Ada botol oli kadaluarsa/kotor di rak! Singkirkan sebelum dipakai.",
+        "errorWarning": "Pastikan uji rem & baut aman di meja uji sebelum kendaraan dilepas ke Nagreg!",
+        "afkNudge": "Pengendara antre servis rem tanjakan — ambil oli di rak perkakas.",
+        "seniorPraise": "Kepala bengkel Nagreg handal! Kendaraan tanjakan aman semua."
+      }
+    }
+  },
+  "guruKelas": {
+    "minCarryDurationMs": 1200,
+    "minLessonCycleMs": 10000,
+    "minDesksPerLesson": 2,
+    "rank0ActiveDeskCount": 3,
+    "rank1ActiveDeskCount": 5,
+    "highFocusThreshold": 85,
+    "highFocusBonusRate": 0.1,
+    "principalFocusBonusQuality": 8,
+    "deskIds": [
+      "meja_murid_1",
+      "meja_murid_2",
+      "meja_murid_3",
+      "meja_murid_4",
+      "meja_murid_5"
+    ],
+    "studentNames": [
+      "Ani",
+      "Budi",
+      "Siti",
+      "Deni",
+      "Rafi",
+      "Lala",
+      "Tono",
+      "Wina"
+    ],
+    "stations": {
+      "clock_board": { "x": 1.8, "z": -1.7 },
+      "meja_guru": { "x": 1.8, "z": -1.7 },
+      "rak_buku_kelas": { "x": -3.5, "z": -2.6 },
+      "papan_tulis": { "x": -0.2, "z": -3.0 },
+      "meja_murid_1": { "x": -2.2, "z": 0.25 },
+      "meja_murid_2": { "x": 0.2, "z": 0.25 },
+      "meja_murid_3": { "x": 2.6, "z": 0.25 },
+      "meja_murid_4": { "x": 0.2, "z": 2.05 },
+      "meja_murid_5": { "x": 2.6, "z": 2.05 }
+    },
+    "lessons": [
+      {
+        "id": "matematika_dasar",
+        "subject": "Matematika Dasar",
+        "topicTitle": "Pecahan & Hitung Dagang Pasar",
+        "boardPoints": [
+          { "id": "p1", "prompt": "1/2 kg beras + 1/4 kg gula =", "answer": "3/4 kg" },
+          { "id": "p2", "prompt": "Belanja Rp 13.500 dibayar Rp 20.000, kembali", "answer": "Rp 6.500" },
+          { "id": "p3", "prompt": "Keliling kebun persegi panjang 6m x 4m =", "answer": "20 meter" }
+        ],
+        "deskQuestions": [
+          {
+            "prompt": "Bu/Pak Guru, 3/4 dari 20 buah apel itu berapa ya?",
+            "options": [
+              { "id": "a", "label": "15 buah (20 dibagi 4 lalu dikali 3)", "isCorrect": true },
+              { "id": "b", "label": "12 buah (langsung dikurangi 8)", "isCorrect": false },
+              { "id": "c", "label": "8 buah (20 dibagi 3)", "isCorrect": false }
+            ]
+          },
+          {
+            "prompt": "Kalau diskon 10% dari Rp 30.000, bayarnya jadi berapa?",
+            "options": [
+              { "id": "a", "label": "Rp 27.000 (potong Rp 3.000)", "isCorrect": true },
+              { "id": "b", "label": "Rp 20.000 (potong Rp 10.000)", "isCorrect": false },
+              { "id": "c", "label": "Rp 29.000 (potong Rp 1.000)", "isCorrect": false }
+            ]
+          }
+        ],
+        "homeworkSheets": [
+          { "statement": "1/2 jam + 15 menit = 45 menit", "isCorrectAnswer": true, "reason": "30 + 15 = 45 menit tepat" },
+          { "statement": "4 x 750 gram = 2,5 kg", "isCorrectAnswer": false, "reason": "Seharusnya 3.000 gram = 3 kg" },
+          { "statement": "Rp 50.000 - Rp 32.500 = Rp 17.500", "isCorrectAnswer": true, "reason": "Selisih kembalian tepat" },
+          { "statement": "Luas persegi sisi 5 cm = 20 cm²", "isCorrectAnswer": false, "reason": "Luas adalah 5 x 5 = 25 cm²" }
+        ]
+      },
+      {
+        "id": "bahasa_sunda_indo",
+        "subject": "Bahasa Indonesia & Sunda",
+        "topicTitle": "Undak-Usuk Basa & Kalimat Efektif",
+        "boardPoints": [
+          { "id": "b1", "prompt": "Basa lemes untuk 'makan' adalah", "answer": "Tuang / Neda" },
+          { "id": "b2", "prompt": "Kata baku dari 'apotik' yang benar:", "answer": "Apotek" },
+          { "id": "b3", "prompt": "Salam sopan saat bertamu ke tetangga:", "answer": "Punten, mangga" }
+        ],
+        "deskQuestions": [
+          {
+            "prompt": "Pak/Bu, kalau bicara ke Ibu Kepala Sekolah pakai 'abdi' atau 'kuring'?",
+            "options": [
+              { "id": "a", "label": "Pakai 'abdi' karena basa lemes sopan", "isCorrect": true },
+              { "id": "b", "label": "Pakai 'kuring' agar lebih akrab", "isCorrect": false },
+              { "id": "c", "label": "Tidak perlu kata ganti orang", "isCorrect": false }
+            ]
+          },
+          {
+            "prompt": "Huruf kapital dipakai di awal kalimat dan...?",
+            "options": [
+              { "id": "a", "label": "Nama orang, kota, dan hari", "isCorrect": true },
+              { "id": "b", "label": "Semua kata kerja di tengah kalimat", "isCorrect": false },
+              { "id": "c", "label": "Hanya di akhir paragraf", "isCorrect": false }
+            ]
+          }
+        ],
+        "homeworkSheets": [
+          { "statement": "Penulisan yang baku adalah 'Pasar Cicalengka'", "isCorrectAnswer": true, "reason": "Huruf kapital untuk nama geografi/tempat" },
+          { "statement": "'Di mana' selalu ditulis digabung menjadi 'dimana'", "isCorrectAnswer": false, "reason": "Kata depan 'di' dipisah: di mana" },
+          { "statement": "'Punten' digunakan untuk meminta izin lewat dengan sopan", "isCorrectAnswer": true, "reason": "Sesuai tata krama Sunda" },
+          { "statement": "Penulisan kata baku untuk jadwal kereta adalah 'jadual'", "isCorrectAnswer": false, "reason": "Kata baku KBBI adalah 'jadwal'" }
+        ]
+      },
+      {
+        "id": "ips_priangan",
+        "subject": "IPS Priangan",
+        "topicTitle": "Geografi Kereta & Ekonomi Warga Jabar",
+        "boardPoints": [
+          { "id": "i1", "prompt": "Jalur kereta timur Bandung melewati:", "answer": "Rancaekek - Cicalengka" },
+          { "id": "i2", "prompt": "Kawasan industri tekstil terdekat ada di:", "answer": "Rancaekek" },
+          { "id": "i3", "prompt": "Tanjakan curam jalur selatan mengarah ke:", "answer": "Nagreg - Garut" }
+        ],
+        "deskQuestions": [
+          {
+            "prompt": "Kenapa Cicalengka banyak warganya berjualan sayur & hasil tani?",
+            "options": [
+              { "id": "a", "label": "Karena tanah subur & akses rel-pasar dekat", "isCorrect": true },
+              { "id": "b", "label": "Karena berada di tengah lautan", "isCorrect": false },
+              { "id": "c", "label": "Karena tidak ada stasiun kereta", "isCorrect": false }
+            ]
+          },
+          {
+            "prompt": "Apa manfaat koperasi & pasar daerah bagi petani lokal?",
+            "options": [
+              { "id": "a", "label": "Menyalurkan panen dengan harga adil", "isCorrect": true },
+              { "id": "b", "label": "Membuang hasil panen setiap sore", "isCorrect": false },
+              { "id": "c", "label": "Menutup akses jalan desa", "isCorrect": false }
+            ]
+          }
+        ],
+        "homeworkSheets": [
+          { "statement": "Stasiun Cicalengka berada di ujung timur jalur komuter Bandung Raya", "isCorrectAnswer": true, "reason": "Fakta geografi jalur Bandung Raya" },
+          { "statement": "Gedung Sate berfungsi sebagai pusat pemerintahan Jawa Barat", "isCorrectAnswer": true, "reason": "Kantor Gubernur Jawa Barat" },
+          { "statement": "Nagreg terkenal dengan pantai berpasir putih", "isCorrectAnswer": false, "reason": "Nagreg merupakan kawasan perbukitan/pegunungan" },
+          { "statement": "Rancaekek memiliki sentra industri tekstil & pergudangan", "isCorrectAnswer": true, "reason": "Sesuai profil kawasan Rancaekek" }
+        ]
+      }
+    ],
+    "supervisorMessages": {
+      "preShift": "Absen masuk di meja piket guru & ambil modul ajar dari rak buku!",
+      "awaitingClaim": "Jam pelajaran usai! Tanda tangani agenda & klaim honor mengajar.",
+      "onBreak": "Jam istirahat berbunyi. Lanjutkan membimbing kelas kalau sudah siap!",
+      "chalkEmptyAlert": "Kapur tulis habis! Isi kapur di meja guru sebelum menulis papan tulis.",
+      "dirtyBoardAlert": "Papan tulis penuh coretan sesi lalu! Bersihkan dulu sebelum menulis.",
+      "rowdyAlert": "Ada murid mengobrol di barisan belakang! Tegur dengan ramah.",
+      "principalVisit": "Kepala Sekolah meninjau kelas! Pastikan papan terisi & kelas tertib.",
+      "errorWarning": "Teliti mencocokkan kunci jawaban saat mengoreksi LKS murid!",
+      "afkNudge": "Murid-murid menunggu materi di papan tulis & bimbingan bangku.",
+      "seniorPraise": "Suasana kelas sangat kondusif! Fokus murid tinggi dan koreksi LKS rapi."
+    }
+  },
+  "ruteArmada": {
+    "minBatchLoadMs": 1200,
+    "minStopIntervalMs": 2800,
+    "stopArrivalRadiusOnFoot": 5.5,
+    "stopArrivalRadiusVehicle": 8.0,
+    "angkotMaxSeats": 9,
+    "angkotFarePerSeat": 5000,
+    "logistikMaxWeightKg": 120,
+    "rank2EfficiencyBonusRate": 0.08,
+    "codToleranceRp": 0,
+    "workplaces": {
+      "pos_kurir": {
+        "label": "Pos Kurir Cicalengka",
+        "jobId": "kurir",
+        "requiresVehicle": false,
+        "stations": {
+          "clock_board": { "x": -1.4, "z": -33.2 },
+          "loading_bay": { "x": 1.8, "z": -33.2 }
+        },
+        "targets": [
+          { "id": "kurir_alun", "label": "Alun-Alun Cicalengka", "x": -6, "z": 5.5, "recipientName": "Teh Rina" },
+          { "id": "kurir_warung", "label": "Warung Teh Neng", "x": -30, "z": -17, "recipientName": "Teh Neng" },
+          { "id": "kurir_kontrakan", "label": "Kontrakan Pak Haji", "x": -8, "z": 45, "recipientName": "Kang Asep" },
+          { "id": "kurir_pasar", "label": "Pasar Sehat Cicalengka", "x": 46, "z": -4, "recipientName": "Bu Yeti" },
+          { "id": "kurir_puskesmas", "label": "Puskesmas Cicalengka", "x": -48, "z": -16, "recipientName": "Suster Nina" },
+          { "id": "kurir_bank", "label": "Bank Priangan", "x": -46, "z": -4, "recipientName": "Pak Hendra" }
+        ],
+        "pins": ["482", "719", "305", "941", "628"],
+        "codPool": [0, 35000, 50000, 75000],
+        "supervisorMessages": {
+          "preShift": "Absen masuk dulu di loket pos kurir sebelum ambil batch paket!",
+          "awaitingClaim": "Antaran kelar! Ambil slip gajimu di loket pos kurir.",
+          "onBreak": "Istirahat sebentar ya, jangan lupa amankan paket di tas kurir.",
+          "loadReminder": "Ambil batch paket di rak sortir dulu supaya rute antaran keluar!",
+          "codPendingAlert": "Masih ada uang COD di dompet kurir — setor ke loket sebelum pulang!",
+          "returnPendingAlert": "Ada paket retur rumah kosong! Taruh kembali di rak sortir Pos Kurir.",
+          "errorWarning": "Cocokkan PIN penerima, kembalian COD, dan lindungi paket pecah belah saat hujan!",
+          "seniorPraise": "Koordinator Rute cekatan! Batch besar & layanan COD tuntas rapi."
+        }
+      },
+      "pangkalan_ojek": {
+        "label": "Pangkalan CikOjek Stasiun",
+        "jobId": "ojek_online",
+        "requiresVehicle": true,
+        "requiredCategories": ["motor"],
+        "stations": {
+          "clock_board": { "x": 10.2, "z": -43.4 },
+          "loading_bay": { "x": 12.2, "z": -43.4 }
+        },
+        "orderPairs": [
+          {
+            "pickup": { "id": "ojek_stasiun", "label": "Jemput: Stasiun Cicalengka", "x": 8, "z": -40 },
+            "dropoff": { "id": "ojek_pasar", "label": "Antar: Pasar Sehat Cicalengka", "x": 44, "z": -10 },
+            "passengerName": "Bu Lilis",
+            "fareRp": 14000
+          },
+          {
+            "pickup": { "id": "ojek_alun", "label": "Jemput: Alun-Alun Cicalengka", "x": 0, "z": -10 },
+            "dropoff": { "id": "ojek_puskesmas", "label": "Antar: Puskesmas", "x": -48, "z": -16 },
+            "passengerName": "Kang Ilham",
+            "fareRp": 16000
+          },
+          {
+            "pickup": { "id": "ojek_bank", "label": "Jemput: Bank Priangan", "x": -44, "z": -4 },
+            "dropoff": { "id": "ojek_kontrakan", "label": "Antar: Kontrakan Selatan", "x": -8, "z": 45 },
+            "passengerName": "Neng Fitri",
+            "fareRp": 18000
+          },
+          {
+            "pickup": { "id": "ojek_warung", "label": "Jemput: Warung Teh Neng", "x": -30, "z": -17 },
+            "dropoff": { "id": "ojek_perumahan", "label": "Antar: Perumahan Timur", "x": 60, "z": 18 },
+            "passengerName": "Pak Dedi",
+            "fareRp": 22000
+          }
+        ],
+        "supervisorMessages": {
+          "preShift": "Absen di Pos CikOjek & pastikan motor layak jalan sebelum nyalakan aplikasi!",
+          "awaitingClaim": "Tarikan selesai! Klaim penghasilan CikOjek di pos absen.",
+          "onBreak": "Matikan aplikasi sebentar buat ngopi, lanjut narik kalau sudah siap.",
+          "loadReminder": "Ambil order masuk di papan dispatch pangkalan supaya titik jemput muncul!",
+          "codPendingAlert": "Setor tunai order tunai ke pos pangkalan atau klaim shift.",
+          "errorWarning": "Selalu berikan helm SNI & turunkan penumpang tepat di titik tujuan!",
+          "seniorPraise": "Kapten Prioritas! Rating penumpang tinggi dan rute kota cepat."
+        }
+      },
+      "terminal_angkot": {
+        "label": "Terminal & Halte Angkot Stasiun",
+        "jobId": "sopir_angkot",
+        "requiresVehicle": true,
+        "requiredCategories": ["mobil"],
+        "allowedModelIds": ["mobil_angkot"],
+        "stations": {
+          "clock_board": { "x": 2.2, "z": -43.8 },
+          "loading_bay": { "x": 5.8, "z": -43.8 }
+        },
+        "passengerDeltas": [
+          { "boarded": 3, "alighted": 0 },
+          { "boarded": 2, "alighted": 1 },
+          { "boarded": 3, "alighted": 2 },
+          { "boarded": 1, "alighted": 4 }
+        ],
+        "supervisorMessages": {
+          "preShift": "Absen masuk di loket terminal & siapkan Angkot di jalur keberangkatan!",
+          "awaitingClaim": "Trayek putaran selesai! Serahkan laporan setoran di loket terminal.",
+          "onBreak": "Ngetem sebentar minum es teh, lanjutkan putaran trayek kalau siap.",
+          "loadReminder": "Ambil kartu trayek putaran di papan terminal untuk memulai rute halte!",
+          "codPendingAlert": "Setor uang karcis trayek ke loket Organda sebelum pulang!",
+          "errorWarning": "Hitung ongkos penumpang Rp 5.000/kursi dan perhatikan halte turun penumpang!",
+          "seniorPraise": "Mandor Angkot disiplin! Trayek tepat waktu dan kursi tertib."
+        }
+      },
+      "pasar_grosir": {
+        "label": "Pasar Grosir Induk Priangan",
+        "jobId": "sopir_logistik",
+        "requiresVehicle": true,
+        "requiredCategories": ["mobil"],
+        "allowedModelIds": ["mobil_pickup", "mobil_truk_kecil"],
+        "stations": {
+          "clock_board": { "x": 42.4, "z": -17.2 },
+          "loading_bay": { "x": 49.6, "z": -17.2 }
+        },
+        "deliverySpots": [
+          { "id": "log_minimarket", "label": "Minimarket Cicalengka", "x": 30, "z": -16, "receiverName": "Teh Rini" },
+          { "id": "log_warung", "label": "Warung Teh Neng", "x": -30, "z": -16, "receiverName": "Teh Neng" },
+          { "id": "log_pasar", "label": "Pasar Sehat Cicalengka", "x": 44, "z": -10, "receiverName": "Mang Oding" },
+          { "id": "log_mebel", "label": "Toko Mebel Cicalengka", "x": -6, "z": -16, "receiverName": "Pak Jaya" },
+          { "id": "log_balai", "label": "Balai Lelang Priangan", "x": 6, "z": -16, "receiverName": "Bu Dewi" }
+        ],
+        "cargoLoadPlans": [
+          {
+            "id": "balanced_sembako",
+            "label": "2 Peti Beras (80kg) + 1 Karton Minyak (30kg) = 110kg",
+            "weightKg": 110,
+            "isBalanced": true
+          },
+          {
+            "id": "balanced_sayur",
+            "label": "2 Peti Sayur Segar (50kg) + 2 Dus Kemasan (40kg) = 90kg",
+            "weightKg": 90,
+            "isBalanced": true
+          },
+          {
+            "id": "overload_besi",
+            "label": "4 Peti Muatan Berat (160kg) — Melebihi Batas Gandar",
+            "weightKg": 160,
+            "isBalanced": false
+          }
+        ],
+        "manifests": ["SJ-204B", "SJ-318K", "SJ-409M", "SJ-512R"],
+        "invoiceCodPool": [0, 60000, 85000],
+        "supervisorMessages": {
+          "preShift": "Absen di pos surat jalan dermaga Pasar Grosir & parkir Pickup/Truk di depan!",
+          "awaitingClaim": "Ekspedisi tuntas! Ambil slip upahmu di pos surat jalan grosir.",
+          "onBreak": "Istirahat sejenak di dermaga grosir. Jangan tinggalkan terpal terbuka saat hujan.",
+          "loadReminder": "Susun muatan di dermaga Pasar Grosir & terbitkan surat jalan sebelum berangkat!",
+          "codPendingAlert": "Setorkan dana faktur COD toko ke kasir grosir sebelum absen pulang!",
+          "errorWarning": "Cek tonase maksimal 120 kg, ikat muatan bila bergeser, & cocokkan surat jalan!",
+          "seniorPraise": "Kepala Ekspedisi tangguh! Distribusi grosir ke seluruh toko tepat waktu."
+        }
+      }
+    }
+  },
+  "polisiPatroli": {
+    "stations": {
+      "clock_board": { "x": -2.4, "z": -1.15 },
+      "lemari_berkas": { "x": -4.1, "z": -2.8 },
+      "meja_penyidik": { "x": -2.3, "z": 0.85 },
+      "sel_tahanan": { "x": 3.6, "z": 0.25 }
+    },
+    "minServiceDurationMs": 1400,
+    "minPatrolIntervalMs": 2200,
+    "patrolArrivalRadiusMeters": 9.5,
+    "rank2IntegrityBonusRate": 0.08,
+    "bribeIntegrityPenalty": 35,
+    "bribeReputationPenalty": 8,
+    "spktCases": [
+      {
+        "id": "spkt_skck_kerja",
+        "title": "Penerbitan SKCK Melamar Kerja",
+        "applicantRole": "Pencari Kerja Lokal",
+        "minRank": 0,
+        "docCode": "SKCK-204",
+        "checklistHint": "Cek fotokopi KTP, KK, dan catatan bersih kriminal.",
+        "options": [
+          { "id": "verify_skck", "label": "Verifikasi KTP/KK & Cetak SKCK Resmi", "isCorrect": true },
+          { "id": "skip_verify", "label": "Terbitkan Langsung Tanpa Cek Catatan Kriminal", "isCorrect": false },
+          { "id": "reject_valid", "label": "Tolak Berkas Meskipun Syarat Lengkap", "isCorrect": false }
+        ]
+      },
+      {
+        "id": "spkt_hilang_dompet",
+        "title": "Surat Keterangan Kehilangan KTP/SIM",
+        "applicantRole": "Warga Penumpang Stasiun",
+        "minRank": 0,
+        "docCode": "LKH-118",
+        "checklistHint": "Catat kronologi lokasi hilang & beri bukti surat lapor resmi.",
+        "options": [
+          { "id": "issue_loss_letter", "label": "Catat Kronologi & Terbitkan Surat Kehilangan", "isCorrect": true },
+          { "id": "charge_illegal_fee", "label": "Minta Biaya Tambahan Di Luar Ketentuan", "isCorrect": false },
+          { "id": "ignore_report", "label": "Suruh Warga Pulang Tanpa Berita Acara", "isCorrect": false }
+        ]
+      },
+      {
+        "id": "spkt_curanmor",
+        "title": "Laporan Kehilangan Motor Parkiran",
+        "applicantRole": "Pedagang Pasar Baru",
+        "minRank": 1,
+        "docCode": "LP-309",
+        "checklistHint": "Periksa STNK asli, rekaman CCTV area, & buat Berita Acara.",
+        "options": [
+          { "id": "file_theft_bap", "label": "Cocokkan STNK, Cek CCTV & Buka BAP Reskrim", "isCorrect": true },
+          { "id": "close_no_bap", "label": "Anggap Parkir Salah Sendiri Tanpa BAP", "isCorrect": false },
+          { "id": "fine_victim", "label": "Tilang Pelapor Karena Motor Hilang", "isCorrect": false }
+        ]
+      },
+      {
+        "id": "spkt_audit_berkas",
+        "title": "Audit Berita Acara & Tahanan Polsek",
+        "applicantRole": "Pengawas Internal Regu",
+        "minRank": 2,
+        "docCode": "AUD-512",
+        "checklistHint": "Cocokkan pasal pelanggaran berat & berita acara penyidikan.",
+        "options": [
+          { "id": "audit_complete", "label": "Validasi Pasal Penyidikan & Arsipkan Resmi", "isCorrect": true },
+          { "id": "alter_record", "label": "Ubah Catatan Pelanggaran Demi Keringanan", "isCorrect": false },
+          { "id": "skip_audit", "label": "Tutup Berkas Tanpa Tanda Tangan Kanit", "isCorrect": false }
+        ]
+      }
+    ],
+    "trafficPatrolSpots": [
+      { "id": "patrol_alun_raya", "label": "Pos Radar Jl. Raya Alun-Alun", "x": -6, "z": -13, "speedLimitKmh": 40, "minRank": 0 },
+      { "id": "patrol_stasiun", "label": "Pos Tertib Stasiun Cicalengka", "x": -8, "z": -43.5, "speedLimitKmh": 30, "minRank": 0 },
+      { "id": "patrol_pasar_raya", "label": "Simpang Pasar Sehat Jl. Raya", "x": 42, "z": -13, "speedLimitKmh": 35, "minRank": 1 },
+      { "id": "patrol_alun_selatan", "label": "Jl. Alun-Alun Selatan Polsek", "x": -6, "z": 15.5, "speedLimitKmh": 35, "minRank": 1 }
+    ],
+    "vehicleProfiles": [
+      { "id": "veh_pat_1", "vehicleType": "Motor Bebek", "plate": "D 4821 VY", "driverName": "Kang Taufik", "speedDeltaKmh": 18, "stnkValid": false, "simValid": true, "hasBribe": false },
+      { "id": "veh_pat_2", "vehicleType": "Angkot Hijau", "plate": "D 1940 AA", "driverName": "Mang Ajang", "speedDeltaKmh": 14, "stnkValid": true, "simValid": false, "hasBribe": true },
+      { "id": "veh_pat_3", "vehicleType": "Mobil City Car", "plate": "D 1208 KP", "driverName": "Pak Hendri", "speedDeltaKmh": -6, "stnkValid": true, "simValid": true, "hasBribe": false },
+      { "id": "veh_pat_4", "vehicleType": "Motor Matic", "plate": "D 5502 ZT", "driverName": "Neng Sinta", "speedDeltaKmh": -4, "stnkValid": true, "simValid": true, "hasBribe": false },
+      { "id": "veh_pat_5", "vehicleType": "Pickup Barang", "plate": "D 8314 WB", "driverName": "Pak Darwis", "speedDeltaKmh": 22, "stnkValid": false, "simValid": true, "hasBribe": true },
+      { "id": "veh_pat_6", "vehicleType": "Motor Sport", "plate": "D 3799 RX", "driverName": "Mas Andre", "speedDeltaKmh": 26, "stnkValid": true, "simValid": false, "hasBribe": false }
+    ],
+    "tkpLocations": [
+      {
+        "id": "tkp_stasiun_parkir",
+        "title": "Parkir Liar Menutup Pintu Stasiun",
+        "kind": "parkir_liar",
+        "x": 8,
+        "z": -43.5,
+        "minRank": 0,
+        "partyA": "Petugas Peron",
+        "partyB": "Pengemudi Mobil Parkir",
+        "recommendedChoice": "tertibkan_tegas",
+        "description": "Kendaraan diparkir tepat di mulut jalur keluar-masuk penumpang Stasiun Cicalengka."
+      },
+      {
+        "id": "tkp_pasar_parkir",
+        "title": "Bahu Jalan Pasar Tersendat Gerobak & Parkir",
+        "kind": "parkir_liar",
+        "x": 46,
+        "z": -6,
+        "minRank": 0,
+        "partyA": "Pedagang Sayur",
+        "partyB": "Juru Parkir Liar",
+        "recommendedChoice": "mediasi_damai",
+        "description": "Penataan ulang area bongkar-muat pasar agar arus angkutan pagi tetap lancar."
+      },
+      {
+        "id": "tkp_cekcok_pasar",
+        "title": "Perselisihan Batas Lapak di Selatan Alun-Alun",
+        "kind": "keributan",
+        "x": 36,
+        "z": 15.5,
+        "minRank": 1,
+        "partyA": "Bu Warung",
+        "partyB": "Kang Lapak",
+        "recommendedChoice": "mediasi_damai",
+        "description": "Dua pihak berselisih soal batas tenda dagangan dan memicu kerumunan warga."
+      },
+      {
+        "id": "tkp_pencurian_minimarket",
+        "title": "Laporan Pencurian & Perlawanan di Area Minimarket",
+        "kind": "pencurian_berat",
+        "x": 30,
+        "z": -14,
+        "minRank": 2,
+        "partyA": "Kasir Minimarket",
+        "partyB": "Terduga Pelaku",
+        "recommendedChoice": "bawa_ke_polsek",
+        "description": "Pelaku tertangkap kamera CCTV mengambil stok dan mencoba kabur dari lokasi."
+      }
+    ],
+    "supervisorMessages": {
+      "preShift": "Apel masuk dulu di Meja Piket SPKT, lalu ambil HT & Radar di Lemari Perlengkapan!",
+      "awaitingClaim": "Tugas piket & patroli tuntas! Kembali ke Meja Piket untuk lapor & klaim gaji.",
+      "onBreak": "Istirahat piket sejenak. Pastikan radio HT tetap siaga kalau ada panggilan darurat.",
+      "equipGearReminder": "Ambil Tas Pemeriksaan, HT & Radar Kecepatan di Lemari Berkas Polsek dulu!",
+      "cellAlert": "Ada suara gaduh dari ruang sel tahanan! Segera periksa kondisi sel sebelum patroli.",
+      "bribeWarning": "Peringatan Propam: Dilarang keras menerima suap atau salah menilang warga taat aturan!",
+      "errorWarning": "Periksa kecepatan radar & keabsahan STNK/SIM sebelum menerbitkan tilang resmi.",
+      "seniorPraise": "Kanit Polsek teladan! Integritas tinggi dan ketertiban Cicalengka terjaga rapi."
+    }
+  },
+  "administrasiProperti": {
+    "stations": {
+      "kantor_agen": {
+        "clock_board": { "x": -2.0, "z": -1.25 },
+        "rak_arsip_1": { "x": -3.6, "z": -2.6 },
+        "meja_konsultasi": { "x": 2.3, "z": -0.7 }
+      },
+      "gedung_sate": {
+        "clock_board": { "x": -2.0, "z": -1.25 },
+        "rak_arsip_1": { "x": -3.6, "z": -2.6 },
+        "meja_konsultasi": { "x": 2.3, "z": -0.7 }
+      }
+    },
+    "minInspectionIntervalMs": 1200,
+    "minBriefDurationMs": 1000,
+    "propertyVisitRadiusMeters": 11.5,
+    "valuationToleranceRatio": 0.15,
+    "rank2CommissionBonusRate": 0.08,
+    "properties": [
+      {
+        "id": "prop_kos_stasiun_1",
+        "name": "Kos Melati Stasiun Barat",
+        "type": "kos",
+        "areaTag": "stasiun",
+        "x": 34,
+        "z": -50,
+        "doorX": 34,
+        "doorZ": -45.5,
+        "defaultListingKind": "rent",
+        "baseRent": 35000,
+        "baseValue": 480000,
+        "minRank": 0
+      },
+      {
+        "id": "prop_kos_pasar_1",
+        "name": "Kos Sederhana Dekat Pasar",
+        "type": "kos",
+        "areaTag": "pasar",
+        "x": 48,
+        "z": -32,
+        "doorX": 48,
+        "doorZ": -36,
+        "defaultListingKind": "rent",
+        "baseRent": 28000,
+        "baseValue": 390000,
+        "minRank": 0
+      },
+      {
+        "id": "prop_kontrakan_kampung_1",
+        "name": "Kontrakan Asri Kampung 1",
+        "type": "kontrakan",
+        "areaTag": "kampung",
+        "x": -48,
+        "z": 56,
+        "doorX": -48,
+        "doorZ": 51,
+        "defaultListingKind": "rent",
+        "baseRent": 55000,
+        "baseValue": 780000,
+        "minRank": 0
+      },
+      {
+        "id": "prop_kontrakan_kampung_4",
+        "name": "Kontrakan Kidul Harmoni",
+        "type": "kontrakan",
+        "areaTag": "kampung",
+        "x": -4,
+        "z": 56,
+        "doorX": -4,
+        "doorZ": 51,
+        "defaultListingKind": "rent",
+        "baseRent": 68000,
+        "baseValue": 910000,
+        "minRank": 0
+      },
+      {
+        "id": "prop_rumah_griya_1",
+        "name": "Rumah Tipe 36 Griya Asri",
+        "type": "rumah",
+        "areaTag": "perumahan",
+        "x": 28,
+        "z": 38,
+        "doorX": 28,
+        "doorZ": 44,
+        "defaultListingKind": "sale",
+        "baseRent": 160000,
+        "baseValue": 2450000,
+        "minRank": 1
+      },
+      {
+        "id": "prop_ruko_pasar_1",
+        "name": "Ruko Pasar Blok A",
+        "type": "ruko",
+        "areaTag": "pasar",
+        "x": 38,
+        "z": 28,
+        "doorX": 38,
+        "doorZ": 22,
+        "defaultListingKind": "rent",
+        "baseRent": 130000,
+        "baseValue": 1950000,
+        "minRank": 1
+      },
+      {
+        "id": "prop_ruko_pasar_2",
+        "name": "Ruko Niaga Cicalengka Timur",
+        "type": "ruko",
+        "areaTag": "pasar",
+        "x": 46,
+        "z": 28,
+        "doorX": 46,
+        "doorZ": 22,
+        "defaultListingKind": "sale",
+        "baseRent": 148000,
+        "baseValue": 2250000,
+        "minRank": 2
+      },
+      {
+        "id": "prop_rumah_griya_4",
+        "name": "Rumah Paviliun Timur Elit",
+        "type": "rumah",
+        "areaTag": "perumahan",
+        "x": 42,
+        "z": 58,
+        "doorX": 42,
+        "doorZ": 51.5,
+        "defaultListingKind": "sale",
+        "baseRent": 240000,
+        "baseValue": 3750000,
+        "minRank": 2
+      },
+      {
+        "id": "prop_apt_timur_2",
+        "name": "Apartemen Studio Alun-Alun",
+        "type": "apartemen",
+        "areaTag": "alun_alun",
+        "x": 28,
+        "z": 26,
+        "doorX": 28,
+        "doorZ": 21.5,
+        "defaultListingKind": "sale",
+        "baseRent": 115000,
+        "baseValue": 1620000,
+        "minRank": 2
+      }
+    ],
+    "defectsPool": [
+      { "id": "atap_rembes", "label": "Plafon & Atap Sedikit Rembes", "checkpointId": "dinding_atap", "discountRate": 0.1 },
+      { "id": "keran_mampet", "label": "Keran Kamar Mandi Kurang Deras", "checkpointId": "saluran_air", "discountRate": 0.08 },
+      { "id": "meteran_tua", "label": "MCB & Panel Listrik Perlu Peremajaan", "checkpointId": "panel_listrik", "discountRate": 0.12 }
+    ],
+    "gedungSateArchives": [
+      {
+        "id": "gs_pbb_imb",
+        "docType": "Legalisir PBB & Izin Bangunan (IMB)",
+        "dossierCode": "GS-204-PBB",
+        "applicantName": "Pak Ridwan (Warga Antapani)",
+        "minRank": 0,
+        "isValid": true,
+        "defectSummary": "Berkas PBB lunas, fotokopi KTP & gambar denah lengkap."
+      },
+      {
+        "id": "gs_umkm_jabar",
+        "docType": "Verifikasi Izin Usaha Mikro (IUMK)",
+        "dossierCode": "GS-319-UMK",
+        "applicantName": "Teh Fitri (Kuliner Braga)",
+        "minRank": 0,
+        "isValid": false,
+        "defectSummary": "Surat pengantar RT/RW belum ditandatangani & NPWP kosong."
+      },
+      {
+        "id": "gs_slf_gedung",
+        "docType": "Sertifikat Laik Fungsi (SLF) Ruko",
+        "dossierCode": "GS-452-SLF",
+        "applicantName": "CV Priangan Mandiri",
+        "minRank": 1,
+        "isValid": true,
+        "defectSummary": "Laporan uji struktur, APAR kebakaran, & dokumen lingkungan sesuai."
+      },
+      {
+        "id": "gs_audit_hibah",
+        "docType": "Audit Dokumen Hibah Infrastruktur Daerah",
+        "dossierCode": "GS-881-HIB",
+        "applicantName": "Panitia Pembangunan Desa",
+        "minRank": 2,
+        "isValid": false,
+        "defectSummary": "Rincian RAB selisih Rp 12 juta dan lampiran kuitansi tahap 1 belum terlampir."
+      }
+    ],
+    "supervisorMessages": {
+      "preShift": "Absen masuk dulu di Loket Pelayanan, lalu cek kebutuhan klien & ambil map berkas!",
+      "awaitingClaim": "Pelayanan selesai! Kembali ke Loket Absensi untuk menutup shift & klaim komisi.",
+      "onBreak": "Istirahat sejenak. Lanjutkan survei klien atau verifikasi berkas kalau sudah siap.",
+      "pickFileReminder": "Ke Rak Arsip untuk mengambil map berkas/kunci unit properti sesuai kebutuhan klien!",
+      "tourReminder": "Dampingi klien survei fisik ke unit properti di Cicalengka & periksa seluruh titik kondisi!",
+      "closingReminder": "Survei fisik tuntas! Kembali ke Meja Konsultasi untuk ajukan taksiran wajar & closing AJB.",
+      "errorWarning": "Jangan mark-up harga melewati batas wajar (±15%) atau menyembunyikan kerusakan unit!",
+      "seniorPraise": "Principal Broker andal! Taksiran jujur, klien puas, dan transaksi closing lancar."
+    }
+  },
+  "tutorials": {
+    "kasir_toko": {
+      "mentorName": "Bu Nia (Supervisor Toko)",
+      "intro": "Latihan hari pertama kasir: kenali alur rak stok, pemindaian barang cacat, dan hitung kembalian.",
+      "zeroPayNote": "Sesi Latihan Hari Pertama — Upah Rp 0 (tidak mengurangi jatah shift harian)",
+      "steps": [
+        "Absen masuk di Papan Absen pojok ruang kasir.",
+        "Layani pelanggan di Meja Kasir & pisahkan barang kemasan penyok ke keranjang retur.",
+        "Ambil barang dari Rak Gudang bila stok rak lorong menipis.",
+        "Hitung kembalian tunai atau cocokkan nominal QRIS sebelum menyerahkan struk."
+      ]
+    },
+    "lapak_niaga": {
+      "mentorName": "Mang Asep (Ketua Paguyuban Pasar)",
+      "intro": "Latihan hari pertama lapak niaga: sortir kualitas komoditas dan timbang akurat.",
+      "zeroPayNote": "Sesi Latihan Hari Pertama — Upah Rp 0 (tidak mengurangi jatah shift harian)",
+      "steps": [
+        "Absen masuk di Pos Retribusi atau Papan Absen Kios.",
+        "Isi ulang meja dagangan dari peti stok bila komoditas berkurang.",
+        "Pisahkan barang busuk/penyok ke bak limbah agar reputasi lapak tetap tinggi.",
+        "Timbang pesanan sesuai permintaan dan kelola tawar-menawar dengan margin sehat."
+      ]
+    },
+    "rute_armada": {
+      "mentorName": "Kang Dedi (Kepala Dispatcher)",
+      "intro": "Latihan hari pertama armada rute: muat batch di pangkalan lalu tempuh rute nyata 3D.",
+      "zeroPayNote": "Sesi Latihan Hari Pertama — Upah Rp 0 (tidak mengurangi jatah shift harian)",
+      "steps": [
+        "Absen masuk di Loket Pangkalan/Pos sebelum berangkat.",
+        "Ambil batch paket, order, atau kartu trayek di Rak Muat.",
+        "Berjalan atau berkendara mengikuti penanda titik tujuan di kota 3D.",
+        "Setorkan uang COD/trayek kembali ke loket sebelum absen pulang."
+      ]
+    },
+    "produksi_teknis": {
+      "mentorName": "Pak Tatang (Mandor Produksi)",
+      "intro": "Latihan hari pertama lini produksi & bengkel: alur bahan, mesin aman, dan inspeksi QC.",
+      "zeroPayNote": "Sesi Latihan Hari Pertama — Upah Rp 0 (tidak mengurangi jatah shift harian)",
+      "steps": [
+        "Absen masuk di Meja Mandor / Kepala Montir.",
+        "Ambil gulungan bahan atau paket perkakas di rak penyimpanan.",
+        "Muat ke mesin atau bay servis lalu atasi panas berlebih/macet bila muncul.",
+        "Periksa hasil di Konveyor QC / Meja Uji sebelum dipacking ke palet."
+      ]
+    },
+    "guru_kelas": {
+      "mentorName": "Ibu Dewi (Kepala Sekolah)",
+      "intro": "Latihan hari pertama mengajar: siapkan papan tulis, bimbing murid, dan koreksi LKS.",
+      "zeroPayNote": "Sesi Latihan Hari Pertama — Upah Rp 0 (tidak mengurangi jatah shift harian)",
+      "steps": [
+        "Absen masuk di Meja Piket Guru dan ambil modul ajar di Rak Buku.",
+        "Bersihkan papan tulis & tulis poin materi utama pelajaran hari ini.",
+        "Keliling ke meja murid untuk menjawab pertanyaan & menertibkan kelas.",
+        "Koreksi tumpukan buku LKS di Meja Guru sebelum jam pelajaran selesai."
+      ]
+    },
+    "polisi_patroli": {
+      "mentorName": "Kanit Hendra (Polsek Cicalengka)",
+      "intro": "Latihan hari pertama piket Polsek & patroli: jaga integritas dan ketertiban warga.",
+      "zeroPayNote": "Sesi Latihan Hari Pertama — Upah Rp 0 (tidak mengurangi jatah shift harian)",
+      "steps": [
+        "Apel masuk di Meja Piket SPKT Polsek Cicalengka.",
+        "Ambil Radar Kecepatan & Radio HT di Lemari Perlengkapan.",
+        "Proses permohonan warga di Meja Penyidik lalu patroli titik radar & TKP 3D.",
+        "Tolak setiap tawaran suap demi menjaga integritas satuan."
+      ]
+    },
+    "administrasi_properti": {
+      "mentorName": "Pak Surya (Kepala Kantor)",
+      "intro": "Latihan hari pertama properti & arsip: verifikasi fisik objektif dan closing jujur.",
+      "zeroPayNote": "Sesi Latihan Hari Pertama — Upah Rp 0 (tidak mengurangi jatah shift harian)",
+      "steps": [
+        "Absen masuk di Loket Pelayanan kantor.",
+        "Cek kebutuhan klien atau berkas masuk, lalu ambil map di Rak Arsip.",
+        "Dampingi survei ke titik properti atau periksa kelengkapan dokumen di meja.",
+        "Ajukan taksiran wajar (±15%) atau sahkan berkas dengan teliti."
+      ]
+    }
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "id": "stasiun_hall",
+  "category": "layanan_publik",
+  "displayName": "Ruang Tunggu & Loket Stasiun",
+  "dimensions": {
+    "width": 12,
+    "depth": 9,
+    "height": 3.8
+  },
+  "palette": {
+    "wall": "#F5EBD8",
+    "plinth": "#9A9590",
+    "floor": "#D4C3AD",
+    "ceiling": "#F5EBD8",
+    "accent": "#28644B",
+    "trim": "#BD532D"
+  },
+  "door": {
+    "x": 0,
+    "z": 4.5,
+    "width": 1.8,
+    "height": 2.4
+  },
+  "spawn": {
+    "x": 0,
+    "y": 0.001,
+    "z": 1.85,
+    "rotY": 3.1416
+  },
+  "exitRadius": 2.1,
+  "windows": [
+    {
+      "wall": "north",
+      "offset": -3.2,
+      "y": 1.85,
+      "width": 2.4,
+      "height": 1.35
+    },
+    {
+      "wall": "north",
+      "offset": 3.2,
+      "y": 1.85,
+      "width": 2.4,
+      "height": 1.35
+    },
+    {
+      "wall": "west",
+      "offset": 0,
+      "y": 1.85,
+      "width": 2.2,
+      "height": 1.35
+    }
+  ],
+  "props": [
+    {
+      "id": "loket_utama",
+      "kind": "teller_booth",
+      "x": 0,
+      "z": -3.1,
+      "width": 3.8,
+      "depth": 1.1,
+      "height": 2.3,
+      "color": "#28644B",
+      "accentColor": "#F5EBD8",
+      "collidable": true,
+      "label": "Loket Tiket KA"
+    },
+    {
+      "id": "jadwal_ka",
+      "kind": "notice_board",
+      "x": 3.6,
+      "z": -4.25,
+      "width": 2.2,
+      "depth": 0.16,
+      "height": 1.3,
+      "color": "#28644B",
+      "accentColor": "#F2BC2E",
+      "collidable": false
+    },
+    {
+      "id": "bangku_kiri",
+      "kind": "bench",
+      "x": -3.5,
+      "z": 0.4,
+      "width": 2.2,
+      "depth": 0.75,
+      "height": 0.85,
+      "color": "#B87842",
+      "collidable": true
+    },
+    {
+      "id": "bangku_kanan",
+      "kind": "bench",
+      "x": 3.5,
+      "z": 0.4,
+      "width": 2.2,
+      "depth": 0.75,
+      "height": 0.85,
+      "color": "#B87842",
+      "collidable": true
+    },
+    {
+      "id": "pilar_kiri",
+      "kind": "pillar",
+      "x": -4.8,
+      "z": -2.2,
+      "width": 0.48,
+      "depth": 0.48,
+      "height": 3.8,
+      "color": "#28644B",
+      "collidable": true
+    },
+    {
+      "id": "pilar_kanan",
+      "kind": "pillar",
+      "x": 4.8,
+      "z": -2.2,
+      "width": 0.48,
+      "depth": 0.48,
+      "height": 3.8,
+      "color": "#28644B",
+      "collidable": true
+    },
+    {
+      "id": "pot_stasiun_1",
+      "kind": "plant_pot",
+      "x": -4.9,
+      "z": 3.2,
+      "width": 0.65,
+      "depth": 0.65,
+      "height": 1.2,
+      "color": "#BD532D",
+      "accentColor": "#69AD3B",
+      "collidable": true
+    },
+    {
+      "id": "pot_stasiun_2",
+      "kind": "plant_pot",
+      "x": 4.9,
+      "z": 3.2,
+      "width": 0.65,
+      "depth": 0.65,
+      "height": 1.2,
+      "color": "#BD532D",
+      "accentColor": "#69AD3B",
+      "collidable": true
+    }
+  ],
+  "interactables": [
+    {
+      "id": "loket_tiket",
+      "action": "train",
+      "label": "Loket Tiket & Jadwal Kereta",
+      "x": 0,
+      "z": -1.8,
+      "radius": 2.5
+    }
+  ],
+  "staffPoints": [
+    {
+      "x": 0,
+      "z": -3.75,
+      "rotY": 0,
+      "role": "Petugas Tiket KAI"
+    }
+  ],
+  "npcSpawnPoints": [
+    {
+      "x": -3.5,
+      "z": 1.25,
+      "rotY": 0
+    },
+    {
+      "x": 3.5,
+      "z": -0.5,
+      "rotY": 3.14
+    }
+  ]
+}

@@ -1,0 +1,524 @@
+{
+  "prop_jpo_bridge": {
+    "zone": "cicalengka",
+    "x": -24,
+    "z": -60,
+    "doorX": -24,
+    "doorZ": -52.5,
+    "width": 4,
+    "depth": 13
+  },
+  "plot_stasiun_1": {
+    "zone": "cicalengka",
+    "x": -46,
+    "z": -50,
+    "doorX": -46,
+    "doorZ": -45.2,
+    "width": 8,
+    "depth": 8
+  },
+  "prop_apt_raya_1": {
+    "zone": "cicalengka",
+    "x": 26,
+    "z": -50,
+    "doorX": 26,
+    "doorZ": -46.2,
+    "width": 6,
+    "depth": 6
+  },
+  "prop_kos_stasiun_1": {
+    "zone": "cicalengka",
+    "x": 34,
+    "z": -50,
+    "doorX": 34,
+    "doorZ": -46.5,
+    "width": 5,
+    "depth": 5
+  },
+  "prop_kos_stasiun_2": {
+    "zone": "cicalengka",
+    "x": 40,
+    "z": -50,
+    "doorX": 40,
+    "doorZ": -46.5,
+    "width": 5,
+    "depth": 5
+  },
+  "prop_kos_stasiun_3": {
+    "zone": "cicalengka",
+    "x": 46,
+    "z": -50,
+    "doorX": 46,
+    "doorZ": -46.5,
+    "width": 5,
+    "depth": 5
+  },
+  "prop_lapak_pasar_1": {
+    "zone": "cicalengka",
+    "x": 26,
+    "z": -32,
+    "doorX": 26,
+    "doorZ": -35,
+    "width": 4,
+    "depth": 4
+  },
+  "prop_lapak_pasar_2": {
+    "zone": "cicalengka",
+    "x": 32,
+    "z": -32,
+    "doorX": 32,
+    "doorZ": -35,
+    "width": 4,
+    "depth": 4
+  },
+  "prop_lapak_pasar_3": {
+    "zone": "cicalengka",
+    "x": 38,
+    "z": -32,
+    "doorX": 38,
+    "doorZ": -35,
+    "width": 4,
+    "depth": 4
+  },
+  "prop_kos_pasar_1": {
+    "zone": "cicalengka",
+    "x": 48,
+    "z": -32,
+    "doorX": 48,
+    "doorZ": -35.4,
+    "width": 5,
+    "depth": 5
+  },
+  "plot_kampung_1": {
+    "zone": "cicalengka",
+    "x": -70,
+    "z": 26,
+    "doorX": -65.5,
+    "doorZ": 26,
+    "width": 7,
+    "depth": 7
+  },
+  "prop_apt_timur_2": {
+    "zone": "cicalengka",
+    "x": 28,
+    "z": 26,
+    "doorX": 28,
+    "doorZ": 21.8,
+    "width": 6,
+    "depth": 6
+  },
+  "prop_ruko_pasar_1": {
+    "zone": "cicalengka",
+    "x": 38,
+    "z": 28,
+    "doorX": 38,
+    "doorZ": 23,
+    "width": 7,
+    "depth": 7
+  },
+  "prop_ruko_pasar_2": {
+    "zone": "cicalengka",
+    "x": 46,
+    "z": 28,
+    "doorX": 46,
+    "doorZ": 23,
+    "width": 7,
+    "depth": 7
+  },
+  "prop_rumah_griya_1": {
+    "zone": "cicalengka",
+    "x": 28,
+    "z": 38,
+    "doorX": 28,
+    "doorZ": 43.2,
+    "width": 8,
+    "depth": 8
+  },
+  "prop_rumah_griya_2": {
+    "zone": "cicalengka",
+    "x": 40,
+    "z": 38,
+    "doorX": 40,
+    "doorZ": 43.2,
+    "width": 8,
+    "depth": 8
+  },
+  "plot_pasar_1": {
+    "zone": "cicalengka",
+    "x": 50,
+    "z": 38,
+    "doorX": 54.4,
+    "doorZ": 38,
+    "width": 7,
+    "depth": 7
+  },
+  "prop_kos_kampung_5": {
+    "zone": "cicalengka",
+    "x": -70,
+    "z": 56,
+    "doorX": -66.5,
+    "doorZ": 56,
+    "width": 5,
+    "depth": 5
+  },
+  "prop_kontrakan_kampung_1": {
+    "zone": "cicalengka",
+    "x": -48,
+    "z": 56,
+    "doorX": -48,
+    "doorZ": 52,
+    "width": 6,
+    "depth": 6
+  },
+  "prop_kontrakan_kampung_2": {
+    "zone": "cicalengka",
+    "x": -40,
+    "z": 56,
+    "doorX": -40,
+    "doorZ": 52,
+    "width": 6,
+    "depth": 6
+  },
+  "prop_kontrakan_kampung_3": {
+    "zone": "cicalengka",
+    "x": -32,
+    "z": 56,
+    "doorX": -32,
+    "doorZ": 52,
+    "width": 6,
+    "depth": 6
+  },
+  "prop_kontrakan_kampung_4": {
+    "zone": "cicalengka",
+    "x": -4,
+    "z": 56,
+    "doorX": -4,
+    "doorZ": 52,
+    "width": 6,
+    "depth": 6
+  },
+  "prop_kontrakan_kampung_5": {
+    "zone": "cicalengka",
+    "x": 4,
+    "z": 56,
+    "doorX": 4,
+    "doorZ": 52,
+    "width": 6,
+    "depth": 6
+  },
+  "prop_rumah_griya_3": {
+    "zone": "cicalengka",
+    "x": 30,
+    "z": 58,
+    "doorX": 30,
+    "doorZ": 52.8,
+    "width": 8,
+    "depth": 8
+  },
+  "prop_rumah_griya_4": {
+    "zone": "cicalengka",
+    "x": 42,
+    "z": 58,
+    "doorX": 42,
+    "doorZ": 52.2,
+    "width": 9,
+    "depth": 9
+  },
+  "plot_kampung_2": {
+    "zone": "cicalengka",
+    "x": -46,
+    "z": 74,
+    "doorX": -46,
+    "doorZ": 69.6,
+    "width": 7,
+    "depth": 7
+  },
+  "plot_kampung_3": {
+    "zone": "cicalengka",
+    "x": -32,
+    "z": 74,
+    "doorX": -32,
+    "doorZ": 69.2,
+    "width": 8,
+    "depth": 8
+  },
+  "plot_perumahan_1": {
+    "zone": "cicalengka",
+    "x": 0,
+    "z": 74,
+    "doorX": 0,
+    "doorZ": 69.2,
+    "width": 8,
+    "depth": 8
+  },
+  "plot_perumahan_2": {
+    "zone": "cicalengka",
+    "x": 30,
+    "z": 74,
+    "doorX": 30,
+    "doorZ": 68.8,
+    "width": 9,
+    "depth": 9
+  },
+  "plot_perumahan_3": {
+    "zone": "cicalengka",
+    "x": 44,
+    "z": 74,
+    "doorX": 44,
+    "doorZ": 69.2,
+    "width": 8,
+    "depth": 8
+  },
+  "prop_ruko_barat_1": {
+    "zone": "cicalengka",
+    "x": -106,
+    "z": -24,
+    "doorX": -101.5,
+    "doorZ": -24,
+    "width": 7,
+    "depth": 7
+  },
+  "prop_kos_barat_1": {
+    "zone": "cicalengka",
+    "x": -106,
+    "z": -12,
+    "doorX": -102.5,
+    "doorZ": -12,
+    "width": 5,
+    "depth": 5
+  },
+  "prop_kontrakan_barat_1": {
+    "zone": "cicalengka",
+    "x": -106,
+    "z": 0,
+    "doorX": -102.0,
+    "doorZ": 0,
+    "width": 6,
+    "depth": 6
+  },
+  "prop_kontrakan_barat_2": {
+    "zone": "cicalengka",
+    "x": -106,
+    "z": 12,
+    "doorX": -102.0,
+    "doorZ": 12,
+    "width": 6,
+    "depth": 6
+  },
+  "prop_rumah_barat_1": {
+    "zone": "cicalengka",
+    "x": -106,
+    "z": 26,
+    "doorX": -101.0,
+    "doorZ": 26,
+    "width": 8,
+    "depth": 8
+  },
+  "plot_lingkar_barat_1": {
+    "zone": "cicalengka",
+    "x": -106,
+    "z": 38,
+    "doorX": -101.2,
+    "doorZ": 38,
+    "width": 8,
+    "depth": 8
+  },
+  "prop_rumah_barat_2": {
+    "zone": "cicalengka",
+    "x": -106,
+    "z": 58,
+    "doorX": -101.0,
+    "doorZ": 58,
+    "width": 8,
+    "depth": 8
+  },
+  "plot_lingkar_barat_2": {
+    "zone": "cicalengka",
+    "x": -106,
+    "z": 76,
+    "doorX": -101.2,
+    "doorZ": 76,
+    "width": 8,
+    "depth": 8
+  },
+  "prop_apt_barat_1": {
+    "zone": "cicalengka",
+    "x": -86,
+    "z": -24,
+    "doorX": -90.2,
+    "doorZ": -24,
+    "width": 6,
+    "depth": 6
+  },
+  "prop_kos_barat_2": {
+    "zone": "cicalengka",
+    "x": -86,
+    "z": 26,
+    "doorX": -89.5,
+    "doorZ": 26,
+    "width": 5,
+    "depth": 5
+  },
+  "prop_rumah_barat_3": {
+    "zone": "cicalengka",
+    "x": -86,
+    "z": 36,
+    "doorX": -91.0,
+    "doorZ": 36,
+    "width": 8,
+    "depth": 8
+  },
+  "plot_lingkar_barat_3": {
+    "zone": "cicalengka",
+    "x": -86,
+    "z": 58,
+    "doorX": -90.8,
+    "doorZ": 58,
+    "width": 8,
+    "depth": 8
+  },
+  "prop_rumah_barat_4": {
+    "zone": "cicalengka",
+    "x": -86,
+    "z": 78,
+    "doorX": -91.0,
+    "doorZ": 78,
+    "width": 8,
+    "depth": 8
+  },
+  "prop_apt_timur_3": {
+    "zone": "cicalengka",
+    "x": 106,
+    "z": -24,
+    "doorX": 101.8,
+    "doorZ": -24,
+    "width": 6,
+    "depth": 6
+  },
+  "prop_kos_timur_1": {
+    "zone": "cicalengka",
+    "x": 106,
+    "z": -12,
+    "doorX": 102.5,
+    "doorZ": -12,
+    "width": 5,
+    "depth": 5
+  },
+  "prop_kontrakan_timur_1": {
+    "zone": "cicalengka",
+    "x": 106,
+    "z": 0,
+    "doorX": 102.0,
+    "doorZ": 0,
+    "width": 6,
+    "depth": 6
+  },
+  "prop_kontrakan_timur_2": {
+    "zone": "cicalengka",
+    "x": 106,
+    "z": 12,
+    "doorX": 102.0,
+    "doorZ": 12,
+    "width": 6,
+    "depth": 6
+  },
+  "prop_rumah_timur_1": {
+    "zone": "cicalengka",
+    "x": 106,
+    "z": 26,
+    "doorX": 101.0,
+    "doorZ": 26,
+    "width": 8,
+    "depth": 8
+  },
+  "plot_lingkar_timur_1": {
+    "zone": "cicalengka",
+    "x": 106,
+    "z": 38,
+    "doorX": 101.2,
+    "doorZ": 38,
+    "width": 8,
+    "depth": 8
+  },
+  "prop_rumah_timur_2": {
+    "zone": "cicalengka",
+    "x": 106,
+    "z": 56,
+    "doorX": 101.0,
+    "doorZ": 56,
+    "width": 8,
+    "depth": 8
+  },
+  "plot_lingkar_timur_2": {
+    "zone": "cicalengka",
+    "x": 106,
+    "z": 76,
+    "doorX": 101.2,
+    "doorZ": 76,
+    "width": 8,
+    "depth": 8
+  },
+  "prop_ruko_timur_1": {
+    "zone": "cicalengka",
+    "x": 86,
+    "z": -24,
+    "doorX": 90.5,
+    "doorZ": -24,
+    "width": 7,
+    "depth": 7
+  },
+  "prop_rumah_timur_3": {
+    "zone": "cicalengka",
+    "x": 86,
+    "z": 26,
+    "doorX": 91.0,
+    "doorZ": 26,
+    "width": 8,
+    "depth": 8
+  },
+  "prop_kos_timur_2": {
+    "zone": "cicalengka",
+    "x": 86,
+    "z": 38,
+    "doorX": 89.5,
+    "doorZ": 38,
+    "width": 5,
+    "depth": 5
+  },
+  "plot_lingkar_timur_3": {
+    "zone": "cicalengka",
+    "x": 86,
+    "z": 54,
+    "doorX": 90.8,
+    "doorZ": 54,
+    "width": 8,
+    "depth": 8
+  },
+  "prop_rumah_timur_4": {
+    "zone": "cicalengka",
+    "x": 86,
+    "z": 78,
+    "doorX": 91.0,
+    "doorZ": 78,
+    "width": 8,
+    "depth": 8
+  },
+  "prop_apt_selatan_1": {
+    "zone": "cicalengka",
+    "x": -72,
+    "z": 100,
+    "doorX": -72,
+    "doorZ": 95.8,
+    "width": 6,
+    "depth": 6
+  },
+  "plot_selatan_1": {
+    "zone": "cicalengka",
+    "x": 72,
+    "z": 100,
+    "doorX": 72,
+    "doorZ": 95.2,
+    "width": 8,
+    "depth": 8
+  }
+}

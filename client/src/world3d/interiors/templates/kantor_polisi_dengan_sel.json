@@ -1,0 +1,160 @@
+{
+  "id": "kantor_polisi_dengan_sel",
+  "category": "layanan_publik",
+  "displayName": "Polsek & Ruang Tahanan",
+  "dimensions": {
+    "width": 12,
+    "depth": 9.5,
+    "height": 3.5
+  },
+  "palette": {
+    "wall": "#F5EBD8",
+    "plinth": "#7A6B5D",
+    "floor": "#CBD5E1",
+    "ceiling": "#F5EBD8",
+    "accent": "#4A3C31",
+    "trim": "#7A6B5D"
+  },
+  "door": {
+    "x": -1.2,
+    "z": 4.75,
+    "width": 1.8,
+    "height": 2.35
+  },
+  "spawn": {
+    "x": -1.2,
+    "y": 0.001,
+    "z": 2.1,
+    "rotY": 3.1416
+  },
+  "exitRadius": 2.1,
+  "windows": [
+    {
+      "wall": "west",
+      "offset": 0,
+      "y": 1.85,
+      "width": 2.2,
+      "height": 1.2
+    },
+    {
+      "wall": "north",
+      "offset": -2.5,
+      "y": 1.85,
+      "width": 2.2,
+      "height": 1.15
+    }
+  ],
+  "cellZone": {
+    "minX": 2.2,
+    "maxX": 5.5,
+    "minZ": -4.2,
+    "maxZ": -1,
+    "spawnX": 3.8,
+    "spawnZ": -2.6
+  },
+  "props": [
+    {
+      "id": "meja_piket",
+      "kind": "counter_desk",
+      "x": -2.4,
+      "z": -2.3,
+      "width": 3.2,
+      "depth": 0.95,
+      "height": 1.05,
+      "color": "#4A3C31",
+      "accentColor": "#F2BC2E",
+      "collidable": true,
+      "label": "Meja Piket"
+    },
+    {
+      "id": "meja_penyidik",
+      "kind": "office_desk",
+      "x": -3.2,
+      "z": 0.6,
+      "width": 1.9,
+      "depth": 0.95,
+      "height": 0.85,
+      "color": "#744A2D",
+      "collidable": true
+    },
+    {
+      "id": "jeruji_depan",
+      "kind": "prison_bars",
+      "x": 3.85,
+      "z": -0.85,
+      "width": 3.7,
+      "depth": 0.2,
+      "height": 2.8,
+      "color": "#636973",
+      "collidable": true
+    },
+    {
+      "id": "jeruji_samping",
+      "kind": "prison_bars",
+      "x": 2,
+      "z": -2.7,
+      "rotY": 1.5708,
+      "width": 3.7,
+      "depth": 0.2,
+      "height": 2.8,
+      "color": "#636973",
+      "collidable": true
+    },
+    {
+      "id": "bangku_sel",
+      "kind": "bench",
+      "x": 4.1,
+      "z": -3.7,
+      "width": 2,
+      "depth": 0.65,
+      "height": 0.75,
+      "color": "#7A6B5D",
+      "collidable": true
+    },
+    {
+      "id": "lemari_berkas",
+      "kind": "shelf_tall",
+      "x": -5.1,
+      "z": -3.7,
+      "width": 1.4,
+      "depth": 0.55,
+      "height": 2.1,
+      "color": "#4A3C31",
+      "collidable": true
+    }
+  ],
+  "interactables": [
+    {
+      "id": "meja_piket_interaksi",
+      "action": "polsek",
+      "label": "Meja Piket Polsek & Layanan Hukum",
+      "x": -2.4,
+      "z": -1.15,
+      "radius": 2.6
+    },
+    {
+      "id": "panel_tahanan",
+      "action": "law_jail",
+      "label": "Status Tahanan · Kerja & Jaminan",
+      "x": 3.8,
+      "z": -2.4,
+      "radius": 2.8,
+      "jailOnly": true
+    }
+  ],
+  "staffPoints": [
+    {
+      "x": -2.4,
+      "z": -3.15,
+      "rotY": 0,
+      "role": "Petugas Piket Polsek"
+    }
+  ],
+  "npcSpawnPoints": [
+    {
+      "x": -3.2,
+      "z": 1.5,
+      "rotY": 0
+    }
+  ]
+}

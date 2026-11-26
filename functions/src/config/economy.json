@@ -1,0 +1,244 @@
+{
+  "startingMoney": 100000,
+  "hungerDecayPerGameHour": 4.5,
+  "thirstDecayPerGameHour": 6.2,
+  "energyDecayPerGameHour": 2.4,
+  "hygieneDecayPerHour": 2.2,
+  "moodDecayPerHour": 1.4,
+  "moodFastDecayPerHour": 2.8,
+  "healthDecayCriticalPerHour": 2.0,
+  "healthDecayDirtyPerHour": 0.9,
+  "bathLocation": { "x": 32, "z": 10, "label": "Kamar Mandi Umum Alun-Alun" },
+  "bathCooldownSec": 120,
+  "bathHygieneRestore": 55,
+  "bathMoodRestore": 8,
+  "billCycleMs": 25200000,
+  "billGraceMs": 7200000,
+  "rentBillAmount": 75000,
+  "rentLatePenalty": 18750,
+  "electricityBillAmount": 14000,
+  "electricityLatePenalty": 5000,
+  "shopMenu": [
+    {
+      "id": "nasi_telur",
+      "name": "Nasi + Telur",
+      "description": "Sangu haneut jeung endog dadar ala Warung Teh Neng.",
+      "price": 9500,
+      "hungerRestore": 45,
+      "thirstRestore": 0,
+      "energyRestore": 10,
+      "available": true
+    },
+    {
+      "id": "mie_rebus",
+      "name": "Mie Rebus",
+      "description": "Mie kuah haneut maké sawi jeung bawang goreng.",
+      "price": 8000,
+      "hungerRestore": 35,
+      "thirstRestore": 10,
+      "energyRestore": 8,
+      "available": true
+    },
+    {
+      "id": "es_teh",
+      "name": "Es Teh Manis",
+      "description": "Teh amis tiis nyegerkeun tikoro tengah poé.",
+      "price": 4000,
+      "hungerRestore": 0,
+      "thirstRestore": 35,
+      "energyRestore": 5,
+      "available": true
+    },
+    {
+      "id": "air_mineral",
+      "name": "Air Mineral",
+      "description": "Cai herang seger pangilang hanaang.",
+      "price": 3000,
+      "hungerRestore": 0,
+      "thirstRestore": 45,
+      "energyRestore": 5,
+      "available": true
+    }
+  ],
+  "maxMissedShiftsBeforeFiring": 3,
+  "expectedShiftIntervalMs": 28800000,
+  "jobPerformance": {
+    "highScoreThreshold": 85,
+    "poorScoreThreshold": 50,
+    "maxPoorShiftsBeforeFiring": 3,
+    "highPerfSkillBonus": 1,
+    "highPerfRepDelta": 1,
+    "poorPerfRepDelta": -4,
+    "vehicleShiftFuelCost": 4,
+    "vehicleShiftConditionWear": 2
+  },
+  "homelessEnergyDecayMultiplier": 1.35,
+  "homelessHygieneDecayMultiplier": 1.45,
+  "homelessMoodDecayMultiplier": 1.4,
+  "homelessHealthDecayMultiplier": 1.35,
+  "homeRestRecoveryMultiplier": 1.35,
+  "rentalTaxRate": 0.05,
+  "propertyTaxRatePerCycle": 0.004,
+  "saleTransferTaxRate": 0.025,
+  "roommateMaxCount": 3,
+  "tokoMebelLocation": { "x": -6, "z": -22, "label": "Toko Mebel Cicalengka" },
+  "penampunganLocation": { "x": -70, "z": -2, "label": "Penampungan Sosial Cicalengka" },
+  "inflationRatePerGameDay": 0.0015,
+  "minInflationIndex": 0.85,
+  "maxInflationIndex": 1.45,
+  "supplyDemandSensitivity": 0.25,
+  "minSupplyDemandFactor": 0.75,
+  "maxSupplyDemandFactor": 1.35,
+  "marketStatsCooldownMs": 300000,
+  "minPriceRatioVsMarket": 0.5,
+  "maxPriceRatioVsMarket": 1.8,
+  "maxMarketListingsPerPlayer": 10,
+  "maxAuctionsPerPlayer": 3,
+  "auctionMinDurationMs": 900000,
+  "auctionMaxDurationMs": 86400000,
+  "auctionAntiSnipeWindowMs": 60000,
+  "auctionAntiSnipeExtendMs": 90000,
+  "auctionMaxExtensions": 5,
+  "events": [
+    {
+      "id": "normal",
+      "label": "Ekonomi Stabil",
+      "durationMs": 7200000,
+      "categoryMultipliers": {}
+    },
+    {
+      "id": "panen_raya",
+      "label": "Panen Raya Priangan",
+      "durationMs": 7200000,
+      "categoryMultipliers": { "raw": 0.82 }
+    },
+    {
+      "id": "kemarau_pangan",
+      "label": "Kemarau Panjang (Bahan Pokok Naik)",
+      "durationMs": 7200000,
+      "categoryMultipliers": { "raw": 1.28, "product": 1.15 }
+    },
+    {
+      "id": "hari_raya",
+      "label": "Pekan Festival Hari Raya",
+      "durationMs": 7200000,
+      "categoryMultipliers": { "product": 1.25, "food": 1.2 }
+    },
+    {
+      "id": "diskon_grosir",
+      "label": "Pekan Diskon Grosir Cicalengka",
+      "durationMs": 7200000,
+      "categoryMultipliers": { "raw": 0.85, "product": 0.9 }
+    }
+  ],
+  "p2p": {
+    "cooldownMs": 2000,
+    "maxDailyTransferTotal": 5000000,
+    "maxDailyGifts": 20,
+    "maxActiveInvoicesSent": 15,
+    "maxActiveSplitBills": 10,
+    "maxActiveTrades": 5,
+    "noteMaxLength": 120,
+    "transfer": {
+      "minAmount": 1000,
+      "maxAmount": 2000000,
+      "cashFeeRate": 0,
+      "bankFeeFlat": 1000,
+      "bankFeeRate": 0.004,
+      "bankFeeMax": 12000
+    },
+    "invoice": {
+      "minAmount": 1000,
+      "maxAmount": 2000000,
+      "feeRate": 0,
+      "expireMs": 86400000
+    },
+    "splitBill": {
+      "minTotalAmount": 2000,
+      "maxTotalAmount": 5000000,
+      "minParticipants": 2,
+      "maxParticipants": 8,
+      "expireMs": 86400000
+    },
+    "gift": {
+      "minMoney": 1000,
+      "maxMoney": 1000000,
+      "maxItemStacks": 3,
+      "maxItemQtyPerStack": 20
+    },
+    "trade": {
+      "maxItemsPerSide": 5,
+      "maxItemQtyPerStack": 50,
+      "maxMoneyPerSide": 5000000,
+      "expireMs": 3600000
+    },
+    "newAccountLimits": {
+      "minAccountAgeMs": 86400000,
+      "minCompletedShifts": 3,
+      "maxTransferAmount": 250000,
+      "maxDailyTransferTotal": 500000,
+      "maxLoanPrincipal": 150000,
+      "maxGigEscrow": 200000,
+      "maxDailyGifts": 5
+    },
+    "antiAbuse": {
+      "pairWindowMs": 600000,
+      "pairMaxTxCountInWindow": 4,
+      "pairMaxVolumeInWindow": 1500000,
+      "cycleDetectionWindowMs": 900000,
+      "cycleMinRoundTrips": 2,
+      "autoThrottleCooldownMs": 300000,
+      "reportWindowMs": 86400000,
+      "reportsThresholdForRestriction": 2,
+      "restrictionDurationMs": 1800000,
+      "maxDailyReports": 10
+    },
+    "loan": {
+      "minPrincipal": 10000,
+      "maxPrincipal": 2000000,
+      "minInterestRate": 0,
+      "maxInterestRate": 0.25,
+      "minTermCycles": 1,
+      "maxTermCycles": 6,
+      "cycleMs": 25200000,
+      "graceMs": 7200000,
+      "lateFeeRate": 0.08,
+      "maxActiveAsBorrower": 3,
+      "maxActiveAsLender": 5,
+      "maxMissedBeforeDefault": 3,
+      "expireMs": 86400000,
+      "onTimeCreditBonus": 3,
+      "paidOffCreditBonus": 5,
+      "lateCreditPenalty": -6,
+      "defaultCreditPenalty": -25,
+      "onTimeRepDelta": 1,
+      "lateRepDelta": -3,
+      "defaultRepPenalty": -10
+    },
+    "gig": {
+      "categories": ["antar_barang", "bantu_bisnis", "jasa_renovasi", "umum"],
+      "minReward": 5000,
+      "maxReward": 1500000,
+      "platformFeeRate": 0.03,
+      "maxOpenGigsPerPoster": 5,
+      "maxActiveAcceptedPerWorker": 3,
+      "expireMs": 86400000,
+      "reviewAutoReleaseMs": 1800000,
+      "completionRepDelta": 2
+    },
+    "partnership": {
+      "minSharePercent": 5,
+      "maxSharePercent": 45,
+      "maxTotalPartnerSharePercent": 50,
+      "maxPartnersPerBusiness": 2,
+      "expireMs": 86400000
+    },
+    "groupSaving": {
+      "minTargetAmount": 20000,
+      "maxTargetAmount": 10000000,
+      "minContribution": 5000,
+      "maxActivePerCreator": 4,
+      "maxMembers": 10
+    }
+  }
+}

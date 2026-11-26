@@ -1,0 +1,1077 @@
+{
+  "maxActiveRenderCount": { "low": 14, "medium": 22, "high": 30 },
+  "lodActiveRadiusMeters": 62,
+  "npcs": [
+    {
+      "id": "npc_bripka_asep",
+      "name": "Bripka Asep",
+      "role": "polisi_patroli",
+      "personality": "Tegas, sigap, namun mengayomi warga Cicalengka dengan pendekatan humanis.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#1e293b", "pantsColor": "#0f172a" },
+      "homePos": { "x": -6, "z": 22 },
+      "workPos": { "x": -6, "z": 20 },
+      "speed": 2.3,
+      "patrolRoute": [[-6, 18], [-18, 18], [-18, -10], [-46, -10], [-18, -10], [18, -10], [46, -10], [18, -10], [18, 18], [-6, 18]],
+      "defaultInventory": ["borgol", "buku_tilang", "ht_patroli"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "patroli_malam", "zoneTag": "stasiun" },
+        { "startHour": 6, "endHour": 12, "activity": "patroli_pagi", "zoneTag": "pasar" },
+        { "startHour": 12, "endHour": 13, "activity": "istirahat", "zoneTag": "polsek" },
+        { "startHour": 13, "endHour": 18, "activity": "patroli_sore", "zoneTag": "alun_alun" },
+        { "startHour": 18, "endHour": 24, "activity": "jaga_polsek", "zoneTag": "polsek" }
+      ]
+    },
+    {
+      "id": "npc_polwan_rina",
+      "name": "Briptu Rina",
+      "role": "polisi_patroli",
+      "personality": "Cermat, ramah saat menerima laporan warga, dan teliti memeriksa barang bukti.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#1e293b", "pantsColor": "#0f172a" },
+      "homePos": { "x": -8, "z": 22 },
+      "workPos": { "x": -4, "z": 20 },
+      "speed": 2.25,
+      "patrolRoute": [[-6, 18], [-18, 18], [-18, -40], [0, -40], [18, -40], [18, 18], [-6, 18]],
+      "defaultInventory": ["tablet_laporan", "ht_patroli"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "jaga_tahanan", "zoneTag": "polsek" },
+        { "startHour": 6, "endHour": 14, "activity": "jaga_polsek", "zoneTag": "polsek" },
+        { "startHour": 14, "endHour": 22, "activity": "patroli_sore", "zoneTag": "stasiun" },
+        { "startHour": 22, "endHour": 24, "activity": "istirahat", "zoneTag": "polsek" }
+      ]
+    },
+    {
+      "id": "npc_kanit_hendar",
+      "name": "Kompol Hendar (Propam)",
+      "role": "polisi_atasan",
+      "personality": "Disiplin tinggi, mengawasi integritas aparat agar tidak menyalahgunakan wewenang.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#475569", "shirtColor": "#0f172a", "pantsColor": "#0f172a" },
+      "homePos": { "x": -6, "z": 22 },
+      "workPos": { "x": -6, "z": 20.5 },
+      "speed": 1.7,
+      "patrolRoute": [[-8, 20], [-4, 20]],
+      "defaultInventory": ["berkas_audit"],
+      "schedule": [
+        { "startHour": 0, "endHour": 7, "activity": "tidur", "zoneTag": "polsek" },
+        { "startHour": 7, "endHour": 17, "activity": "kerja", "zoneTag": "polsek" },
+        { "startHour": 17, "endHour": 24, "activity": "jaga_polsek", "zoneTag": "polsek" }
+      ]
+    },
+    {
+      "id": "npc_teh_neng",
+      "name": "Teh Neng (Warung)",
+      "role": "pedagang",
+      "personality": "Hangat, cerewet khas Sunda, hafal pelanggan setia dan suka memberi informasi gosip pasar.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#f59e0b", "pantsColor": "#334155" },
+      "homePos": { "x": -32, "z": 52 },
+      "workPos": { "x": -30, "z": -18 },
+      "speed": 1.85,
+      "patrolRoute": [[-30, -16], [-30, -10], [46, -10], [46, -4], [46, -10], [-30, -10]],
+      "defaultInventory": ["nasi_telur", "es_teh", "kopi_tubruk"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 7, "activity": "belanja_pasar", "zoneTag": "pasar" },
+        { "startHour": 7, "endHour": 12, "activity": "kerja", "zoneTag": "warung" },
+        { "startHour": 12, "endHour": 13, "activity": "makan_siang", "zoneTag": "warung" },
+        { "startHour": 13, "endHour": 21, "activity": "kerja", "zoneTag": "warung" },
+        { "startHour": 21, "endHour": 24, "activity": "pulang_tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_mang_oding",
+      "name": "Mang Oding (Grosir)",
+      "role": "pedagang_grosir",
+      "personality": "Praktis, cekatan menghitung stok bahan bangunan & sembako, senang kalau bisnis warga ramai.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#15803d", "pantsColor": "#1e293b" },
+      "homePos": { "x": 4, "z": 52 },
+      "workPos": { "x": 46, "z": -16.5 },
+      "speed": 1.9,
+      "patrolRoute": [[46, -16], [46, -10], [30, -10], [30, -16], [30, -10], [46, -10]],
+      "defaultInventory": ["beras_5kg", "semen_sak", "bata_merah"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 17, "activity": "kerja", "zoneTag": "pasar_grosir" },
+        { "startHour": 17, "endHour": 20, "activity": "santai", "zoneTag": "alun_alun" },
+        { "startHour": 20, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_kang_ujang",
+      "name": "Kang Ujang (Agen)",
+      "role": "agen_properti",
+      "personality": "Persuasif, berwawasan luas soal harga tanah, IMB, dan tren hunian Cicalengka.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#2563eb", "pantsColor": "#1e293b" },
+      "homePos": { "x": 30, "z": 52.8 },
+      "workPos": { "x": 6, "z": 21.5 },
+      "speed": 2.0,
+      "patrolRoute": [[6, 18], [18, 18], [18, 48], [30, 48], [18, 48], [18, 18]],
+      "defaultInventory": ["katalog_kavling", "brosur_kpr"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 8, "activity": "sarapan", "zoneTag": "warung" },
+        { "startHour": 8, "endHour": 17, "activity": "kerja", "zoneTag": "kantor_agen" },
+        { "startHour": 17, "endHour": 19, "activity": "survei_lokasi", "zoneTag": "perumahan" },
+        { "startHour": 19, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_pak_tatang",
+      "name": "Pak Kades Tatang",
+      "role": "pejabat_desa",
+      "personality": "Bijak, tertib administrasi, selalu mendorong gotong royong dan legalitas IMB warga.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#64748b", "shirtColor": "#f8fafc", "pantsColor": "#1e293b" },
+      "homePos": { "x": -48, "z": 52 },
+      "workPos": { "x": -24, "z": 4 },
+      "speed": 1.75,
+      "patrolRoute": [[-22, 4], [-18, 4], [-18, -10], [0, -10], [0, -2], [0, -10], [-18, -10], [-18, 4]],
+      "defaultInventory": ["stempel_desa", "dokumen_imb"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 8, "activity": "jalan_pagi", "zoneTag": "alun_alun" },
+        { "startHour": 8, "endHour": 16, "activity": "kerja", "zoneTag": "kantor_desa" },
+        { "startHour": 16, "endHour": 19, "activity": "sambang_warga", "zoneTag": "kampung" },
+        { "startHour": 19, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_bu_kokom",
+      "name": "Bu Kokom (Ibu RT)",
+      "role": "ibu_rumah_tangga",
+      "personality": "Perhatian pada tetangga, hafal siapa warga baru dan suka mengajak bersih-bersih lingkungan.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#16a34a", "pantsColor": "#334155" },
+      "homePos": { "x": -40, "z": 52 },
+      "workPos": { "x": -8, "z": 44.5 },
+      "speed": 1.8,
+      "patrolRoute": [[-8, 48], [-18, 48], [-18, -10], [46, -10], [-18, -10], [-18, 48]],
+      "defaultInventory": ["tas_belanja"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 8, "activity": "belanja_pasar", "zoneTag": "pasar" },
+        { "startHour": 8, "endHour": 15, "activity": "kerja_rumah", "zoneTag": "kampung" },
+        { "startHour": 15, "endHour": 18, "activity": "santai", "zoneTag": "alun_alun" },
+        { "startHour": 18, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_bu_nia",
+      "name": "Bu Nia (Guru)",
+      "role": "guru",
+      "personality": "Sabar, edukatif, senang menjelaskan sejarah dan tips finansial bagi pendatang baru.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#0d9488", "pantsColor": "#1e293b" },
+      "homePos": { "x": -4, "z": 52 },
+      "workPos": { "x": -48, "z": 43.2 },
+      "speed": 1.85,
+      "patrolRoute": [[-48, 48], [-18, 48], [-18, -10], [-30, -10], [-18, -10], [-18, 48]],
+      "defaultInventory": ["buku_pelajaran"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 14, "activity": "kerja", "zoneTag": "sekolah" },
+        { "startHour": 14, "endHour": 16, "activity": "makan_siang", "zoneTag": "warung" },
+        { "startHour": 16, "endHour": 20, "activity": "santai", "zoneTag": "alun_alun" },
+        { "startHour": 20, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_rafi_siswa",
+      "name": "Rafi (Pelajar)",
+      "role": "anak_sekolah",
+      "personality": "Energik, penasaran, suka nongkrong di sekitar stasiun melihat kereta lokal lewat.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#f8fafc", "pantsColor": "#1d4ed8" },
+      "homePos": { "x": -40, "z": 52 },
+      "workPos": { "x": -48, "z": 44 },
+      "speed": 2.2,
+      "patrolRoute": [[-48, 48], [-18, 48], [-18, -40], [0, -40], [-18, -40], [-18, 48]],
+      "defaultInventory": ["buku_tulis"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 13, "activity": "sekolah", "zoneTag": "sekolah" },
+        { "startHour": 13, "endHour": 17, "activity": "main", "zoneTag": "stasiun" },
+        { "startHour": 17, "endHour": 20, "activity": "santai", "zoneTag": "alun_alun" },
+        { "startHour": 20, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_mang_dadang",
+      "name": "Mang Dadang (Ojek)",
+      "role": "ojek",
+      "personality": "Supel, hafal seluruh jalan pintas Cicalengka, sering jadi saksi mata kejadian di stasiun.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#16a34a", "pantsColor": "#1e293b" },
+      "homePos": { "x": -66.5, "z": 56 },
+      "workPos": { "x": -6, "z": -43 },
+      "speed": 2.35,
+      "patrolRoute": [[-6, -40], [18, -40], [18, -10], [46, -10], [18, -10], [-18, -10], [-18, -40]],
+      "defaultInventory": ["helm_cadangan"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 12, "activity": "mangkal", "zoneTag": "stasiun" },
+        { "startHour": 12, "endHour": 13, "activity": "makan_siang", "zoneTag": "warung" },
+        { "startHour": 13, "endHour": 22, "activity": "mangkal", "zoneTag": "stasiun" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_abah_eman",
+      "name": "Abah Eman (Petani)",
+      "role": "petani",
+      "personality": "Sederhana, pekerja keras, membawa hasil panen dari pinggiran kampung ke pasar pagi.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#8d5524", "hairColor": "#cbd5e1", "shirtColor": "#78350f", "pantsColor": "#1e293b" },
+      "homePos": { "x": -66.5, "z": 56 },
+      "workPos": { "x": 46, "z": -4 },
+      "speed": 1.65,
+      "patrolRoute": [[-60, 48], [-60, -10], [46, -10], [-60, -10]],
+      "defaultInventory": ["sayur_segar", "beras_5kg"],
+      "schedule": [
+        { "startHour": 0, "endHour": 4, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 4, "endHour": 10, "activity": "jual_panen", "zoneTag": "pasar" },
+        { "startHour": 10, "endHour": 17, "activity": "berkebun", "zoneTag": "kampung" },
+        { "startHour": 17, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_mba_linda",
+      "name": "Mba Linda (Bank)",
+      "role": "pegawai_bank",
+      "personality": "Profesional, rapi, ahli menjelaskan simulasi KPR, skor kredit, dan pinjaman usaha.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#f1c27d", "hairColor": "#4a3222", "shirtColor": "#1d4ed8", "pantsColor": "#0f172a" },
+      "homePos": { "x": 28, "z": 43.2 },
+      "workPos": { "x": -46, "z": -3.5 },
+      "speed": 1.85,
+      "patrolRoute": [[-46, -6], [-46, -10], [-18, -10], [-18, 18], [0, 18], [-18, 18], [-18, -10], [-46, -10]],
+      "defaultInventory": ["formulir_kpr"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 8, "activity": "sarapan", "zoneTag": "alun_alun" },
+        { "startHour": 8, "endHour": 16, "activity": "kerja", "zoneTag": "bank" },
+        { "startHour": 16, "endHour": 20, "activity": "santai", "zoneTag": "alun_alun" },
+        { "startHour": 20, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_pak_mandor_budi",
+      "name": "Mandor Budi (Kontraktor)",
+      "role": "kontraktor",
+      "personality": "Tegas, paham hitung-hitungan semen, bata, genteng, dan progres pembangunan rumah.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#ea580c", "pantsColor": "#334155" },
+      "homePos": { "x": 40, "z": 43.2 },
+      "workPos": { "x": -6, "z": -18 },
+      "speed": 1.95,
+      "patrolRoute": [[-6, -16], [-6, -10], [46, -10], [18, -10], [18, 66], [30, 66], [18, 66], [18, -10], [-6, -10]],
+      "defaultInventory": ["meteran", "denah_rumah"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 17, "activity": "kerja", "zoneTag": "toko_mebel" },
+        { "startHour": 17, "endHour": 20, "activity": "makan_sore", "zoneTag": "warung" },
+        { "startHour": 20, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_cic_warga_1",
+      "name": "Neng Sari (Warga)",
+      "role": "ibu_rumah_tangga",
+      "zone": "cicalengka",
+      "personality": "Ramah dan senang berjalan santai menyusuri trotoar alun-alun sambil menyapa tetangga.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#ec4899", "pantsColor": "#334155" },
+      "homePos": { "x": -48, "z": 52 },
+      "workPos": { "x": -30, "z": -10 },
+      "speed": 1.85,
+      "patrolRoute": [[-60, -10], [-18, -10], [18, -10], [54, -10], [18, -10], [-18, -10]],
+      "defaultInventory": ["tas_belanja"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 12, "activity": "belanja_pasar", "zoneTag": "pasar" },
+        { "startHour": 12, "endHour": 21, "activity": "lalu_lalang", "zoneTag": "alun_alun" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_cic_warga_2",
+      "name": "Kang Dedi (Kaki Lima)",
+      "role": "pedagang",
+      "zone": "cicalengka",
+      "personality": "Ceria, rajin berkeliling dari area stasiun hingga pasar menawarkan jajanan.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#f97316", "pantsColor": "#1e293b" },
+      "homePos": { "x": -62, "z": -38 },
+      "workPos": { "x": 30, "z": -16 },
+      "speed": 1.95,
+      "patrolRoute": [[-60, -38], [-18, -38], [18, -38], [54, -38], [18, -38], [-18, -38]],
+      "defaultInventory": ["es_teh", "gorengan"],
+      "schedule": [
+        { "startHour": 0, "endHour": 4, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 4, "endHour": 14, "activity": "lalu_lalang", "zoneTag": "stasiun" },
+        { "startHour": 14, "endHour": 22, "activity": "jalan_kaki", "zoneTag": "pasar" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_cic_warga_3",
+      "name": "Mang Iwan (Tani Timur)",
+      "role": "petani",
+      "zone": "cicalengka",
+      "personality": "Pekerja tekun dari kawasan sawah dan empang timur Cicalengka.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#8d5524", "hairColor": "#1e1b18", "shirtColor": "#65a30d", "pantsColor": "#334155" },
+      "homePos": { "x": 64, "z": 18 },
+      "workPos": { "x": 64, "z": -10 },
+      "speed": 1.75,
+      "patrolRoute": [[62, -10], [62, 48], [-18, 48], [-60, 48], [-18, 48], [62, 48]],
+      "defaultInventory": ["sayur_segar"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 17, "activity": "jual_panen", "zoneTag": "pasar" },
+        { "startHour": 17, "endHour": 21, "activity": "lalu_lalang", "zoneTag": "kampung" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_cic_warga_4",
+      "name": "Teh Maya (Pengajar Utara)",
+      "role": "guru",
+      "zone": "cicalengka",
+      "personality": "Aktif mengajar dan sering berjalan menyeberangi perlintasan stasiun ke kawasan utara rel.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#0284c7", "pantsColor": "#0f172a" },
+      "homePos": { "x": -60, "z": -82 },
+      "workPos": { "x": -48, "z": 45 },
+      "speed": 1.9,
+      "patrolRoute": [[-60, -82], [0, -82], [0, -40], [0, -82], [60, -82], [0, -82]],
+      "defaultInventory": ["buku_pelajaran"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 13, "activity": "berangkat_kerja", "zoneTag": "sekolah" },
+        { "startHour": 13, "endHour": 21, "activity": "lalu_lalang", "zoneTag": "stasiun" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_cic_warga_5",
+      "name": "Bima (Atlet Komplek)",
+      "role": "anak_sekolah",
+      "zone": "cicalengka",
+      "personality": "Gemar berolahraga sore di sekitar arena futsal, basket, dan sirkuit selatan.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#ef4444", "pantsColor": "#1e293b" },
+      "homePos": { "x": -60, "z": 66 },
+      "workPos": { "x": -48, "z": 45 },
+      "speed": 2.15,
+      "patrolRoute": [[-60, 66], [0, 66], [60, 66], [60, 88], [-60, 88], [-60, 66]],
+      "defaultInventory": ["air_mineral"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 22, "activity": "lalu_lalang", "zoneTag": "perumahan" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_cic_warga_6",
+      "name": "Pak Herman (Survei Barat)",
+      "role": "agen_properti",
+      "zone": "cicalengka",
+      "personality": "Rajin mengecek koridor barat kota dari lingkar luar sampai pemukiman selatan.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#f1c27d", "hairColor": "#475569", "shirtColor": "#3b82f6", "pantsColor": "#1e293b" },
+      "homePos": { "x": -96, "z": 18 },
+      "workPos": { "x": 6, "z": 18 },
+      "speed": 1.9,
+      "patrolRoute": [[-96, -38], [-96, 66], [-62, 66], [-62, -38]],
+      "defaultInventory": ["katalog_kavling"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 22, "activity": "survei_lokasi", "zoneTag": "perumahan" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_rck_polisi_1",
+      "name": "Bripka Dadan (Rancaekek)",
+      "role": "polisi_patroli",
+      "zone": "rancaekek",
+      "personality": "Sigap berpatroli di sekitar alun-alun dan kawasan industri Rancaekek.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#1e293b", "pantsColor": "#0f172a" },
+      "homePos": { "x": -42.4, "z": 17.5 },
+      "workPos": { "x": -4.8, "z": 17.5 },
+      "speed": 2.25,
+      "patrolRoute": [[-4.8, -35], [-4.8, 17.5], [-42.4, 17.5], [-42.4, 47.8], [-4.8, 47.8], [-4.8, -35]],
+      "defaultInventory": ["ht_patroli", "buku_tilang"],
+      "schedule": [
+        { "startHour": 0, "endHour": 12, "activity": "patroli_pagi", "zoneTag": "alun_alun" },
+        { "startHour": 12, "endHour": 24, "activity": "patroli_sore", "zoneTag": "stasiun" }
+      ]
+    },
+    {
+      "id": "npc_rck_polisi_2",
+      "name": "Briptu Wati (Rancaekek)",
+      "role": "polisi_patroli",
+      "zone": "rancaekek",
+      "personality": "Teliti menjaga kelancaran lalu lintas koridor pabrik dan perumahan Rancaekek.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#1e293b", "pantsColor": "#0f172a" },
+      "homePos": { "x": 42.4, "z": -22 },
+      "workPos": { "x": 4.8, "z": -22 },
+      "speed": 2.2,
+      "patrolRoute": [[4.8, -35], [4.8, 56.2], [42.4, 56.2], [42.4, -22], [4.8, -22]],
+      "defaultInventory": ["ht_patroli", "tablet_laporan"],
+      "schedule": [
+        { "startHour": 0, "endHour": 12, "activity": "patroli_malam", "zoneTag": "stasiun" },
+        { "startHour": 12, "endHour": 24, "activity": "patroli_kota", "zoneTag": "perumahan" }
+      ]
+    },
+    {
+      "id": "npc_rck_mandor",
+      "name": "Mandor Yadi (Tekstil)",
+      "role": "kontraktor",
+      "zone": "rancaekek",
+      "personality": "Mengawasi distribusi bahan dan shift karyawan PT Tekstil Rancaekek.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#ea580c", "pantsColor": "#334155" },
+      "homePos": { "x": 42.4, "z": 7.2 },
+      "workPos": { "x": 4.8, "z": -22 },
+      "speed": 1.95,
+      "patrolRoute": [[4.8, -22], [42.4, -22], [42.4, 7.2], [4.8, 7.2]],
+      "defaultInventory": ["meteran"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 22, "activity": "lalu_lalang", "zoneTag": "pabrik" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_rck_ojek_1",
+      "name": "Mang Ucep (Ojek Rancaekek)",
+      "role": "ojek",
+      "zone": "rancaekek",
+      "personality": "Selalu siaga di pelataran Stasiun Rancaekek menyambut penumpang kereta.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#16a34a", "pantsColor": "#1e293b" },
+      "homePos": { "x": -42.4, "z": -22 },
+      "workPos": { "x": -4.8, "z": -35 },
+      "speed": 2.3,
+      "patrolRoute": [[-42.4, -35], [42.4, -35], [42.4, -22], [-42.4, -22]],
+      "defaultInventory": ["helm_cadangan"],
+      "schedule": [
+        { "startHour": 0, "endHour": 4, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 4, "endHour": 23, "activity": "lalu_lalang", "zoneTag": "stasiun" },
+        { "startHour": 23, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_rck_pedagang_1",
+      "name": "Teh Euis (Kantin Industri)",
+      "role": "pedagang",
+      "zone": "rancaekek",
+      "personality": "Ramah melayani pekerja tekstil yang melintas di Jalan Industri.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#f59e0b", "pantsColor": "#334155" },
+      "homePos": { "x": -84.4, "z": 7.2 },
+      "workPos": { "x": 4.8, "z": 7.2 },
+      "speed": 1.85,
+      "patrolRoute": [[-84.4, 7.2], [-42.4, 7.2], [-4.8, 7.2], [42.4, 7.2], [-4.8, 7.2], [-42.4, 7.2]],
+      "defaultInventory": ["nasi_telur", "kopi_tubruk"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 21, "activity": "lalu_lalang", "zoneTag": "warung" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_rck_grosir",
+      "name": "Mang Taufik (Pasar Dangdeur)",
+      "role": "pedagang_grosir",
+      "zone": "rancaekek",
+      "personality": "Cekatan mengurus kiriman sembako di koridor Pasar Dangdeur barat.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#8d5524", "hairColor": "#1e1b18", "shirtColor": "#15803d", "pantsColor": "#1e293b" },
+      "homePos": { "x": -91.6, "z": 56.2 },
+      "workPos": { "x": -91.6, "z": 7.2 },
+      "speed": 1.9,
+      "patrolRoute": [[-91.6, -22], [-91.6, 56.2], [-84.4, 56.2], [-84.4, -22]],
+      "defaultInventory": ["beras_5kg"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 21, "activity": "belanja_pasar", "zoneTag": "pasar" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_rck_ibu_1",
+      "name": "Bu Imas (Alun Rancaekek)",
+      "role": "ibu_rumah_tangga",
+      "zone": "rancaekek",
+      "personality": "Suka berjalan sore mengelilingi Alun-Alun Rancaekek bersama warga lainnya.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#16a34a", "pantsColor": "#334155" },
+      "homePos": { "x": -42.4, "z": 47.8 },
+      "workPos": { "x": -4.8, "z": 17.5 },
+      "speed": 1.8,
+      "patrolRoute": [[-42.4, 17.5], [-4.8, 17.5], [-4.8, 47.8], [-42.4, 47.8]],
+      "defaultInventory": ["tas_belanja"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 21, "activity": "jalan_kaki", "zoneTag": "alun_alun" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_rck_guru",
+      "name": "Pak Hendra (SMK Industri)",
+      "role": "guru",
+      "zone": "rancaekek",
+      "personality": "Pengajar vokasi teknik yang ramah menyapa pelajar di Jalan Kencana.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#475569", "shirtColor": "#0d9488", "pantsColor": "#1e293b" },
+      "homePos": { "x": -42.4, "z": 86 },
+      "workPos": { "x": -91.6, "z": 30 },
+      "speed": 1.85,
+      "patrolRoute": [[-91.6, 17.5], [-91.6, 86], [-42.4, 86], [-42.4, 17.5]],
+      "defaultInventory": ["buku_pelajaran"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 21, "activity": "lalu_lalang", "zoneTag": "sekolah" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_rck_bank",
+      "name": "Mba Sinta (Bank Rancaekek)",
+      "role": "pegawai_bank",
+      "zone": "rancaekek",
+      "personality": "Profesional dan ramah membantu karyawan pabrik mengurus tabungan dan KPR.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#f1c27d", "hairColor": "#4a3222", "shirtColor": "#1d4ed8", "pantsColor": "#0f172a" },
+      "homePos": { "x": -4.8, "z": 47.8 },
+      "workPos": { "x": -84.4, "z": 56.2 },
+      "speed": 1.85,
+      "patrolRoute": [[-84.4, 47.8], [-4.8, 47.8], [-4.8, 86], [-84.4, 86]],
+      "defaultInventory": ["formulir_kpr"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 22, "activity": "lalu_lalang", "zoneTag": "bank" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_rck_warga_utara",
+      "name": "Kang Reza (Rusun Utara)",
+      "role": "agen_properti",
+      "zone": "rancaekek",
+      "personality": "Aktif memantau blok rusunawa pekerja dan gudang utara rel.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#2563eb", "pantsColor": "#1e293b" },
+      "homePos": { "x": -24, "z": -83 },
+      "workPos": { "x": 24, "z": -83 },
+      "speed": 2.0,
+      "patrolRoute": [[-84, -83], [-24, -83], [24, -83], [84, -83], [24, -83], [-24, -83]],
+      "defaultInventory": ["katalog_kavling"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 22, "activity": "survei_lokasi", "zoneTag": "perumahan" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_rck_petani",
+      "name": "Abah Udin (Sawah Kencana)",
+      "role": "petani",
+      "zone": "rancaekek",
+      "personality": "Merawat pematang sawah di bagian selatan Rancaekek.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#8d5524", "hairColor": "#cbd5e1", "shirtColor": "#78350f", "pantsColor": "#1e293b" },
+      "homePos": { "x": 42.4, "z": 56.2 },
+      "workPos": { "x": -42.4, "z": 56.2 },
+      "speed": 1.65,
+      "patrolRoute": [[-42.4, 56.2], [42.4, 56.2], [42.4, 86], [-42.4, 86]],
+      "defaultInventory": ["sayur_segar"],
+      "schedule": [
+        { "startHour": 0, "endHour": 4, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 4, "endHour": 20, "activity": "jual_panen", "zoneTag": "kampung" },
+        { "startHour": 20, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_rck_pelajar",
+      "name": "Dimas (Pelajar Kencana)",
+      "role": "anak_sekolah",
+      "zone": "rancaekek",
+      "personality": "Energik berjalan kaki menuju arena olahraga dan koridor timur Rancaekek.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#f8fafc", "pantsColor": "#1d4ed8" },
+      "homePos": { "x": 84.4, "z": 47.8 },
+      "workPos": { "x": 49.6, "z": 7.2 },
+      "speed": 2.15,
+      "patrolRoute": [[49.6, -22], [84.4, -22], [84.4, 86], [49.6, 86]],
+      "defaultInventory": ["buku_tulis"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 22, "activity": "lalu_lalang", "zoneTag": "sekolah" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_bdg_polisi_1",
+      "name": "Aiptu Ridwan (Bandung)",
+      "role": "polisi_patroli",
+      "zone": "bandung",
+      "personality": "Menjaga ketertiban di koridor heritage Braga dan Jalan Asia Afrika.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#1e293b", "pantsColor": "#0f172a" },
+      "homePos": { "x": -42.4, "z": -22 },
+      "workPos": { "x": -4.8, "z": 16.8 },
+      "speed": 2.25,
+      "patrolRoute": [[-42.4, -22], [42.4, -22], [42.4, 16.8], [-42.4, 16.8]],
+      "defaultInventory": ["ht_patroli", "buku_tilang"],
+      "schedule": [
+        { "startHour": 0, "endHour": 12, "activity": "patroli_pagi", "zoneTag": "alun_alun" },
+        { "startHour": 12, "endHour": 24, "activity": "patroli_sore", "zoneTag": "stasiun" }
+      ]
+    },
+    {
+      "id": "npc_bdg_polisi_2",
+      "name": "Briptu Sari (Bandung)",
+      "role": "polisi_patroli",
+      "zone": "bandung",
+      "personality": "Ramah membantu wisatawan yang melintas di sekitar Alun-Alun Bandung dan Gasibu.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#1e293b", "pantsColor": "#0f172a" },
+      "homePos": { "x": 4.8, "z": 56.2 },
+      "workPos": { "x": -4.8, "z": -22 },
+      "speed": 2.2,
+      "patrolRoute": [[-4.8, -35], [-4.8, 56.2], [42.4, 56.2], [42.4, -22], [4.8, -22]],
+      "defaultInventory": ["ht_patroli", "tablet_laporan"],
+      "schedule": [
+        { "startHour": 0, "endHour": 12, "activity": "patroli_malam", "zoneTag": "alun_alun" },
+        { "startHour": 12, "endHour": 24, "activity": "patroli_kota", "zoneTag": "pasar" }
+      ]
+    },
+    {
+      "id": "npc_bdg_kepsek",
+      "name": "Pak Budi (SDN Harapan)",
+      "role": "guru",
+      "zone": "bandung",
+      "personality": "Berwibawa, kerap berjalan memeriksa lingkungan sekitar SDN Harapan dan Stasiun Bandung.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#475569", "shirtColor": "#16a34a", "pantsColor": "#1e293b" },
+      "homePos": { "x": -42.4, "z": -22 },
+      "workPos": { "x": -18, "z": -22 },
+      "speed": 1.8,
+      "patrolRoute": [[-42.4, -35], [-4.8, -35], [-4.8, -22], [-42.4, -22]],
+      "defaultInventory": ["buku_pelajaran"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 21, "activity": "lalu_lalang", "zoneTag": "sekolah" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_bdg_pedagang_1",
+      "name": "Teh Yanti (Pasar Kosambi)",
+      "role": "pedagang",
+      "zone": "bandung",
+      "personality": "Cekatan berdagang jajanan khas Bandung di kawasan Pasar Kosambi.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#f59e0b", "pantsColor": "#334155" },
+      "homePos": { "x": -84.4, "z": 47.8 },
+      "workPos": { "x": -49.6, "z": 16.8 },
+      "speed": 1.85,
+      "patrolRoute": [[-84.4, 7.2], [-42.4, 7.2], [-42.4, 47.8], [-84.4, 47.8]],
+      "defaultInventory": ["nasi_telur", "es_teh"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 21, "activity": "belanja_pasar", "zoneTag": "pasar" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_bdg_grosir",
+      "name": "Kang Asep (PVJ & Antapani)",
+      "role": "pedagang_grosir",
+      "zone": "bandung",
+      "personality": "Mengatur pasokan toko ritel dan butik sepanjang koridor timur Bandung.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#15803d", "pantsColor": "#1e293b" },
+      "homePos": { "x": 84.4, "z": 47.8 },
+      "workPos": { "x": 49.6, "z": -22 },
+      "speed": 1.95,
+      "patrolRoute": [[42.4, -22], [84.4, -22], [84.4, 47.8], [42.4, 47.8]],
+      "defaultInventory": ["beras_5kg"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 22, "activity": "lalu_lalang", "zoneTag": "pasar_grosir" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_bdg_ojek_1",
+      "name": "Mang Deni (Ojek Bandung)",
+      "role": "ojek",
+      "zone": "bandung",
+      "personality": "Hafal jalur Pasteur, Braga, hingga Antapani.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#16a34a", "pantsColor": "#1e293b" },
+      "homePos": { "x": -84.4, "z": -22 },
+      "workPos": { "x": 4.8, "z": -35 },
+      "speed": 2.3,
+      "patrolRoute": [[-84.4, -35], [84.4, -35], [84.4, -22], [-84.4, -22]],
+      "defaultInventory": ["helm_cadangan"],
+      "schedule": [
+        { "startHour": 0, "endHour": 4, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 4, "endHour": 23, "activity": "lalu_lalang", "zoneTag": "stasiun" },
+        { "startHour": 23, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_bdg_bank",
+      "name": "Mba Rara (Bank Bandung)",
+      "role": "pegawai_bank",
+      "zone": "bandung",
+      "personality": "Melayani nasabah bisnis dan pemilik properti di Jalan Buah Batu.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#f1c27d", "hairColor": "#4a3222", "shirtColor": "#1d4ed8", "pantsColor": "#0f172a" },
+      "homePos": { "x": -4.8, "z": 56.2 },
+      "workPos": { "x": -49.6, "z": 56.2 },
+      "speed": 1.85,
+      "patrolRoute": [[-84.4, 47.8], [-4.8, 47.8], [-4.8, 86], [-84.4, 86]],
+      "defaultInventory": ["formulir_kpr"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 22, "activity": "lalu_lalang", "zoneTag": "bank" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_bdg_pejabat",
+      "name": "Pak Rahmat (Balai Kota)",
+      "role": "pejabat_desa",
+      "zone": "bandung",
+      "personality": "Meninjau taman kota, Gasibu, dan penataan kawasan Balai Kota Bandung.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#64748b", "shirtColor": "#f8fafc", "pantsColor": "#1e293b" },
+      "homePos": { "x": 42.4, "z": 47.8 },
+      "workPos": { "x": 4.8, "z": 56.2 },
+      "speed": 1.75,
+      "patrolRoute": [[4.8, 16.8], [42.4, 16.8], [42.4, 86], [4.8, 86]],
+      "defaultInventory": ["dokumen_imb"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 21, "activity": "sambang_warga", "zoneTag": "kantor_desa" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_bdg_agen",
+      "name": "Teh Citra (Properti Gasibu)",
+      "role": "agen_properti",
+      "zone": "bandung",
+      "personality": "Memandu calon investor mengelilingi kawasan Gedung Sate dan Gasibu.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#2563eb", "pantsColor": "#1e293b" },
+      "homePos": { "x": 42.4, "z": 7.2 },
+      "workPos": { "x": 4.8, "z": -22 },
+      "speed": 1.95,
+      "patrolRoute": [[4.8, -22], [42.4, -22], [42.4, 7.2], [4.8, 7.2]],
+      "defaultInventory": ["brosur_kpr"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 22, "activity": "survei_lokasi", "zoneTag": "perumahan" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_bdg_ibu",
+      "name": "Bu Tuti (Taman Bandung)",
+      "role": "ibu_rumah_tangga",
+      "zone": "bandung",
+      "personality": "Gemar berolahraga pagi dan sore mengitari Taman Alun-Alun Bandung.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#ec4899", "pantsColor": "#334155" },
+      "homePos": { "x": -42.4, "z": 47.8 },
+      "workPos": { "x": -4.8, "z": 16.8 },
+      "speed": 1.85,
+      "patrolRoute": [[-42.4, 16.8], [-4.8, 16.8], [-4.8, 47.8], [-42.4, 47.8]],
+      "defaultInventory": ["tas_belanja"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 21, "activity": "jalan_kaki", "zoneTag": "alun_alun" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_bdg_mahasiswa",
+      "name": "Nadia (Mahasiswa Utara)",
+      "role": "anak_sekolah",
+      "zone": "bandung",
+      "personality": "Bersemangat berjalan menuju kampus dan pusat riset utara Bandung.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#f1c27d", "hairColor": "#1e1b18", "shirtColor": "#38bdf8", "pantsColor": "#1e293b" },
+      "homePos": { "x": -46, "z": -83 },
+      "workPos": { "x": -18, "z": -83 },
+      "speed": 2.05,
+      "patrolRoute": [[-84, -83], [-20, -83], [20, -83], [84, -83], [20, -83], [-20, -83]],
+      "defaultInventory": ["buku_tulis"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 22, "activity": "lalu_lalang", "zoneTag": "sekolah" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_bdg_seniman",
+      "name": "Kang Gilang (Arsitek Cibiru)",
+      "role": "kontraktor",
+      "zone": "bandung",
+      "personality": "Mengawasi proyek renovasi ruko di sisi timur Jalan Antapani-Cibiru.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#ea580c", "pantsColor": "#334155" },
+      "homePos": { "x": 84.4, "z": 56.2 },
+      "workPos": { "x": 91.6, "z": 16.8 },
+      "speed": 1.9,
+      "patrolRoute": [[84.4, 16.8], [91.6, 16.8], [91.6, 86], [84.4, 86]],
+      "defaultInventory": ["denah_rumah"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 21, "activity": "lalu_lalang", "zoneTag": "perumahan" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_ngr_polisi_1",
+      "name": "Bripka Agus (Nagreg)",
+      "role": "polisi_patroli",
+      "zone": "nagreg",
+      "personality": "Berpatroli di pos terpadu dan kawasan wisata pegunungan Nagreg.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#1e293b", "pantsColor": "#0f172a" },
+      "homePos": { "x": -84.4, "z": 47.8 },
+      "workPos": { "x": -49.6, "z": 41 },
+      "speed": 2.2,
+      "patrolRoute": [[-84.4, 7.2], [-42.4, 7.2], [-42.4, 47.8], [-84.4, 47.8]],
+      "defaultInventory": ["ht_patroli", "buku_tilang"],
+      "schedule": [
+        { "startHour": 0, "endHour": 12, "activity": "patroli_pagi", "zoneTag": "polsek" },
+        { "startHour": 12, "endHour": 24, "activity": "patroli_sore", "zoneTag": "alun_alun" }
+      ]
+    },
+    {
+      "id": "npc_ngr_polisi_2",
+      "name": "Briptu Indah (Nagreg)",
+      "role": "polisi_patroli",
+      "zone": "nagreg",
+      "personality": "Memantau kelancaran tanjakan Lingkar Nagreg dan Stasiun Nagreg.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#1e293b", "pantsColor": "#0f172a" },
+      "homePos": { "x": 42.4, "z": -22 },
+      "workPos": { "x": -4.8, "z": -22 },
+      "speed": 2.2,
+      "patrolRoute": [[-84.4, -22], [84.4, -22], [84.4, -35], [-84.4, -35]],
+      "defaultInventory": ["ht_patroli"],
+      "schedule": [
+        { "startHour": 0, "endHour": 12, "activity": "patroli_malam", "zoneTag": "stasiun" },
+        { "startHour": 12, "endHour": 24, "activity": "patroli_kota", "zoneTag": "stasiun" }
+      ]
+    },
+    {
+      "id": "npc_ngr_penjaga",
+      "name": "Kang Solihin (Gazebo Nagreg)",
+      "role": "pejabat_desa",
+      "zone": "nagreg",
+      "personality": "Penjaga Gazebo Puncak Nagreg yang ramah menceritakan sejarah jalur lingkar.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#475569", "shirtColor": "#b87842", "pantsColor": "#1e293b" },
+      "homePos": { "x": -12, "z": 7.2 },
+      "workPos": { "x": 12, "z": -22 },
+      "speed": 1.75,
+      "patrolRoute": [[-12, -22], [12, -22], [12, 7.2], [-12, 7.2]],
+      "defaultInventory": ["stempel_desa"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 22, "activity": "sambang_warga", "zoneTag": "alun_alun" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_ngr_pedagang_1",
+      "name": "Teh Rani (Pasar Wisata)",
+      "role": "pedagang",
+      "zone": "nagreg",
+      "personality": "Menjajakan sate maranggi, kopi panas, dan buah segar pegunungan.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#f59e0b", "pantsColor": "#334155" },
+      "homePos": { "x": 42.4, "z": 16.8 },
+      "workPos": { "x": -4.8, "z": 7.2 },
+      "speed": 1.85,
+      "patrolRoute": [[42.4, 7.2], [-42.4, 7.2], [-42.4, 16.8], [42.4, 16.8]],
+      "defaultInventory": ["kopi_tubruk", "gorengan"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 21, "activity": "lalu_lalang", "zoneTag": "warung" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_ngr_pedagang_2",
+      "name": "Mang Encang (Oleh-Oleh)",
+      "role": "pedagang_grosir",
+      "zone": "nagreg",
+      "personality": "Menyuplai madu hutan dan kopi Sunda untuk kios wisata selatan.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#8d5524", "hairColor": "#1e1b18", "shirtColor": "#15803d", "pantsColor": "#1e293b" },
+      "homePos": { "x": -42.4, "z": 86 },
+      "workPos": { "x": 42.4, "z": 56.2 },
+      "speed": 1.85,
+      "patrolRoute": [[-42.4, 47.8], [42.4, 47.8], [42.4, 86], [-42.4, 86]],
+      "defaultInventory": ["beras_5kg"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 21, "activity": "belanja_pasar", "zoneTag": "pasar" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_ngr_ojek_1",
+      "name": "Kang Yoyo (Ojek Nagreg)",
+      "role": "ojek",
+      "zone": "nagreg",
+      "personality": "Sigap mengantar wisatawan menuju villa bukit maupun gazebo puncak.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#16a34a", "pantsColor": "#1e293b" },
+      "homePos": { "x": -42.4, "z": -22 },
+      "workPos": { "x": -4.8, "z": -35 },
+      "speed": 2.25,
+      "patrolRoute": [[-42.4, -35], [42.4, -35], [42.4, -22], [-42.4, -22]],
+      "defaultInventory": ["helm_cadangan"],
+      "schedule": [
+        { "startHour": 0, "endHour": 4, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 4, "endHour": 23, "activity": "lalu_lalang", "zoneTag": "stasiun" },
+        { "startHour": 23, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_ngr_petani_1",
+      "name": "Abah Kohar (Kebun Barat)",
+      "role": "petani",
+      "zone": "nagreg",
+      "personality": "Merawat kebun sayuran dan sawah terasering sisi barat Nagreg.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#8d5524", "hairColor": "#cbd5e1", "shirtColor": "#78350f", "pantsColor": "#1e293b" },
+      "homePos": { "x": -91.6, "z": 86 },
+      "workPos": { "x": -84.4, "z": 56.2 },
+      "speed": 1.65,
+      "patrolRoute": [[-91.6, 16.8], [-84.4, 16.8], [-84.4, 86], [-91.6, 86]],
+      "defaultInventory": ["sayur_segar"],
+      "schedule": [
+        { "startHour": 0, "endHour": 4, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 4, "endHour": 20, "activity": "jual_panen", "zoneTag": "kampung" },
+        { "startHour": 20, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_ngr_petani_2",
+      "name": "Bi Enok (Ladang Timur)",
+      "role": "petani",
+      "zone": "nagreg",
+      "personality": "Membawa panen alpukat dan ubi Cilembu melewati jalan lingkar timur.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#65a30d", "pantsColor": "#334155" },
+      "homePos": { "x": 91.6, "z": 86 },
+      "workPos": { "x": 84.4, "z": 47.8 },
+      "speed": 1.7,
+      "patrolRoute": [[84.4, 16.8], [91.6, 16.8], [91.6, 86], [84.4, 86]],
+      "defaultInventory": ["sayur_segar"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 21, "activity": "jual_panen", "zoneTag": "kampung" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_ngr_bank",
+      "name": "Mba Dewi (Bank Nagreg)",
+      "role": "pegawai_bank",
+      "zone": "nagreg",
+      "personality": "Membantu pelaku usaha wisata penginapan di sekitar Lembah Cikaledong.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#f1c27d", "hairColor": "#4a3222", "shirtColor": "#1d4ed8", "pantsColor": "#0f172a" },
+      "homePos": { "x": 42.4, "z": 47.8 },
+      "workPos": { "x": 4.8, "z": 56.2 },
+      "speed": 1.85,
+      "patrolRoute": [[4.8, 16.8], [42.4, 16.8], [42.4, 56.2], [4.8, 56.2]],
+      "defaultInventory": ["formulir_kpr"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 22, "activity": "lalu_lalang", "zoneTag": "bank" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_ngr_wisata_1",
+      "name": "Mas Bintang (Wisatawan)",
+      "role": "anak_sekolah",
+      "zone": "nagreg",
+      "personality": "Menikmati udara sejuk pegunungan sambil berjalan-jalan di deretan villa utara.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#f1c27d", "hairColor": "#1e1b18", "shirtColor": "#38bdf8", "pantsColor": "#1e293b" },
+      "homePos": { "x": -14, "z": -83 },
+      "workPos": { "x": 34, "z": -83 },
+      "speed": 1.95,
+      "patrolRoute": [[-84, -83], [-24, -83], [24, -83], [84, -83], [24, -83], [-24, -83]],
+      "defaultInventory": ["air_mineral"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 22, "activity": "wisata", "zoneTag": "perumahan" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_ngr_ibu",
+      "name": "Bu Yoyoh (Warga Lembah)",
+      "role": "ibu_rumah_tangga",
+      "zone": "nagreg",
+      "personality": "Aktif berbelanja hasil kebun dan menjaga kebersihan sekitar Rest Area Nagreg.",
+      "gender": "perempuan",
+      "appearance": { "skinColor": "#e0ac69", "hairColor": "#1e1b18", "shirtColor": "#16a34a", "pantsColor": "#334155" },
+      "homePos": { "x": -42.4, "z": 47.8 },
+      "workPos": { "x": -4.8, "z": 16.8 },
+      "speed": 1.8,
+      "patrolRoute": [[-42.4, 16.8], [-4.8, 16.8], [-4.8, 47.8], [-42.4, 47.8]],
+      "defaultInventory": ["tas_belanja"],
+      "schedule": [
+        { "startHour": 0, "endHour": 5, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 5, "endHour": 21, "activity": "jalan_kaki", "zoneTag": "kampung" },
+        { "startHour": 21, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    },
+    {
+      "id": "npc_ngr_bengkel",
+      "name": "Mang Darman (Montir Nagreg)",
+      "role": "kontraktor",
+      "zone": "nagreg",
+      "personality": "Sering berkeliling memantau kondisi kendaraan dan bangunan di sisi timur Nagreg.",
+      "gender": "laki-laki",
+      "appearance": { "skinColor": "#c68642", "hairColor": "#1e1b18", "shirtColor": "#ea580c", "pantsColor": "#334155" },
+      "homePos": { "x": 84.4, "z": 47.8 },
+      "workPos": { "x": 49.6, "z": 26 },
+      "speed": 1.9,
+      "patrolRoute": [[42.4, -22], [84.4, -22], [84.4, 47.8], [42.4, 47.8]],
+      "defaultInventory": ["meteran"],
+      "schedule": [
+        { "startHour": 0, "endHour": 6, "activity": "tidur", "zoneTag": "rumah" },
+        { "startHour": 6, "endHour": 22, "activity": "lalu_lalang", "zoneTag": "perumahan" },
+        { "startHour": 22, "endHour": 24, "activity": "tidur", "zoneTag": "rumah" }
+      ]
+    }
+  ]
+}

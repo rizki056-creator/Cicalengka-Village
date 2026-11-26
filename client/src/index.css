@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.a11y-large-text {
+  font-size: 112.5%;
+}
+
+.a11y-high-contrast button,
+.a11y-high-contrast [role="dialog"] {
+  outline: 1.5px solid rgba(255, 253, 248, 0.55);
+}
+
+.a11y-high-contrast .text-slate-300,
+.a11y-high-contrast .text-slate-400 {
+  color: #f1f5f9 !important;
+}
