@@ -21,7 +21,9 @@ import type {
   PlayerAnimState,
 } from '../types/game';
 import {
+  createWalkStallTracker,
   resolveSafeInteriorSpawn,
+  stepWalkStallTracker,
   syncPlayerCameraTargetFromVisual,
 } from './interiorPhysicsHelpers';
 import type { NearbyInteractTarget } from './LocalPlayer';
@@ -117,6 +119,7 @@ export const BusinessInterior3D: React.FC<BusinessInterior3DProps> = ({
   const visualWorldScratchRef = useRef(new THREE.Vector3());
   const desiredMoveRef = useRef({ vx: 0, vz: 0, isMoving: false });
   const mountStepsRef = useRef(0);
+  const walkStallTrackerRef = useRef(createWalkStallTracker());
 
   const initialSpawn = useMemo<[number, number, number]>(() => {
     const wallClear = INTERIOR_PHYSICS_CONFIG.wallInnerClearanceMeters;
@@ -275,7 +278,13 @@ export const BusinessInterior3D: React.FC<BusinessInterior3DProps> = ({
       visualRef.current.rotation.y = rotYRef.current;
     }
 
-    const nextAnim: PlayerAnimState = isMoving ? 'walk' : 'idle';
+    const isStalled = stepWalkStallTracker(walkStallTrackerRef.current, {
+      isMoving,
+      x: pos.x,
+      z: pos.z,
+      dt,
+    });
+    const nextAnim: PlayerAnimState = isMoving && !isStalled ? 'walk' : 'idle';
     if (nextAnim !== animStateRef.current) {
       animStateRef.current = nextAnim;
       setAnim(nextAnim);

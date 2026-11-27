@@ -166,7 +166,7 @@ export const MotorcycleModelMesh: React.FC<MotorcycleMeshProps> = ({
           <cylinderGeometry args={[r, r, 0.14, 8]} />
         </mesh>
         {hasBox && (
-          <mesh position={[0, 0.98, -0.68]} material={getCustomColorMaterial('#2563EB')}>
+          <mesh position={[0, 0.98, -0.78]} material={getCustomColorMaterial('#2563EB')}>
             <boxGeometry args={[0.44, 0.38, 0.42]} />
           </mesh>
         )}
@@ -436,7 +436,7 @@ export const MotorcycleModelMesh: React.FC<MotorcycleMeshProps> = ({
 
       {/* Boks Pengiriman / Aksesori Box Kurir */}
       {hasBox && (
-        <group position={[0, 1.0, -0.72]}>
+        <group position={[0, 1.0, -0.82]}>
           <mesh material={boxCargoMat} castShadow={castShadow}>
             <boxGeometry args={[0.48, 0.42, 0.46]} />
           </mesh>

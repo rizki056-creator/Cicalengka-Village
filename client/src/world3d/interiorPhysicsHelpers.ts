@@ -290,3 +290,167 @@ export function syncPlayerCameraTargetFromVisual(params: {
   playerPosRef.current.set(vx, vy, vz);
   return { x: vx, y: vy, z: vz };
 }
+
+export interface InteriorHardClampBounds {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+/**
+ * Margin keamanan anti-tunneling untuk hard boundary clamp pada interior publik.
+ * Harus lebih kecil dari `PLAYER_CAPSULE_CONFIG.radius` (0.35m) agar tidak
+ * mencegat pemain sebelum mencapai batas fisik tembok & zona sensor pintu keluar.
+ */
+export const INTERIOR_HARD_CLAMP_WALL_MARGIN_METERS = Math.max(
+  0.15,
+  PLAYER_CAPSULE_CONFIG.radius - 0.1
+);
+
+export function computeInteriorHardClampBounds(params: {
+  halfW: number;
+  halfD: number;
+  cellZone?: { minX: number; maxX: number; minZ: number; maxZ: number } | null;
+  isJailedHere: boolean;
+}): InteriorHardClampBounds {
+  const { halfW, halfD, cellZone, isJailedHere } = params;
+  if (isJailedHere && cellZone) {
+    return {
+      minX: cellZone.minX,
+      maxX: cellZone.maxX,
+      minZ: cellZone.minZ,
+      maxZ: cellZone.maxZ,
+    };
+  }
+  const margin = INTERIOR_HARD_CLAMP_WALL_MARGIN_METERS;
+  return {
+    minX: -halfW + margin,
+    maxX: halfW - margin,
+    minZ: -halfD + margin,
+    maxZ: halfD - margin,
+  };
+}
+
+export function resolveInteriorBoundaryClamp(params: {
+  pos: { x: number; y: number; z: number };
+  vel: { x: number; y: number; z: number };
+  bounds: InteriorHardClampBounds;
+  minY: number;
+  maxY: number;
+  resetY: number;
+}): {
+  needsCorrection: boolean;
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+} {
+  const { pos, vel, bounds, minY, maxY, resetY } = params;
+  const clampedX = Math.min(bounds.maxX, Math.max(bounds.minX, pos.x));
+  const clampedZ = Math.min(bounds.maxZ, Math.max(bounds.minZ, pos.z));
+  const hitX = clampedX !== pos.x;
+  const hitZ = clampedZ !== pos.z;
+  const fellThrough = pos.y < minY || pos.y > maxY;
+
+  if (!hitX && !hitZ && !fellThrough) {
+    return {
+      needsCorrection: false,
+      x: pos.x,
+      y: pos.y,
+      z: pos.z,
+      vx: vel.x,
+      vy: vel.y,
+      vz: vel.z,
+    };
+  }
+
+  return {
+    needsCorrection: true,
+    x: clampedX,
+    y: fellThrough ? resetY : pos.y,
+    z: clampedZ,
+    vx: fellThrough || hitX ? 0 : vel.x,
+    vy: 0,
+    vz: fellThrough || hitZ ? 0 : vel.z,
+  };
+}
+
+export interface WalkStallTracker {
+  hasAnchor: boolean;
+  anchorX: number;
+  anchorZ: number;
+  windowElapsedSec: number;
+  isStalled: boolean;
+}
+
+export function createWalkStallTracker(): WalkStallTracker {
+  return {
+    hasAnchor: false,
+    anchorX: 0,
+    anchorZ: 0,
+    windowElapsedSec: 0,
+    isStalled: false,
+  };
+}
+
+/**
+ * Mendeteksi apakah pemain terus menekan tombol gerak namun posisi fisiknya tertahan
+ * (mis. menabrak pintu tertutup atau tembok) sehingga animasi tidak berjalan di tempat.
+ */
+export function stepWalkStallTracker(
+  tracker: WalkStallTracker,
+  params: {
+    isMoving: boolean;
+    x: number;
+    z: number;
+    dt: number;
+    windowSec?: number;
+    minDisplacementMeters?: number;
+  }
+): boolean {
+  const {
+    isMoving,
+    x,
+    z,
+    dt,
+    windowSec = 0.16,
+    minDisplacementMeters = 0.04,
+  } = params;
+
+  if (!isMoving) {
+    tracker.hasAnchor = true;
+    tracker.anchorX = x;
+    tracker.anchorZ = z;
+    tracker.windowElapsedSec = 0;
+    tracker.isStalled = false;
+    return false;
+  }
+
+  if (!tracker.hasAnchor) {
+    tracker.hasAnchor = true;
+    tracker.anchorX = x;
+    tracker.anchorZ = z;
+    tracker.windowElapsedSec = 0;
+    tracker.isStalled = false;
+    return false;
+  }
+
+  const moved = Math.hypot(x - tracker.anchorX, z - tracker.anchorZ);
+  if (moved >= minDisplacementMeters) {
+    tracker.anchorX = x;
+    tracker.anchorZ = z;
+    tracker.windowElapsedSec = 0;
+    tracker.isStalled = false;
+    return false;
+  }
+
+  tracker.windowElapsedSec += Math.max(0, dt);
+  if (tracker.windowElapsedSec >= windowSec) {
+    tracker.isStalled = true;
+  }
+  return tracker.isStalled;
+}
+

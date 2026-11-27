@@ -254,6 +254,7 @@ export const CharacterLowPoly: React.FC<CharacterLowPolyProps> = React.memo(({
     const isWalking = anim === 'walk';
     const isDriving = anim === 'driving';
     const isPassenger = anim === 'passenger';
+    const isMotorPillion = isPassenger && Boolean(ridingHelmet);
     const isSleeping = anim === 'sleep';
     const isSeated = isDriving || isPassenger;
 
@@ -287,11 +288,13 @@ export const CharacterLowPoly: React.FC<CharacterLowPolyProps> = React.memo(({
       ? -1.52
       : isDriving
         ? 0.1
-        : isPassenger
-          ? 0.03
-          : isWalking
-            ? 0.045
-            : 0;
+        : isMotorPillion
+          ? 0.13
+          : isPassenger
+            ? 0.03
+            : isWalking
+              ? 0.045
+              : 0;
     const idleHeadYaw = isSleeping
       ? Math.sin(phase * 0.4) * 0.06
       : isSeated
@@ -311,50 +314,58 @@ export const CharacterLowPoly: React.FC<CharacterLowPolyProps> = React.memo(({
       ? -0.06
       : isDriving
         ? -0.86
-        : isPassenger
-          ? -0.28
-          : isTwoHandCarry
-            ? -0.82
-            : heldProp === 'cangkul'
-              ? -0.58
-              : heldProp === 'helm_ojol' || heldProp === 'machine_oil' || heldProp === 'evidence_kit'
-                ? -0.28
-                : heldProp === 'buku' ||
-                    heldProp === 'tablet' ||
-                    heldProp === 'berkas' ||
-                    heldProp === 'property_dossier'
-                  ? -0.36
-                  : heldProp === 'pentungan'
-                    ? -0.18
-                    : 0;
+        : isMotorPillion
+          ? -0.64
+          : isPassenger
+            ? -0.28
+            : isTwoHandCarry
+              ? -0.82
+              : heldProp === 'cangkul'
+                ? -0.58
+                : heldProp === 'helm_ojol' || heldProp === 'machine_oil' || heldProp === 'evidence_kit'
+                  ? -0.28
+                  : heldProp === 'buku' ||
+                      heldProp === 'tablet' ||
+                      heldProp === 'berkas' ||
+                      heldProp === 'property_dossier'
+                    ? -0.36
+                    : heldProp === 'pentungan'
+                      ? -0.18
+                      : 0;
     const leftArmRestX = isSleeping
       ? -0.06
       : isDriving
         ? -0.86
-        : isPassenger
-          ? -0.28
-          : isTwoHandCarry
-            ? -0.82
-            : heldProp === 'keranjang' || heldProp === 'grocery_bag'
-              ? -0.38
-              : 0;
+        : isMotorPillion
+          ? -0.64
+          : isPassenger
+            ? -0.28
+            : isTwoHandCarry
+              ? -0.82
+              : heldProp === 'keranjang' || heldProp === 'grocery_bag'
+                ? -0.38
+                : 0;
     const rightArmSwingScale = isSeated || isSleeping ? 0 : rightArmRestX !== 0 ? 0.18 : 1;
     const leftArmSwingScale = isSeated || isSleeping ? 0 : leftArmRestX !== 0 ? 0.18 : 1;
 
     const targetLeftLegX = isSleeping
       ? 0.04
-      : isSeated
-        ? -1.24
-        : isSkirtOrJarik
-          ? legSwing * 0.45
-          : legSwing;
+      : isMotorPillion
+        ? -1.15
+        : isSeated
+          ? -1.24
+          : isSkirtOrJarik
+            ? legSwing * 0.45
+            : legSwing;
     const targetRightLegX = isSleeping
       ? 0.02
-      : isSeated
-        ? -1.24
-        : isSkirtOrJarik
-          ? -legSwing * 0.45
-          : -legSwing;
+      : isMotorPillion
+        ? -1.15
+        : isSeated
+          ? -1.24
+          : isSkirtOrJarik
+            ? -legSwing * 0.45
+            : -legSwing;
 
     if (leftLegRef.current) {
       leftLegRef.current.rotation.x = THREE.MathUtils.damp(
@@ -381,7 +392,7 @@ export const CharacterLowPoly: React.FC<CharacterLowPolyProps> = React.memo(({
       );
       leftArmRef.current.rotation.z = THREE.MathUtils.damp(
         leftArmRef.current.rotation.z,
-        isSleeping ? -0.24 : isDriving ? 0.14 : heldProp === 'keranjang' ? -0.14 : -0.1,
+        isSleeping ? -0.24 : isDriving ? 0.14 : isMotorPillion ? 0.16 : heldProp === 'keranjang' ? -0.14 : -0.1,
         10,
         dt
       );
@@ -395,7 +406,7 @@ export const CharacterLowPoly: React.FC<CharacterLowPolyProps> = React.memo(({
       );
       rightArmRef.current.rotation.z = THREE.MathUtils.damp(
         rightArmRef.current.rotation.z,
-        isSleeping ? 0.24 : isDriving ? -0.14 : heldProp === 'helm_ojol' ? 0.16 : 0.1,
+        isSleeping ? 0.24 : isDriving ? -0.14 : isMotorPillion ? -0.16 : heldProp === 'helm_ojol' ? 0.16 : 0.1,
         10,
         dt
       );
@@ -876,13 +887,13 @@ export const CharacterLowPoly: React.FC<CharacterLowPolyProps> = React.memo(({
             )}
 
             {/* PENUTUP KEPALA (Peci, Caping, Helm Proyek, Topi SD, Topi Polisi, Baret) */}
-            {headwear === 'peci' && (
+            {!ridingHelmet && headwear === 'peci' && (
               <mesh position={[0, 0.34, -0.01]} material={BELT_LEATHER_MAT} castShadow={castShadow}>
                 <cylinderGeometry args={[0.145, 0.155, 0.11, 12]} />
               </mesh>
             )}
 
-            {headwear === 'caping' && (
+            {!ridingHelmet && headwear === 'caping' && (
               <group position={[0, 0.37, 0]}>
                 <mesh material={strawMat} castShadow={castShadow}>
                   <coneGeometry args={[0.32, 0.17, 14]} />
@@ -893,7 +904,7 @@ export const CharacterLowPoly: React.FC<CharacterLowPolyProps> = React.memo(({
               </group>
             )}
 
-            {headwear === 'helm_proyek' && (
+            {!ridingHelmet && headwear === 'helm_proyek' && (
               <group position={[0, 0.32, 0]}>
                 <mesh material={hiVisStripeMat} castShadow={castShadow}>
                   <sphereGeometry args={[0.195, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
@@ -907,7 +918,7 @@ export const CharacterLowPoly: React.FC<CharacterLowPolyProps> = React.memo(({
               </group>
             )}
 
-            {headwear === 'topi_sd' && (
+            {!ridingHelmet && headwear === 'topi_sd' && (
               <group position={[0, 0.32, 0]}>
                 <mesh material={redFlagMat} castShadow={castShadow}>
                   <sphereGeometry args={[0.185, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
@@ -921,7 +932,7 @@ export const CharacterLowPoly: React.FC<CharacterLowPolyProps> = React.memo(({
               </group>
             )}
 
-            {(headwear === 'topi_polisi' || headwear === 'topi_satpam') && (
+            {!ridingHelmet && (headwear === 'topi_polisi' || headwear === 'topi_satpam') && (
               <group position={[0, 0.34, 0]}>
                 <mesh
                   position={[0, 0.03, 0]}
@@ -939,7 +950,7 @@ export const CharacterLowPoly: React.FC<CharacterLowPolyProps> = React.memo(({
               </group>
             )}
 
-            {headwear === 'baret_polisi' && (
+            {!ridingHelmet && headwear === 'baret_polisi' && (
               <group position={[0.02, 0.34, -0.01]} rotation={[0.05, 0, -0.18]}>
                 <mesh material={batikAccentMat} castShadow={castShadow}>
                   <cylinderGeometry args={[0.19, 0.155, 0.085, 12]} />

@@ -299,7 +299,7 @@ interface RemoteVehicles3DProps {
   onDismountPassenger?: () => void;
 }
 
-const PASSENGER_BOARD_RADIUS_METERS = 4.4;
+const PASSENGER_BOARD_RADIUS_METERS = 5.0;
 
 /**
  * Menampilkan seluruh kendaraan pemain lain dari RTDB yang lolos radius culling:
@@ -421,7 +421,10 @@ export const RemoteVehicles3D: React.FC<RemoteVehicles3DProps> = ({
           plateNumber: best.plateNumber,
           driverName,
           freeSeats: bestFree,
-          label: `Numpang ${best.plateNumber} (${driverName})`,
+          label:
+            best.category === 'motor'
+              ? `Bonceng Motor ${best.plateNumber} (${driverName})`
+              : `Numpang ${best.plateNumber} (${driverName})`,
         });
       } else {
         onNearbyPassengerTargetChange(null);

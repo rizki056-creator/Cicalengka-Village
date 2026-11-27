@@ -731,6 +731,22 @@
             "doorX": 28.25,
             "doorZ": 75
         },
+        "warung_sate_nagreg": {
+            "zone": "nagreg",
+            "label": "Warung Sate Maranggi Nagreg",
+            "x": 66,
+            "z": 1,
+            "doorX": 66,
+            "doorZ": 4.8
+        },
+        "kedai_kopi_nagreg": {
+            "zone": "nagreg",
+            "label": "Kedai Kopi Gunung Nagreg",
+            "x": 66,
+            "z": 41,
+            "doorX": 66,
+            "doorZ": 44.8
+        },
         "pasar_dangdeur_rancaekek": {
             "zone": "rancaekek",
             "label": "Pasar Dangdeur Rancaekek",

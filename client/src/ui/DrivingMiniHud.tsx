@@ -1,5 +1,17 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Fuel, Lightbulb, LogOut, Volume2, VolumeX, Wrench, Zap } from 'lucide-react';
+import {
+  AlertTriangle,
+  Fuel,
+  Lightbulb,
+  LogOut,
+  UserMinus,
+  UserPlus,
+  Users,
+  Volume2,
+  VolumeX,
+  Wrench,
+  Zap,
+} from 'lucide-react';
 import type { DrivingTelemetrySnapshot } from '../world3d/vehicles/vehiclePhysics';
 import { vehicleAudio } from '../world3d/vehicles/vehicleAudio';
 import { useViewportMode } from './useViewportMode';
@@ -11,6 +23,7 @@ interface DrivingMiniHudProps {
   onHorn: () => void;
   onToggleHeadlights: () => void;
   onToggleTurnSignal?: (mode: 'left' | 'right' | 'hazard') => void;
+  onToggleMotorCompanion?: () => void;
   onBrakeChange?: (held: boolean) => void;
   onDismount: () => void;
 }
@@ -29,6 +42,7 @@ export const DrivingMiniHud: React.FC<DrivingMiniHudProps> = ({
   onHorn,
   onToggleHeadlights,
   onToggleTurnSignal,
+  onToggleMotorCompanion,
   onBrakeChange,
   onDismount,
 }) => {
@@ -146,6 +160,23 @@ export const DrivingMiniHud: React.FC<DrivingMiniHudProps> = ({
                   : 'BENSIN HABIS · Tahan Gas'
               : 'MESIN MOGOK · Servis Bengkel'}
           </span>
+        </div>
+      )}
+
+      {telemetry.passengerNames && telemetry.passengerNames.length > 0 && (
+        <div className="mb-1 flex items-center justify-between gap-1 rounded-md bg-emerald-500/18 border border-emerald-400/40 px-1.5 py-0.5 text-[9.5px] font-semibold text-emerald-200">
+          <span className="flex items-center gap-1 truncate">
+            <Users className="h-3 w-3 text-emerald-300 shrink-0" />
+            <span className="truncate">
+              {telemetry.category === 'motor' ? 'Boncengan:' : 'Penumpang:'}{' '}
+              {telemetry.passengerNames.join(', ')}
+            </span>
+          </span>
+          {telemetry.hasHumanPassenger && (
+            <span className="shrink-0 rounded bg-sky-400/20 px-1 py-0.2 text-[8.5px] font-bold text-sky-200">
+              Online
+            </span>
+          )}
         </div>
       )}
 
@@ -276,6 +307,32 @@ export const DrivingMiniHud: React.FC<DrivingMiniHudProps> = ({
               ⚠
             </button>
           )}
+          {telemetry.category === 'motor' &&
+            telemetry.modelId !== 'npc_becak' &&
+            !telemetry.hasHumanPassenger &&
+            onToggleMotorCompanion && (
+              <button
+                type="button"
+                onClick={onToggleMotorCompanion}
+                title={
+                  telemetry.hasNpcCompanion
+                    ? 'Turunkan teman boncengan (B)'
+                    : 'Boncengan berdua dengan warga (B)'
+                }
+                className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold cursor-pointer ${
+                  telemetry.hasNpcCompanion
+                    ? 'bg-emerald-500/90 text-slate-950 hover:bg-emerald-400'
+                    : 'bg-sky-500/25 border border-sky-400/45 text-sky-100 hover:bg-sky-500/40'
+                }`}
+              >
+                {telemetry.hasNpcCompanion ? (
+                  <UserMinus className="h-3 w-3 shrink-0" />
+                ) : (
+                  <UserPlus className="h-3 w-3 shrink-0" />
+                )}
+                <span>{telemetry.hasNpcCompanion ? 'Turunkan' : 'Bonceng'}</span>
+              </button>
+            )}
           <button
             type="button"
             onClick={handleToggleMute}

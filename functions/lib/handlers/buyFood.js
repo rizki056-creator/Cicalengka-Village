@@ -35,6 +35,8 @@ exports.buyFood = (0, https_1.onCall)({ region: firebase_1.FUNCTIONS_REGION, enf
         'ruko_dangdeur',
         'rest_area_nagreg',
         'kios_oleh_oleh_nagreg',
+        'warung_sate_nagreg',
+        'kedai_kopi_nagreg',
     ], 0, [], 'Kamu terlalu jauh dari warung atau kedai kuliner terdekat.');
     const venueName = nearVenue.label || 'Warung Teh Neng';
     const now = firestore_1.Timestamp.now();

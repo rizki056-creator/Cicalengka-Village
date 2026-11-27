@@ -1,7 +1,8 @@
 import React from 'react';
-import { CloudRain, Film, LogOut, Settings } from 'lucide-react';
+import { CloudRain, Film, LogOut, Music, Settings, Volume2, VolumeX } from 'lucide-react';
 import type { GraphicsQuality, TextSizeMode } from '../types/game';
 import type { WeatherKind } from '../world3d/assets/WeatherEffects3D';
+import { WORLD_MUSIC_THEME_OPTIONS, type WorldMusicThemeMode } from '../world3d/worldMusic';
 import { ModalShell } from './ModalShell';
 
 export type WeatherSetting = 'auto' | WeatherKind;
@@ -14,12 +15,18 @@ interface SettingsModalProps {
   textSizeMode?: TextSizeMode;
   highContrastMode?: boolean;
   largeTouchControls?: boolean;
+  musicEnabled?: boolean;
+  musicVolume?: number;
+  musicTheme?: WorldMusicThemeMode;
   onChangeQuality: (q: GraphicsQuality) => void;
   onChangeWeatherMode?: (w: WeatherSetting) => void;
   onChangeWorkHints?: (enabled: boolean) => void;
   onChangeTextSize?: (mode: TextSizeMode) => void;
   onChangeHighContrast?: (enabled: boolean) => void;
   onChangeLargeTouch?: (enabled: boolean) => void;
+  onChangeMusicEnabled?: (enabled: boolean) => void;
+  onChangeMusicVolume?: (vol: number) => void;
+  onChangeMusicTheme?: (theme: WorldMusicThemeMode) => void;
   onReplayIntro?: () => void;
   onLogout: () => void;
   onClose: () => void;
@@ -46,12 +53,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   textSizeMode = 'normal',
   highContrastMode = false,
   largeTouchControls = false,
+  musicEnabled = true,
+  musicVolume = 0.55,
+  musicTheme = 'auto',
   onChangeQuality,
   onChangeWeatherMode,
   onChangeWorkHints,
   onChangeTextSize,
   onChangeHighContrast,
   onChangeLargeTouch,
+  onChangeMusicEnabled,
+  onChangeMusicVolume,
+  onChangeMusicTheme,
   onReplayIntro,
   onLogout,
   onClose,
@@ -110,6 +123,79 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </button>
               ))}
             </div>
+          </div>
+        )}
+
+        {(onChangeMusicEnabled || onChangeMusicVolume || onChangeMusicTheme) && (
+          <div className="space-y-2 rounded-xl border border-amber-400/25 bg-[#10172B] p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-200">
+                <Music className="h-3.5 w-3.5 text-amber-300" />
+                <span>Alunan Musik Latar</span>
+              </div>
+              {onChangeMusicEnabled && (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={musicEnabled}
+                  onClick={() => onChangeMusicEnabled(!musicEnabled)}
+                  className={`min-h-[30px] flex items-center gap-1 rounded-lg px-2.5 text-[11px] font-bold transition cursor-pointer ${
+                    musicEnabled
+                      ? 'bg-amber-500/20 border border-amber-400/50 text-amber-200'
+                      : 'bg-white/10 border border-white/10 text-slate-400'
+                  }`}
+                >
+                  {musicEnabled ? (
+                    <Volume2 className="h-3.5 w-3.5" />
+                  ) : (
+                    <VolumeX className="h-3.5 w-3.5" />
+                  )}
+                  <span>{musicEnabled ? 'Aktif' : 'Mati'}</span>
+                </button>
+              )}
+            </div>
+
+            {onChangeMusicVolume && (
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[11px] text-slate-300">
+                  <span>Volume Musik</span>
+                  <span className="font-mono font-bold text-amber-200 tabular-nums">
+                    {Math.round(musicVolume * 100)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={Math.round(musicVolume * 100)}
+                  disabled={!musicEnabled}
+                  onChange={(e) => onChangeMusicVolume(Number(e.target.value) / 100)}
+                  aria-label="Volume Musik Latar"
+                  className="w-full accent-amber-400 cursor-pointer disabled:opacity-45"
+                />
+              </div>
+            )}
+
+            {onChangeMusicTheme && (
+              <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                {WORLD_MUSIC_THEME_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => onChangeMusicTheme(opt.value)}
+                    title={opt.desc}
+                    className={`min-h-[36px] rounded-xl border px-2 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
+                      musicTheme === opt.value
+                        ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                        : 'border-white/10 bg-[#141C33] text-slate-300 hover:border-white/25'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

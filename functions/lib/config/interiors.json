@@ -681,6 +681,26 @@
             "zone": "nagreg",
             "accessRule": "public",
             "maxCapacity": 14
+        },
+        {
+            "id": "warung_sate_nagreg",
+            "name": "Warung Sate Maranggi Nagreg",
+            "category": "perdagangan",
+            "templateId": "toko_kecil",
+            "locationId": "warung_sate_nagreg",
+            "zone": "nagreg",
+            "accessRule": "public",
+            "maxCapacity": 12
+        },
+        {
+            "id": "kedai_kopi_nagreg",
+            "name": "Kedai Kopi Gunung Nagreg",
+            "category": "perdagangan",
+            "templateId": "toko_kecil",
+            "locationId": "kedai_kopi_nagreg",
+            "zone": "nagreg",
+            "accessRule": "public",
+            "maxCapacity": 12
         }
     ],
     "exteriorOnlyObjects": [

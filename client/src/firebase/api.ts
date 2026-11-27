@@ -1473,10 +1473,122 @@ export async function callClaimUsername(username: string) {
   return callServer(fnClaimUsername, { username }, () => localSimulation.claimUsername(username));
 }
 
+async function searchFirestoreFallback(queryText: string): Promise<UsernameLookupResult[]> {
+  const selfUid = auth.currentUser?.uid || '';
+  if (!selfUid) return [];
+
+  const rawLower = String(queryText || '').trim().replace(/^@+/, '').toLowerCase();
+  const cleanUname = rawLower.replace(/\s+/g, '');
+  const foundMap = new Map<string, UsernameLookupResult>();
+
+  const tasks: Promise<void>[] = [];
+
+  if (/^[a-z0-9._]{3,18}$/.test(cleanUname)) {
+    tasks.push(
+      getDoc(doc(db, 'usernames', cleanUname))
+        .then((snap) => {
+          if (!snap.exists()) return;
+          const d = snap.data();
+          const targetUid = String(d.uid || '');
+          if (!targetUid || targetUid === selfUid || d.searchable === false) return;
+          foundMap.set(targetUid, {
+            uid: targetUid,
+            username: String(d.username || cleanUname),
+            characterName: String(d.characterName || 'Warga'),
+          });
+        })
+        .catch(() => {})
+    );
+  }
+
+  if (rawLower.replace(/\s+/g, '').length >= 2) {
+    tasks.push(
+      getDocs(query(collection(db, 'world_presence'), where('online', '==', true), limit(50)))
+        .then((snap) => {
+          for (const d of snap.docs) {
+            const data = d.data();
+            const targetUid = String(data.uid || d.id || '');
+            if (!targetUid || targetUid === selfUid) continue;
+            const charName = String(data.name || 'Warga');
+            const uname = typeof data.username === 'string' ? data.username.trim().toLowerCase() : '';
+            if (
+              charName.toLowerCase().includes(rawLower) ||
+              (uname && uname.includes(cleanUname)) ||
+              targetUid.toLowerCase().includes(rawLower)
+            ) {
+              const prev = foundMap.get(targetUid);
+              foundMap.set(targetUid, {
+                uid: targetUid,
+                username: prev?.username || uname,
+                characterName: prev?.characterName && prev.characterName !== 'Warga' ? prev.characterName : charName,
+              });
+            }
+          }
+        })
+        .catch(() => {})
+    );
+  }
+
+  await Promise.all(tasks);
+  return Array.from(foundMap.values());
+}
+
 export async function callSearchPlayers(queryText: string) {
-  return callServer(fnSearchPlayers, { query: queryText }, () =>
-    localSimulation.searchPlayers(queryText)
-  );
+  const simSnapshot = localSimulation.getSnapshot();
+  const blockedSet = new Set(simSnapshot.blockedPlayers.map((b) => b.targetUid));
+  const selfUid = auth.currentUser?.uid || simSnapshot.character?.uid || '';
+
+  const mergeWithFallback = async (primary: UsernameLookupResult[]): Promise<{ ok: true; results: UsernameLookupResult[] }> => {
+    const fsHits = await searchFirestoreFallback(queryText);
+    const merged = new Map<string, UsernameLookupResult>();
+    for (const item of [...primary, ...fsHits]) {
+      if (!item.uid || item.uid === selfUid || blockedSet.has(item.uid)) continue;
+      const prev = merged.get(item.uid);
+      if (!prev) {
+        merged.set(item.uid, item);
+      } else {
+        merged.set(item.uid, {
+          uid: item.uid,
+          username: prev.username || item.username,
+          characterName: prev.characterName !== 'Warga' ? prev.characterName : item.characterName,
+        });
+      }
+    }
+    return { ok: true, results: Array.from(merged.values()).slice(0, 10) };
+  };
+
+  const runLocalSearchSafe = (): UsernameLookupResult[] => {
+    try {
+      return localSimulation.searchPlayers(queryText).results;
+    } catch (err) {
+      if (!auth.currentUser) throw err;
+      return [];
+    }
+  };
+
+  if (localSimulation.isActive() && !FORCE_FUNCTIONS) {
+    return mergeWithFallback(runLocalSearchSafe());
+  }
+  if (functionsUnreachable && !FORCE_FUNCTIONS) {
+    localSimulation.activateFromContextIfNeeded();
+    return mergeWithFallback(runLocalSearchSafe());
+  }
+
+  try {
+    const res = await fnSearchPlayers({ query: queryText });
+    const data = res.data;
+    if ((data.results || []).length > 0) {
+      return { ok: true, results: data.results };
+    }
+    return mergeWithFallback(runLocalSearchSafe());
+  } catch (err) {
+    if (isUnavailableError(err) && !FORCE_FUNCTIONS) {
+      functionsUnreachable = true;
+      localSimulation.activateFromContextIfNeeded();
+      return mergeWithFallback(runLocalSearchSafe());
+    }
+    throw err instanceof Error ? err : new Error(String(err));
+  }
 }
 
 export async function callSendFriendRequest(payload: {

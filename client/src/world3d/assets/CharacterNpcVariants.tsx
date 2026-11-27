@@ -21,7 +21,7 @@ export interface CharacterNpcVariantsProps {
   isPoliceAlert?: boolean;
 }
 
-interface NpcVisualProfile {
+export interface NpcVisualProfile {
   scale: number;
   shirtColor: string;
   pantsColor: string;
@@ -37,7 +37,7 @@ interface NpcVisualProfile {
   tieColor?: string;
 }
 
-function resolveNpcVisualProfile(
+export function resolveNpcVisualProfile(
   role: string,
   gender: Gender,
   shirtColor: string,

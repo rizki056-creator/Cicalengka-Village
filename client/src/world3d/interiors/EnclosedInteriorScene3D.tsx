@@ -40,6 +40,10 @@ import { buildInteriorColliders } from './InteriorColliderBuilder';
 import { TemplatePropMesh } from './TemplatePropMesh';
 import {
   computeEnclosedSafeSpawn,
+  computeInteriorHardClampBounds,
+  createWalkStallTracker,
+  resolveInteriorBoundaryClamp,
+  stepWalkStallTracker,
   syncPlayerCameraTargetFromVisual,
 } from '../interiorPhysicsHelpers';
 import {
@@ -140,6 +144,7 @@ export const EnclosedInteriorScene3D: React.FC<EnclosedInteriorScene3DProps> = (
   const hasInitRef = useRef(false);
   const lastClampedFrameRef = useRef(false);
   const clampLogThrottleRef = useRef(0);
+  const walkStallTrackerRef = useRef(createWalkStallTracker());
 
   const isJailedHere = Boolean(character.sentence?.active) && building.id === 'polsek';
 
@@ -269,20 +274,23 @@ export const EnclosedInteriorScene3D: React.FC<EnclosedInteriorScene3DProps> = (
       rb.setLinvel({ x: vx, y: 0, z: vz }, true);
     }
 
-    // Hard boundary clamp XZ (sel & ruangan) tanpa reset palsu pada y = interiorFloorSpawnY
+    // Hard boundary clamp XZ (sel & anti-tunneling darurat di luar radius kapsul) tanpa menghalangi pintu
     const pos = rb.translation();
-    const wallClear = INTERIOR_PHYSICS_CONFIG.wallInnerClearanceMeters;
-    const safeMinX = isJailedHere && template.cellZone ? template.cellZone.minX : -halfW + wallClear;
-    const safeMaxX = isJailedHere && template.cellZone ? template.cellZone.maxX : halfW - wallClear;
-    const safeMinZ = isJailedHere && template.cellZone ? template.cellZone.minZ : -halfD + wallClear;
-    const safeMaxZ = isJailedHere && template.cellZone ? template.cellZone.maxZ : halfD - wallClear;
-
-    const clampedX = Math.min(safeMaxX, Math.max(safeMinX, pos.x));
-    const clampedZ = Math.min(safeMaxZ, Math.max(safeMinZ, pos.z));
-    const fellThrough =
-      pos.y < INTERIOR_PHYSICS_CONFIG.fallThroughResetThresholdY || pos.y > height - 0.5;
-    if (clampedX !== pos.x || clampedZ !== pos.z || fellThrough) {
-      const clampedY = PLAYER_CAPSULE_CONFIG.interiorFloorSpawnY;
+    const clampBounds = computeInteriorHardClampBounds({
+      halfW,
+      halfD,
+      cellZone: template.cellZone,
+      isJailedHere,
+    });
+    const clampResult = resolveInteriorBoundaryClamp({
+      pos,
+      vel: { x: vx, y: 0, z: vz },
+      bounds: clampBounds,
+      minY: INTERIOR_PHYSICS_CONFIG.fallThroughResetThresholdY,
+      maxY: height - 0.5,
+      resetY: PLAYER_CAPSULE_CONFIG.interiorFloorSpawnY,
+    });
+    if (clampResult.needsCorrection) {
       lastClampedFrameRef.current = true;
       if (debugPhysics) {
         const nowSec = performance.now() / 1000;
@@ -290,14 +298,16 @@ export const EnclosedInteriorScene3D: React.FC<EnclosedInteriorScene3DProps> = (
           clampLogThrottleRef.current = nowSec;
           recordPhysicsCorrectionEvent({
             source: 'boundary_clamp',
-            detail: `${building.id}: pos=(${pos.x.toFixed(2)},${pos.y.toFixed(3)},${pos.z.toFixed(2)}) -> (${clampedX.toFixed(2)},${clampedY.toFixed(3)},${clampedZ.toFixed(2)})`,
+            detail: `${building.id}: pos=(${pos.x.toFixed(2)},${pos.y.toFixed(3)},${pos.z.toFixed(2)}) -> (${clampResult.x.toFixed(2)},${clampResult.y.toFixed(3)},${clampResult.z.toFixed(2)})`,
             before: { x: pos.x, y: pos.y, z: pos.z },
-            after: { x: clampedX, y: clampedY, z: clampedZ },
+            after: { x: clampResult.x, y: clampResult.y, z: clampResult.z },
           });
         }
       }
-      rb.setTranslation({ x: clampedX, y: clampedY, z: clampedZ }, true);
-      rb.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      rb.setTranslation({ x: clampResult.x, y: clampResult.y, z: clampResult.z }, true);
+      rb.setLinvel({ x: clampResult.vx, y: clampResult.vy, z: clampResult.vz }, true);
+    } else {
+      lastClampedFrameRef.current = false;
     }
   });
 
@@ -329,7 +339,13 @@ export const EnclosedInteriorScene3D: React.FC<EnclosedInteriorScene3DProps> = (
       visualRef.current.rotation.y = rotYRef.current;
     }
 
-    const nextAnim: PlayerAnimState = isMoving ? 'walk' : 'idle';
+    const isStalled = stepWalkStallTracker(walkStallTrackerRef.current, {
+      isMoving,
+      x: pos.x,
+      z: pos.z,
+      dt,
+    });
+    const nextAnim: PlayerAnimState = isMoving && !isStalled ? 'walk' : 'idle';
     if (nextAnim !== animStateRef.current) {
       animStateRef.current = nextAnim;
       setAnim(nextAnim);

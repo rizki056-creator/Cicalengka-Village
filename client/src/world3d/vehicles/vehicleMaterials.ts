@@ -102,9 +102,46 @@ export function getVehicleSeatAnchors(modelId: string): VehicleSeatAnchor {
         seatScale: 0.92,
       };
     }
+    const sub = model?.subType ?? 'matic';
+    if (sub === 'sport' || modelId === 'motor_sport') {
+      return {
+        driverOffset: [0, 0.77, -0.05],
+        passengerOffsets: [[0, 0.87, -0.54]],
+        wheelBaseHalf: 0.66,
+        wheelRadius: 0.27,
+        seatScale: 0.95,
+      };
+    }
+    if (sub === 'trail' || modelId === 'motor_trail') {
+      return {
+        driverOffset: [0, 0.87, -0.05],
+        passengerOffsets: [[0, 0.9, -0.52]],
+        wheelBaseHalf: 0.66,
+        wheelRadius: 0.31,
+        seatScale: 0.95,
+      };
+    }
+    if (sub === 'tua' || modelId === 'motor_tua') {
+      return {
+        driverOffset: [0, 0.75, -0.04],
+        passengerOffsets: [[0, 0.79, -0.49]],
+        wheelBaseHalf: 0.62,
+        wheelRadius: 0.25,
+        seatScale: 0.95,
+      };
+    }
+    if (sub === 'bebek' || modelId === 'motor_bebek') {
+      return {
+        driverOffset: [0, 0.78, -0.04],
+        passengerOffsets: [[0, 0.81, -0.5]],
+        wheelBaseHalf: 0.62,
+        wheelRadius: 0.25,
+        seatScale: 0.95,
+      };
+    }
     return {
-      driverOffset: [0, 0.76, -0.14],
-      passengerOffsets: [[0, 0.78, -0.48]],
+      driverOffset: [0, 0.76, -0.03],
+      passengerOffsets: [[0, 0.8, -0.49]],
       wheelBaseHalf: 0.62,
       wheelRadius: 0.26,
       seatScale: 0.95,

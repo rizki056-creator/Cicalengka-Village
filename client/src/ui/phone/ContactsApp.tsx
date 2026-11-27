@@ -56,6 +56,7 @@ interface ContactsAppProps {
   blockedPlayers: BlockedPlayerDoc[];
   onlineUidSet: Record<string, boolean>;
   onlinePresenceByUid?: Record<string, { currentZone?: ZoneId | string; activity?: string }>;
+  onlinePlayers?: Array<{ uid: string; name: string; currentZone?: string }>;
   properties?: PropertyDoc[];
   readOnly?: boolean;
   serverNowMs: number;
@@ -71,6 +72,7 @@ export const ContactsApp: React.FC<ContactsAppProps> = ({
   blockedPlayers,
   onlineUidSet,
   onlinePresenceByUid = {},
+  onlinePlayers = [],
   properties = [],
   readOnly = false,
   serverNowMs,
@@ -170,19 +172,74 @@ export const ContactsApp: React.FC<ContactsAppProps> = ({
     }
   };
 
+  const findLocalContactMatches = (rawQuery: string): UsernameLookupResult[] => {
+    const rawLower = rawQuery.trim().replace(/^@+/, '').toLowerCase();
+    const compact = rawLower.replace(/\s+/g, '');
+    if (compact.length < 2) return [];
+
+    const map = new Map<string, UsernameLookupResult>();
+    const addIfMatch = (uid: string, name: string, username = '') => {
+      if (!uid || uid === character.uid || blockedUidSet.has(uid)) return;
+      const unameLower = username.toLowerCase();
+      const nameLower = name.toLowerCase();
+      if (
+        unameLower.includes(compact) ||
+        unameLower.includes(rawLower) ||
+        nameLower.includes(rawLower) ||
+        uid.toLowerCase().includes(rawLower)
+      ) {
+        const prev = map.get(uid);
+        map.set(uid, {
+          uid,
+          username: prev?.username || username,
+          characterName:
+            prev?.characterName && prev.characterName !== 'Warga' ? prev.characterName : name || 'Warga',
+        });
+      }
+    };
+
+    for (const fr of friends) {
+      addIfMatch(fr.friendUid, fr.friendName, fr.friendUsername || '');
+    }
+    for (const op of onlinePlayers) {
+      addIfMatch(op.uid, op.name, '');
+    }
+    return Array.from(map.values());
+  };
+
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     const clean = searchQuery.trim().replace(/^@+/, '');
-    if (clean.length < 2) {
-      onNotify('Ketik minimal 2 karakter username untuk mencari.');
+    if (clean.replace(/\s+/g, '').length < 2) {
+      onNotify('Ketik minimal 2 karakter @username atau nama warga untuk mencari.');
       return;
     }
     setSearching(true);
     try {
+      const localMatches = findLocalContactMatches(clean);
       const res = await callSearchPlayers(clean);
-      setSearchResults(res.results || []);
+      const merged = new Map<string, UsernameLookupResult>();
+      for (const item of [...(res.results || []), ...localMatches]) {
+        if (!item.uid || item.uid === character.uid || blockedUidSet.has(item.uid)) continue;
+        const prev = merged.get(item.uid);
+        merged.set(item.uid, {
+          uid: item.uid,
+          username: prev?.username || item.username,
+          characterName:
+            prev?.characterName && prev.characterName !== 'Warga'
+              ? prev.characterName
+              : item.characterName,
+        });
+      }
+      setSearchResults(Array.from(merged.values()));
     } catch (err) {
-      onNotify((err as Error).message || 'Gagal mencari pemain.');
+      const localMatches = findLocalContactMatches(clean);
+      if (localMatches.length > 0) {
+        setSearchResults(localMatches);
+      } else {
+        setSearchResults([]);
+        onNotify((err as Error).message || 'Gagal mencari pemain.');
+      }
     } finally {
       setSearching(false);
     }
@@ -367,18 +424,22 @@ export const ContactsApp: React.FC<ContactsAppProps> = ({
         )}
       </section>
 
-      {/* Cari Pemain lewat @username */}
+      {/* Cari Pemain lewat @username atau Nama */}
       <section className="rounded-2xl border border-[#F5EFE0]/15 bg-[#19223E] p-3 space-y-2">
         <div className="text-[11px] font-bold text-slate-200 flex items-center gap-1.5">
           <Search className="h-3.5 w-3.5 text-[#7BC4EB]" />
-          <span>Cari Warga Lewat @username</span>
+          <span>Cari Warga (@username atau Nama)</span>
         </div>
         <form onSubmit={handleSearch} className="flex gap-1.5">
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Ketik @username teman..."
+            onChange={(e) => {
+              const val = e.target.value;
+              setSearchQuery(val);
+              if (!val.trim()) setSearchResults(null);
+            }}
+            placeholder="Ketik @username atau nama warga..."
             className="flex-1 min-h-[40px] rounded-xl border border-white/20 bg-[#10172C] px-3 text-xs text-[#FFFDF8] placeholder:text-slate-500 focus:border-[#7BC4EB] focus:outline-none"
           />
           <button
@@ -393,7 +454,9 @@ export const ContactsApp: React.FC<ContactsAppProps> = ({
         {searchResults !== null && (
           <div className="space-y-1.5 pt-1">
             {searchResults.length === 0 ? (
-              <div className="text-[11px] text-slate-400">Tidak ada warga dengan awalan tersebut.</div>
+              <div className="text-[11px] text-slate-400">
+                Tidak ada warga yang cocok. Pastikan warga tersebut sudah mengatur @username atau sedang online.
+              </div>
             ) : (
               searchResults.map((res) => {
                 const isFriend = friendUidSet.has(res.uid);
@@ -407,7 +470,9 @@ export const ContactsApp: React.FC<ContactsAppProps> = ({
                   >
                     <div className="min-w-0">
                       <div className="text-xs font-bold truncate">{res.characterName}</div>
-                      <div className="text-[10px] text-slate-400 truncate">@{res.username}</div>
+                      <div className="text-[10px] text-slate-400 truncate">
+                        {res.username ? `@${res.username}` : 'Warga Online (tanpa @username)'}
+                      </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {!isBlocked && (

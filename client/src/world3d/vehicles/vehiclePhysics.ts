@@ -123,6 +123,10 @@ export interface DrivingTelemetrySnapshot {
   isSpeeding: boolean;
   isTestDrive: boolean;
   testDriveRemainingSec: number | null;
+  seatCapacity?: number;
+  passengerNames?: string[];
+  hasHumanPassenger?: boolean;
+  hasNpcCompanion?: boolean;
 }
 
 export interface VehiclePhysicsState {

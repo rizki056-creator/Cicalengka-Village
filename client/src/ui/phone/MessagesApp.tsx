@@ -68,6 +68,7 @@ interface MessagesAppProps {
   dmThreads: DmThreadDoc[];
   myGroupMemberships: GroupMemberDoc[];
   onlineUidSet: Record<string, boolean>;
+  onlinePlayers?: Array<{ uid: string; name: string; currentZone?: string }>;
   readOnly?: boolean;
   playerPos?: { x: number; z: number };
   properties?: PropertyDoc[];
@@ -111,6 +112,7 @@ export const MessagesApp: React.FC<MessagesAppProps> = ({
   dmThreads,
   myGroupMemberships,
   onlineUidSet,
+  onlinePlayers = [],
   readOnly = false,
   playerPos,
   properties = [],
@@ -137,7 +139,7 @@ export const MessagesApp: React.FC<MessagesAppProps> = ({
 
   const [newDmPickerOpen, setNewDmPickerOpen] = useState(false);
   const [dmSearchText, setDmSearchText] = useState('');
-  const [dmSearchResults, setDmSearchResults] = useState<UsernameLookupResult[]>([]);
+  const [dmSearchResults, setDmSearchResults] = useState<UsernameLookupResult[] | null>(null);
   const [dmSearching, setDmSearching] = useState(false);
 
   const [createGroupOpen, setCreateGroupOpen] = useState(false);
@@ -586,19 +588,84 @@ export const MessagesApp: React.FC<MessagesAppProps> = ({
     );
   };
 
+  const blockedUidSet = useMemo(
+    () => new Set(blockedPlayers.map((b) => b.targetUid)),
+    [blockedPlayers]
+  );
+
+  const findLocalDmCandidates = (rawQuery: string): UsernameLookupResult[] => {
+    const rawLower = rawQuery.trim().replace(/^@+/, '').toLowerCase();
+    const compact = rawLower.replace(/\s+/g, '');
+    if (compact.length < 2) return [];
+
+    const map = new Map<string, UsernameLookupResult>();
+    const addIfMatch = (uid: string, name: string, username = '') => {
+      if (!uid || uid === character.uid || blockedUidSet.has(uid)) return;
+      const unameLower = username.toLowerCase();
+      const nameLower = name.toLowerCase();
+      if (
+        unameLower.includes(compact) ||
+        unameLower.includes(rawLower) ||
+        nameLower.includes(rawLower) ||
+        uid.toLowerCase().includes(rawLower)
+      ) {
+        const prev = map.get(uid);
+        map.set(uid, {
+          uid,
+          username: prev?.username || username,
+          characterName: prev?.characterName && prev.characterName !== 'Warga' ? prev.characterName : name || 'Warga',
+        });
+      }
+    };
+
+    for (const fr of friends) {
+      addIfMatch(fr.friendUid, fr.friendName, fr.friendUsername || '');
+    }
+    for (const op of onlinePlayers) {
+      addIfMatch(op.uid, op.name, '');
+    }
+    for (const t of dmThreads) {
+      const peerUid = t.memberUids.find((u) => u !== character.uid);
+      if (!peerUid) continue;
+      const meta = t.memberMeta?.[peerUid];
+      addIfMatch(peerUid, meta?.name || 'Warga', meta?.username || '');
+    }
+    return Array.from(map.values());
+  };
+
   const handleSearchDmPeer = async (e: React.FormEvent) => {
     e.preventDefault();
     const clean = dmSearchText.trim().replace(/^@+/, '');
-    if (clean.length < 2) {
-      onNotify('Ketik minimal 2 huruf @username.');
+    if (clean.replace(/\s+/g, '').length < 2) {
+      onNotify('Ketik minimal 2 huruf @username atau nama warga.');
       return;
     }
     setDmSearching(true);
     try {
+      const localMatches = findLocalDmCandidates(clean);
       const res = await callSearchPlayers(clean);
-      setDmSearchResults(res.results || []);
+      const merged = new Map<string, UsernameLookupResult>();
+      for (const item of [...(res.results || []), ...localMatches]) {
+        if (!item.uid || item.uid === character.uid || blockedUidSet.has(item.uid)) continue;
+        const prev = merged.get(item.uid);
+        merged.set(item.uid, {
+          uid: item.uid,
+          username: prev?.username || item.username,
+          characterName:
+            prev?.characterName && prev.characterName !== 'Warga'
+              ? prev.characterName
+              : item.characterName,
+        });
+      }
+      setDmSearchResults(Array.from(merged.values()));
     } catch (err) {
-      onNotify((err as Error).message || 'Pencarian gagal.');
+      const localMatches = findLocalDmCandidates(clean);
+      if (localMatches.length > 0) {
+        setDmSearchResults(localMatches);
+      } else {
+        setDmSearchResults([]);
+        onNotify((err as Error).message || 'Pencarian gagal.');
+      }
     } finally {
       setDmSearching(false);
     }
@@ -1247,13 +1314,19 @@ export const MessagesApp: React.FC<MessagesAppProps> = ({
 
             {newDmPickerOpen && (
               <div className="rounded-2xl border border-[#F7D166]/40 bg-[#19223E] p-3 space-y-2.5">
-                <div className="text-[11px] font-bold text-[#F7D166]">Pilih Teman atau Cari @username</div>
+                <div className="text-[11px] font-bold text-[#F7D166]">
+                  Pilih Teman atau Cari @username / Nama
+                </div>
                 <form onSubmit={handleSearchDmPeer} className="flex gap-1.5">
                   <input
                     type="text"
                     value={dmSearchText}
-                    onChange={(e) => setDmSearchText(e.target.value)}
-                    placeholder="Cari @username..."
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setDmSearchText(val);
+                      if (!val.trim()) setDmSearchResults(null);
+                    }}
+                    placeholder="Ketik @username atau nama warga..."
                     className="flex-1 min-h-[38px] rounded-xl border border-white/20 bg-[#10172C] px-2.5 text-xs text-[#FFFDF8] placeholder:text-slate-500 focus:border-[#F7D166] focus:outline-none"
                   />
                   <button
@@ -1265,29 +1338,71 @@ export const MessagesApp: React.FC<MessagesAppProps> = ({
                   </button>
                 </form>
 
-                {dmSearchResults.length > 0 && (
+                {dmSearchResults !== null && (
+                  dmSearchResults.length === 0 ? (
+                    <div className="rounded-xl border border-white/10 bg-[#121931] px-2.5 py-2 text-[11px] text-slate-300">
+                      Tidak ditemukan warga untuk &ldquo;{dmSearchText.trim()}&rdquo;. Coba ketik nama karakter atau pilih Warga Online di bawah.
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      {dmSearchResults.map((r) => (
+                        <button
+                          key={r.uid}
+                          type="button"
+                          onClick={() => {
+                            setNewDmPickerOpen(false);
+                            setActiveDmPeer({
+                              uid: r.uid,
+                              name: r.characterName,
+                              username: r.username,
+                            });
+                          }}
+                          className="w-full flex items-center justify-between rounded-xl bg-[#121931] px-2.5 py-2 text-left hover:bg-[#1E2B4F] cursor-pointer"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold truncate">{r.characterName}</div>
+                            <div className="text-[10px] text-slate-400">
+                              {r.username ? `@${r.username}` : 'Warga Online'}
+                            </div>
+                          </div>
+                          <span className="text-[10px] font-bold text-[#7ECBA1]">Kirim DM</span>
+                        </button>
+                      ))}
+                    </div>
+                  )
+                )}
+
+                {onlinePlayers.filter((p) => p.uid !== character.uid && !blockedUidSet.has(p.uid)).length > 0 && (
                   <div className="space-y-1">
-                    {dmSearchResults.map((r) => (
-                      <button
-                        key={r.uid}
-                        type="button"
-                        onClick={() => {
-                          setNewDmPickerOpen(false);
-                          setActiveDmPeer({
-                            uid: r.uid,
-                            name: r.characterName,
-                            username: r.username,
-                          });
-                        }}
-                        className="w-full flex items-center justify-between rounded-xl bg-[#121931] px-2.5 py-2 text-left hover:bg-[#1E2B4F] cursor-pointer"
-                      >
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold truncate">{r.characterName}</div>
-                          <div className="text-[10px] text-slate-400">@{r.username}</div>
-                        </div>
-                        <span className="text-[10px] font-bold text-[#7ECBA1]">Kirim DM</span>
-                      </button>
-                    ))}
+                    <div className="text-[10px] font-semibold text-emerald-300">Warga Online Sekarang</div>
+                    {onlinePlayers
+                      .filter((p) => p.uid !== character.uid && !blockedUidSet.has(p.uid))
+                      .slice(0, 6)
+                      .map((op) => (
+                        <button
+                          key={op.uid}
+                          type="button"
+                          onClick={() => {
+                            setNewDmPickerOpen(false);
+                            setActiveDmPeer({
+                              uid: op.uid,
+                              name: op.name,
+                            });
+                          }}
+                          className="w-full flex items-center justify-between rounded-xl bg-[#121931] px-2.5 py-2 text-left hover:bg-[#1E2B4F] cursor-pointer"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
+                            <div className="min-w-0">
+                              <div className="text-xs font-bold truncate">{op.name}</div>
+                              {op.currentZone && (
+                                <div className="text-[10px] text-slate-400 uppercase">{op.currentZone}</div>
+                              )}
+                            </div>
+                          </div>
+                          <span className="text-[10px] font-semibold text-[#7BC4EB]">Chat</span>
+                        </button>
+                      ))}
                   </div>
                 )}
 

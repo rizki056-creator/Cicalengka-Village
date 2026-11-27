@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Briefcase, Building2, Car, CheckCircle2, MapPin, Search, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, Briefcase, Building2, Car, CheckCircle2, HelpCircle, MapPin, Search, ShieldCheck } from 'lucide-react';
 import { evaluateJobNonVehicleEligibility } from '../../../functions/src/helpers/jobRules';
 import { callApplyJob, callHireEmployee, callResignJob } from '../firebase/api';
 import { formatRupiah } from '../firebase/gameTime';
@@ -77,6 +77,7 @@ export const JobsModal: React.FC<JobsModalProps> = ({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [zoneFilter, setZoneFilter] = useState<'all' | 'current' | ZoneId>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [showGuide, setShowGuide] = useState(!character.currentJob);
 
   useEffect(() => {
     if (open && highlightJobId) {
@@ -243,6 +244,43 @@ export const JobsModal: React.FC<JobsModalProps> = ({
       maxWidthClass="sm:max-w-lg"
     >
       <div className="p-3.5 sm:p-4 space-y-3">
+        {/* Panduan Fitur Pekerjaan & Skill Fisik */}
+        <div className="rounded-2xl border border-sky-400/30 bg-sky-950/25 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-sky-200">
+              <HelpCircle className="h-3.5 w-3.5 text-sky-300 shrink-0" />
+              <span>Cara Kerja &amp; Naikkan Skill (Fisik, Hitung, dll.)</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowGuide((v) => !v)}
+              className="rounded-lg bg-white/10 px-2 py-1 text-[10px] font-semibold text-sky-200 hover:bg-white/15 cursor-pointer"
+            >
+              {showGuide ? 'Sembunyikan' : 'Lihat Panduan'}
+            </button>
+          </div>
+          {showGuide && (
+            <ol className="mt-2 space-y-1 text-[11px] text-slate-200 leading-relaxed list-decimal pl-4">
+              <li>
+                <span className="font-semibold text-white">Cek Syarat Skill &amp; SIM:</span> Jika tertulis{' '}
+                <span className="text-rose-300 font-semibold">fisik 0/6</span>, penuhi dulu skill tersebut (pekerjaan awal seperti <span className="text-emerald-300 font-semibold">Kasir Minimarket</span> bisa dilamar dengan skill 0).
+              </li>
+              <li>
+                <span className="font-semibold text-white">Cara Dapat Skill Fisik:</span> Buka{' '}
+                <span className="text-violet-300 font-semibold">HP → Menu Kota → Balai Kursus</span> lalu ke{' '}
+                <span className="text-violet-300 font-semibold">Balai Kursus &amp; Sekolah Cicalengka</span> (barat Stasiun). Pilih{' '}
+                <span className="text-amber-300 font-semibold">Pelatihan Logistik &amp; Stamina</span> (Rp 20.000, +8 s.d. +10 Fisik). Kerja sebagai <span className="text-sky-200">Kurir / Sopir Logistik / Buruh Pabrik</span> juga melatih skill Fisik per shift.
+              </li>
+              <li>
+                <span className="font-semibold text-white">Lamar &amp; Mulai Shift:</span> Tekan{' '}
+                <span className="text-amber-300 font-semibold">Arahkan</span> ke lokasi → tekan{' '}
+                <span className="text-amber-300 font-semibold">Lamar</span> → masuk lokasi &amp; dekati{' '}
+                <span className="text-emerald-300 font-semibold">Papan Absen Kerja 3D</span> (atau coba <span className="text-sky-200">Latihan Hari Pertama Rp 0</span>).
+              </li>
+            </ol>
+          )}
+        </div>
+
         {/* Status Pekerjaan Aktif */}
         {currentJob && (
           <div className="rounded-2xl border border-emerald-500/40 bg-emerald-950/30 p-3 space-y-2">
@@ -576,6 +614,11 @@ export const JobsModal: React.FC<JobsModalProps> = ({
                             {vehElig.bonusLabel || job.vehicleBonusHint}
                           </span>
                         )}
+                      </div>
+                    )}
+                    {!nonVehElig.meetsSkills && (
+                      <div className="mt-1.5 text-[10px] text-violet-300">
+                        Skill kurang — tingkatkan lewat Balai Kursus (HP → Menu Kota → Balai Kursus).
                       </div>
                     )}
                   </div>

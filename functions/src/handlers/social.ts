@@ -120,48 +120,173 @@ export const searchPlayers = onCall(
 
     const uid = request.auth.uid;
     const body = request.data as { query?: unknown };
-    const cleanQuery = normalizeUsername(body?.query);
+    const rawText = typeof body?.query === 'string' ? body.query.trim().replace(/^@+/, '') : '';
+    const rawLower = rawText.toLowerCase();
+    const cleanQuery = normalizeUsername(rawText);
+    const compactLen = rawLower.replace(/\s+/g, '').length;
 
-    if (cleanQuery.length < 2) {
-      throw new HttpsError('invalid-argument', 'Ketik minimal 2 huruf/angka untuk mencari username.');
+    if (compactLen < 2 && cleanQuery.length < 2) {
+      throw new HttpsError('invalid-argument', 'Ketik minimal 2 huruf/angka untuk mencari pemain.');
     }
 
-    const limitCount = Math.min(20, Number(socialConfig.maxSearchResults || 10) * 2);
-    const [prefixSnap, myBlocksSnap] = await Promise.all([
-      db
-        .collection('usernames')
-        .where('username', '>=', cleanQuery)
-        .where('username', '<=', `${cleanQuery}\uf8ff`)
-        .limit(limitCount)
-        .get(),
-      db.collection('blocks').doc(uid).collection('blocked').get(),
-    ]);
+    const maxResults = Number(socialConfig.maxSearchResults || 10);
+    const limitCount = Math.min(25, maxResults * 2);
+
+    const [prefixSnap, recentUsernamesSnap, charPrefixSnap, onlinePresenceSnap, myBlocksSnap] =
+      await Promise.all([
+        cleanQuery.length >= 2
+          ? db
+              .collection('usernames')
+              .where('username', '>=', cleanQuery)
+              .where('username', '<=', `${cleanQuery}\uf8ff`)
+              .limit(limitCount)
+              .get()
+          : Promise.resolve(null),
+        db.collection('usernames').limit(120).get(),
+        rawLower.length >= 2
+          ? db
+              .collection('characters')
+              .where('nameLower', '>=', rawLower)
+              .where('nameLower', '<=', `${rawLower}\uf8ff`)
+              .limit(limitCount)
+              .get()
+          : Promise.resolve(null),
+        db.collection('world_presence').where('online', '==', true).limit(60).get(),
+        db.collection('blocks').doc(uid).collection('blocked').get(),
+      ]);
 
     const blockedByMe = new Set(myBlocksSnap.docs.map((d) => d.id));
-    const candidates = prefixSnap.docs
-      .map((d) => d.data())
-      .filter((d) => {
-        const targetUid = String(d.uid || '');
-        if (!targetUid || targetUid === uid || blockedByMe.has(targetUid)) return false;
-        if (d.searchable === false) return false;
-        return true;
-      })
-      .slice(0, Number(socialConfig.maxSearchResults || 10));
+    type ScoredCandidate = {
+      uid: string;
+      username: string;
+      characterName: string;
+      score: number;
+    };
+    const candidateMap = new Map<string, ScoredCandidate>();
 
-    // Filter out targets that have blocked the caller
-    const blockChecks = await Promise.all(
-      candidates.map((c) =>
-        db.collection('blocks').doc(String(c.uid)).collection('blocked').doc(uid).get()
-      )
+    const upsertCandidate = (entry: {
+      uid: string;
+      username: string;
+      characterName: string;
+      searchable?: boolean;
+    }) => {
+      if (!entry.uid || entry.uid === uid || blockedByMe.has(entry.uid)) return;
+      if (entry.searchable === false) return;
+
+      const uname = entry.username.trim().toLowerCase();
+      const cname = entry.characterName.trim() || 'Warga';
+      const cnameLower = cname.toLowerCase();
+
+      let score = 99;
+      if (cleanQuery && uname === cleanQuery) {
+        score = 0;
+      } else if (cleanQuery && uname.startsWith(cleanQuery)) {
+        score = 1;
+      } else if (rawLower && cnameLower.startsWith(rawLower)) {
+        score = 2;
+      } else if (
+        (cleanQuery && uname.includes(cleanQuery)) ||
+        (rawLower && uname.includes(rawLower)) ||
+        (rawLower && cnameLower.includes(rawLower))
+      ) {
+        score = 3;
+      } else {
+        return;
+      }
+
+      const prev = candidateMap.get(entry.uid);
+      if (!prev) {
+        candidateMap.set(entry.uid, {
+          uid: entry.uid,
+          username: uname,
+          characterName: cname,
+          score,
+        });
+      } else {
+        candidateMap.set(entry.uid, {
+          uid: entry.uid,
+          username: prev.username || uname,
+          characterName: prev.characterName !== 'Warga' ? prev.characterName : cname,
+          score: Math.min(prev.score, score),
+        });
+      }
+    };
+
+    for (const docSnap of prefixSnap?.docs || []) {
+      const d = docSnap.data();
+      upsertCandidate({
+        uid: String(d.uid || ''),
+        username: String(d.username || docSnap.id || ''),
+        characterName: String(d.characterName || 'Warga'),
+        searchable: d.searchable !== false,
+      });
+    }
+
+    for (const docSnap of recentUsernamesSnap.docs) {
+      const d = docSnap.data();
+      upsertCandidate({
+        uid: String(d.uid || ''),
+        username: String(d.username || docSnap.id || ''),
+        characterName: String(d.characterName || 'Warga'),
+        searchable: d.searchable !== false,
+      });
+    }
+
+    for (const docSnap of charPrefixSnap?.docs || []) {
+      const d = docSnap.data();
+      const privacy = normalizeSocialPrivacy(d.socialPrivacy);
+      upsertCandidate({
+        uid: docSnap.id,
+        username: typeof d.username === 'string' ? d.username : '',
+        characterName: String(d.name || 'Warga'),
+        searchable: privacy.searchable,
+      });
+    }
+
+    for (const docSnap of onlinePresenceSnap.docs) {
+      const d = docSnap.data();
+      const targetUid = String(d.uid || docSnap.id || '');
+      upsertCandidate({
+        uid: targetUid,
+        username: typeof d.username === 'string' ? d.username : '',
+        characterName: String(d.name || 'Warga'),
+        searchable: true,
+      });
+    }
+
+    const sortedCandidates = Array.from(candidateMap.values())
+      .sort((a, b) => a.score - b.score || a.characterName.localeCompare(b.characterName))
+      .slice(0, maxResults);
+
+    // Filter out targets that have blocked the caller or marked searchable=false on character doc
+    const verifyResults = await Promise.all(
+      sortedCandidates.map(async (c) => {
+        const [theirBlockSnap, charSnap] = await Promise.all([
+          db.collection('blocks').doc(c.uid).collection('blocked').doc(uid).get(),
+          c.username
+            ? Promise.resolve(null)
+            : db.collection('characters').doc(c.uid).get(),
+        ]);
+        if (theirBlockSnap.exists) return null;
+        if (charSnap?.exists) {
+          const cd = charSnap.data()!;
+          const privacy = normalizeSocialPrivacy(cd.socialPrivacy);
+          if (!privacy.searchable) return null;
+          return {
+            uid: c.uid,
+            username: typeof cd.username === 'string' ? cd.username.trim().toLowerCase() : c.username,
+            characterName: String(cd.name || c.characterName || 'Warga'),
+          };
+        }
+        return {
+          uid: c.uid,
+          username: c.username,
+          characterName: c.characterName,
+        };
+      })
     );
 
-    const results = candidates
-      .filter((_, idx) => !blockChecks[idx].exists)
-      .map((c) => ({
-        uid: String(c.uid),
-        username: String(c.username),
-        characterName: String(c.characterName || 'Warga'),
-      }));
+    const results = verifyResults.filter((r): r is NonNullable<typeof r> => r !== null);
 
     return { ok: true, results };
   }

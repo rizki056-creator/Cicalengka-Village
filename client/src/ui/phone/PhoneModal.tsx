@@ -32,6 +32,7 @@ import {
   type GameClockInfo,
   type RealClockInfo,
 } from '../../firebase/gameTime';
+import { localSimulation } from '../../firebase/localSimulation';
 import { getDefaultPhase2Config } from '../../firebase/phase2ConfigCache';
 import type { VehicleNotificationItem } from '../../firebase/vehicleNotifications';
 import {
@@ -44,6 +45,7 @@ import type { ActiveNavigationState } from '../../world3d/interactions/useLocati
 import type { ObserveTargetChoice } from '../CameraObserveControls';
 import { StatusTileIcon } from '../GameIcons';
 import type { WeatherSetting } from '../SettingsModal';
+import type { WorldMusicThemeMode } from '../../world3d/worldMusic';
 import type {
   ActivePhoneP2pTarget,
   BalanceConfig,
@@ -212,12 +214,18 @@ interface PhoneModalProps {
   textSizeMode?: import('../../types/game').TextSizeMode;
   highContrastMode?: boolean;
   largeTouchControls?: boolean;
+  musicEnabled?: boolean;
+  musicVolume?: number;
+  musicTheme?: WorldMusicThemeMode;
   onChangeQuality?: (q: GraphicsQuality) => void;
   onChangeWeatherMode?: (w: WeatherSetting) => void;
   onChangeWorkHints?: (enabled: boolean) => void;
   onChangeTextSize?: (mode: import('../../types/game').TextSizeMode) => void;
   onChangeHighContrast?: (enabled: boolean) => void;
   onChangeLargeTouch?: (enabled: boolean) => void;
+  onChangeMusicEnabled?: (enabled: boolean) => void;
+  onChangeMusicVolume?: (vol: number) => void;
+  onChangeMusicTheme?: (theme: WorldMusicThemeMode) => void;
   onReplayIntro?: () => void;
   onLogout?: () => void;
   cameraMode?: CameraModeId;
@@ -393,12 +401,18 @@ export const PhoneModal: React.FC<PhoneModalProps> = ({
   textSizeMode,
   highContrastMode,
   largeTouchControls,
+  musicEnabled,
+  musicVolume,
+  musicTheme,
   onChangeQuality,
   onChangeWeatherMode,
   onChangeWorkHints,
   onChangeTextSize,
   onChangeHighContrast,
   onChangeLargeTouch,
+  onChangeMusicEnabled,
+  onChangeMusicVolume,
+  onChangeMusicTheme,
   onReplayIntro,
   onLogout,
   cameraMode = 'third_person',
@@ -431,6 +445,11 @@ export const PhoneModal: React.FC<PhoneModalProps> = ({
     setMutedCategories(loadMutedNotificationCategories(character.uid));
     setSeenNotifIds(loadSeenNotificationIds(character.uid));
   }, [character.uid]);
+
+  useEffect(() => {
+    if (!open || onlinePlayers.length === 0) return;
+    localSimulation.syncDiscoveredPeers(onlinePlayers);
+  }, [open, onlinePlayers]);
 
   const phoneContext = useMemo(
     () => ({ isJailed, isDriving, isShiftLocked }),
@@ -1042,6 +1061,7 @@ export const PhoneModal: React.FC<PhoneModalProps> = ({
                   dmThreads={dmThreads}
                   myGroupMemberships={myGroupMemberships}
                   onlineUidSet={onlineUidSet}
+                  onlinePlayers={onlinePlayers}
                   readOnly={currentInternalAccess.readOnly}
                   playerPos={playerPos}
                   properties={properties}
@@ -1071,6 +1091,7 @@ export const PhoneModal: React.FC<PhoneModalProps> = ({
                   blockedPlayers={blockedPlayers}
                   onlineUidSet={onlineUidSet}
                   onlinePresenceByUid={onlinePresenceByUid}
+                  onlinePlayers={onlinePlayers}
                   properties={properties}
                   readOnly={currentInternalAccess.readOnly}
                   serverNowMs={serverNowMs}
@@ -1253,12 +1274,18 @@ export const PhoneModal: React.FC<PhoneModalProps> = ({
                   textSizeMode={textSizeMode}
                   highContrastMode={highContrastMode}
                   largeTouchControls={largeTouchControls}
+                  musicEnabled={musicEnabled}
+                  musicVolume={musicVolume}
+                  musicTheme={musicTheme}
                   onChangeQuality={onChangeQuality}
                   onChangeWeatherMode={onChangeWeatherMode}
                   onChangeWorkHints={onChangeWorkHints}
                   onChangeTextSize={onChangeTextSize}
                   onChangeHighContrast={onChangeHighContrast}
                   onChangeLargeTouch={onChangeLargeTouch}
+                  onChangeMusicEnabled={onChangeMusicEnabled}
+                  onChangeMusicVolume={onChangeMusicVolume}
+                  onChangeMusicTheme={onChangeMusicTheme}
                   onReplayIntro={onReplayIntro}
                   onLogout={onLogout}
                   onClosePhone={onClose}

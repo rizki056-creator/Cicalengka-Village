@@ -278,6 +278,18 @@ import { WorkshopModal } from './ui/WorkshopModal';
 import type { MapRemotePlayerPin } from './ui/map/CityMapCanvas';
 import type { WeatherKind } from './world3d/assets/WeatherEffects3D';
 import type { RuteProximityState } from './world3d/CourierMarkers3D';
+import {
+  loadWorldMusicEnabled,
+  loadWorldMusicTheme,
+  loadWorldMusicVolume,
+  resolveWorldMusicTrack,
+  saveWorldMusicEnabled,
+  saveWorldMusicTheme,
+  saveWorldMusicVolume,
+  WORLD_MUSIC_TRACK_NAMES,
+  WorldMusicController,
+  type WorldMusicThemeMode,
+} from './world3d/worldMusic';
 import type { FieldProximityState } from './world3d/FieldWorkMarkers3D';
 import { canPlaceFurnitureAt } from './world3d/DecorationGrid3D';
 import type { OffscreenTargetIndicator } from './world3d/DestinationGuide3D';
@@ -349,6 +361,12 @@ import type {
   ExitVehiclePayload,
   PedestrianCollisionInfo,
 } from './world3d/vehicles/PlayerVehicleController';
+import {
+  getCompanionAlightPhrase,
+  getCompanionBoardPhrase,
+  pickMotorCompanionPartner,
+  type MotorCompanionRider,
+} from './world3d/vehicles/motorTandem';
 import type { TrafficVehicleHitEvent } from './world3d/vehicles/trafficCollision';
 import {
   getIntercityGatesForZone,
@@ -673,6 +691,40 @@ const GameApp: React.FC = () => {
       // Abaikan kegagalan storage
     }
   }, []);
+  const worldMusicRef = useRef<WorldMusicController | null>(null);
+  const [musicEnabled, setMusicEnabled] = useState<boolean>(() => loadWorldMusicEnabled());
+  const [musicVolume, setMusicVolume] = useState<number>(() => loadWorldMusicVolume());
+  const [musicTheme, setMusicTheme] = useState<WorldMusicThemeMode>(() => loadWorldMusicTheme());
+  const handleChangeMusicEnabled = useCallback((enabled: boolean) => {
+    setMusicEnabled(enabled);
+    saveWorldMusicEnabled(enabled);
+    if (enabled) {
+      worldMusicRef.current?.unlockNow();
+    }
+  }, []);
+  const handleToggleMusic = useCallback(() => {
+    setMusicEnabled((prev) => {
+      const next = !prev;
+      saveWorldMusicEnabled(next);
+      if (next) {
+        worldMusicRef.current?.unlockNow();
+      }
+      return next;
+    });
+  }, []);
+  const handleChangeMusicVolume = useCallback((vol: number) => {
+    const clamped = Math.max(0, Math.min(1, Math.round(vol * 100) / 100));
+    setMusicVolume(clamped);
+    saveWorldMusicVolume(clamped);
+    if (clamped > 0) {
+      worldMusicRef.current?.unlockNow();
+    }
+  }, []);
+  const handleChangeMusicTheme = useCallback((theme: WorldMusicThemeMode) => {
+    setMusicTheme(theme);
+    saveWorldMusicTheme(theme);
+    worldMusicRef.current?.unlockNow();
+  }, []);
   const [nearbyActions, setNearbyActions] = useState<NearbyInteractAction[]>([]);
   const nearbyTarget: NearbyInteractTarget = nearbyActions[0]?.target ?? null;
   const lastActionTriggerAtRef = useRef(0);
@@ -922,6 +974,8 @@ const GameApp: React.FC = () => {
   const vehicleHeadingRef = useRef<number>(0);
   const vehicleSpeedRef = useRef<number>(0);
   const [drivingTelemetry, setDrivingTelemetry] = useState<DrivingTelemetrySnapshot | null>(null);
+  const [motorCompanion, setMotorCompanion] = useState<MotorCompanionRider | null>(null);
+  const [motorCompanionBubble, setMotorCompanionBubble] = useState<string | null>(null);
   const [vehicleHornNonce, setVehicleHornNonce] = useState(0);
   const [vehicleDismountNonce, setVehicleDismountNonce] = useState(0);
   const [vehicleHeadlightsManual, setVehicleHeadlightsManual] = useState<boolean | null>(null);
@@ -958,6 +1012,12 @@ const GameApp: React.FC = () => {
     const t = window.setTimeout(() => setLocalBubbleState(null), 9000);
     return () => window.clearTimeout(t);
   }, [localBubbleState]);
+
+  useEffect(() => {
+    if (!motorCompanionBubble) return;
+    const t = window.setTimeout(() => setMotorCompanionBubble(null), 5000);
+    return () => window.clearTimeout(t);
+  }, [motorCompanionBubble]);
 
   useEffect(() => {
     const entries = Object.entries(npcBubbleMap);
@@ -3737,6 +3797,8 @@ const GameApp: React.FC = () => {
   const handleExitVehicle = useCallback(
     async (payload: ExitVehiclePayload) => {
       setDrivingTelemetry(null);
+      setMotorCompanion(null);
+      setMotorCompanionBubble(null);
       setDriveInitialSpeedMps(0);
       setVehicleHeadlightsManual(null);
       setVehicleTurnSignal('off');
@@ -6001,7 +6063,9 @@ const GameApp: React.FC = () => {
           await callMountVehicle(activeTarget.vehicleId, asPassenger, tabSessionId);
           showToast(
             asPassenger
-              ? `Menumpang ${activeTarget.label.replace(/^Numpang /, '')}`
+              ? activeTarget.label.startsWith('Bonceng Motor ')
+                ? `Membonceng ${activeTarget.label.replace(/^Bonceng Motor /, '')}`
+                : `Menumpang ${activeTarget.label.replace(/^Numpang /, '')}`
               : `Mengendarai ${activeTarget.label.replace(/^Naik /, '')}`
           );
         } catch (err) {
@@ -7291,6 +7355,136 @@ const GameApp: React.FC = () => {
   ]);
   activeDriveVehicleRef.current = activeDriveVehicle;
 
+  const activeDriveHumanPassengersCount = useMemo(() => {
+    if (!activeDriveVehicle || !character) return 0;
+    const rv = rtdbVehiclesMap[activeDriveVehicle.vehicleId];
+    if (!rv?.passengers) return 0;
+    return Object.values(rv.passengers).filter((p) => p && p.uid !== character.uid).length;
+  }, [activeDriveVehicle, character, rtdbVehiclesMap]);
+
+  useEffect(() => {
+    if (
+      !activeDriveVehicle ||
+      activeDriveVehicle.category !== 'motor' ||
+      activeDriveVehicle.modelId === 'npc_becak' ||
+      activeDriveVehicle.mode === 'race_loaner'
+    ) {
+      if (motorCompanion) {
+        setMotorCompanion(null);
+        setMotorCompanionBubble(null);
+      }
+      return;
+    }
+    if (activeDriveHumanPassengersCount > 0 && motorCompanion) {
+      const prevName = motorCompanion.name;
+      setMotorCompanion(null);
+      setMotorCompanionBubble(null);
+      showToast(`${prevName} turun memberi kursi boncengan untuk pemain lain.`);
+    }
+  }, [activeDriveHumanPassengersCount, activeDriveVehicle, motorCompanion, showToast]);
+
+  const handleToggleMotorCompanion = useCallback(() => {
+    const drv = activeDriveVehicleRef.current;
+    if (
+      !drv ||
+      drv.category !== 'motor' ||
+      drv.modelId === 'npc_becak' ||
+      drv.mode === 'race_loaner'
+    ) {
+      return;
+    }
+    if (activeDriveHumanPassengersCount > 0) {
+      showToast('Kursi boncengan sudah dipakai penumpang lain.');
+      return;
+    }
+    if (motorCompanion) {
+      const bye = getCompanionAlightPhrase(motorCompanion.id);
+      const prevName = motorCompanion.name;
+      setMotorCompanion(null);
+      setMotorCompanionBubble(null);
+      showToast(`${prevName} turun: "${bye}"`);
+      return;
+    }
+    const partner = pickMotorCompanionPartner({
+      zone: currentZoneId,
+      playerX: playerPosRef.current.x,
+      playerZ: playerPosRef.current.z,
+      npcWorldPosMap: npcWorldPosMapRef.current,
+    });
+    const greeting = getCompanionBoardPhrase(partner.id);
+    setMotorCompanion(partner);
+    setMotorCompanionBubble(greeting);
+    showToast(
+      partner.fromNearbyNpc
+        ? `${partner.name} naik ke boncengan! "${greeting}"`
+        : `Boncengan berdua bersama ${partner.name}! Tekan B untuk turunkan.`
+    );
+  }, [activeDriveHumanPassengersCount, currentZoneId, motorCompanion, showToast]);
+
+  useEffect(() => {
+    if (
+      !activeDriveVehicle ||
+      activeDriveVehicle.category !== 'motor' ||
+      activeDriveVehicle.modelId === 'npc_becak' ||
+      activeDriveVehicle.mode === 'race_loaner' ||
+      anyModalOpen ||
+      droneMode
+    ) {
+      return;
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.code !== 'KeyB') return;
+      if (isTextInputElement(e.target)) return;
+      e.preventDefault();
+      handleToggleMotorCompanion();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeDriveVehicle, anyModalOpen, droneMode, handleToggleMotorCompanion]);
+
+  const resolvedMusicTrack = resolveWorldMusicTrack(
+    musicTheme,
+    ((character?.currentZone || 'cicalengka') as ZoneId),
+    Boolean(activeDriveVehicle || character?.activeTrip),
+    Boolean(interiorState || businessSession || buildingInteriorSession)
+  );
+  const resolvedMusicTrackLabel = WORLD_MUSIC_TRACK_NAMES[resolvedMusicTrack];
+
+  useEffect(() => {
+    const ctrl = new WorldMusicController();
+    worldMusicRef.current = ctrl;
+    return () => {
+      ctrl.dispose();
+      if (worldMusicRef.current === ctrl) {
+        worldMusicRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const ctrl = worldMusicRef.current;
+    if (!ctrl) return;
+    ctrl.setState({
+      enabled: musicEnabled,
+      volume: musicVolume,
+      track: resolvedMusicTrack,
+      paused: !worldReady || !character || isCutsceneMode,
+      ducked: Boolean(
+        activeDriveVehicle || activeMinigameRoom || character?.activeSleep || wellnessGameMode
+      ),
+    });
+  }, [
+    musicEnabled,
+    musicVolume,
+    resolvedMusicTrack,
+    worldReady,
+    character,
+    isCutsceneMode,
+    activeDriveVehicle,
+    activeMinigameRoom,
+    wellnessGameMode,
+  ]);
+
   const activePassengerVehicle = useMemo<RTDBVehicle | null>(() => {
     if (
       !character ||
@@ -7872,6 +8066,8 @@ const GameApp: React.FC = () => {
           onScreenIndicatorUpdate={setOffscreenIndicator}
           vehicles={vehicles}
           activeDriveVehicle={activeDriveVehicle}
+          motorCompanion={motorCompanion}
+          motorCompanionBubble={motorCompanionBubble}
           activePassengerVehicle={activePassengerVehicle}
           vehicleHeadingRef={vehicleHeadingRef}
           vehicleSpeedRef={vehicleSpeedRef}
@@ -7996,6 +8192,9 @@ const GameApp: React.FC = () => {
           onOpenWorldMap={() => setWorldMapOpen(true)}
           onZoomStep={handleZoomStep}
           onCycleCameraMode={handleCycleCameraMode}
+          musicEnabled={musicEnabled}
+          musicTrackLabel={resolvedMusicTrackLabel}
+          onToggleMusic={handleToggleMusic}
         />
       ) : null}
 
@@ -8517,10 +8716,11 @@ const GameApp: React.FC = () => {
             >
               <div>
                 <div className="font-bold text-sky-300">
-                  Menumpang · {activePassengerVehicle.plateNumber}
+                  {activePassengerVehicle.category === 'motor' ? 'Boncengan Motor' : 'Menumpang'} ·{' '}
+                  {activePassengerVehicle.plateNumber}
                 </div>
                 <div className="text-[11px] text-slate-300">
-                  Pengemudi:{' '}
+                  {activePassengerVehicle.category === 'motor' ? 'Pengendara:' : 'Pengemudi:'}{' '}
                   {activePassengerVehicle.driverName ||
                     (activePassengerVehicle.driverId
                       ? playerAppearances[activePassengerVehicle.driverId]?.name
@@ -8556,6 +8756,7 @@ const GameApp: React.FC = () => {
                 setVehicleHeadlightsManual((prev) => !(prev !== null ? prev : false))
               }
               onToggleTurnSignal={handleToggleTurnSignal}
+              onToggleMotorCompanion={handleToggleMotorCompanion}
               onBrakeChange={(held) => {
                 inputRef.current.driveBrake = held ? 1 : 0;
               }}
@@ -9529,12 +9730,18 @@ const GameApp: React.FC = () => {
         textSizeMode={textSizeMode}
         highContrastMode={highContrastMode}
         largeTouchControls={largeTouchControls}
+        musicEnabled={musicEnabled}
+        musicVolume={musicVolume}
+        musicTheme={musicTheme}
         onChangeQuality={handleChangeQuality}
         onChangeWeatherMode={handleChangeWeatherMode}
         onChangeWorkHints={handleChangeWorkHints}
         onChangeTextSize={handleChangeTextSize}
         onChangeHighContrast={handleChangeHighContrast}
         onChangeLargeTouch={handleChangeLargeTouch}
+        onChangeMusicEnabled={handleChangeMusicEnabled}
+        onChangeMusicVolume={handleChangeMusicVolume}
+        onChangeMusicTheme={handleChangeMusicTheme}
         onReplayIntro={() => {
           setSettingsOpen(false);
           setPhoneOpen(false);
@@ -9645,12 +9852,18 @@ const GameApp: React.FC = () => {
         textSizeMode={textSizeMode}
         highContrastMode={highContrastMode}
         largeTouchControls={largeTouchControls}
+        musicEnabled={musicEnabled}
+        musicVolume={musicVolume}
+        musicTheme={musicTheme}
         onChangeQuality={handleChangeQuality}
         onChangeWeatherMode={handleChangeWeatherMode}
         onChangeWorkHints={handleChangeWorkHints}
         onChangeTextSize={handleChangeTextSize}
         onChangeHighContrast={handleChangeHighContrast}
         onChangeLargeTouch={handleChangeLargeTouch}
+        onChangeMusicEnabled={handleChangeMusicEnabled}
+        onChangeMusicVolume={handleChangeMusicVolume}
+        onChangeMusicTheme={handleChangeMusicTheme}
         onReplayIntro={() => {
           setSettingsOpen(false);
           setPhoneOpen(false);

@@ -42,7 +42,11 @@ import type { ActiveNavigationState } from './interactions/useLocationGate';
 import { NAVIGATION_TUNING } from './interactions/navigationConfig';
 import { isWithinDestination } from './interactions/registry';
 import { ensureSafeSpawnPosition } from './layout/layoutHelpers';
-import { syncPlayerCameraTargetFromVisual } from './interiorPhysicsHelpers';
+import {
+  createWalkStallTracker,
+  stepWalkStallTracker,
+  syncPlayerCameraTargetFromVisual,
+} from './interiorPhysicsHelpers';
 import {
   INTERIOR_PHYSICS_CONFIG,
   PLAYER_CAPSULE_CONFIG,
@@ -166,6 +170,7 @@ export const LocalPlayer: React.FC<LocalPlayerProps> = ({
   const playerPosScratchRef = useRef({ x: 0, y: 0, z: 0 });
   const visualWorldScratchRef = useRef(new THREE.Vector3());
   const desiredMoveRef = useRef({ vx: 0, vz: 0, isMoving: false });
+  const walkStallTrackerRef = useRef(createWalkStallTracker());
   const autoWalkCancelReasonRef = useRef<string | null>(null);
   const combinedSensorsCacheRef = useRef<{
     ext: InteractionSensor[] | null;
@@ -564,9 +569,15 @@ export const LocalPlayer: React.FC<LocalPlayerProps> = ({
       visualRef.current.rotation.y = rotYRef.current;
     }
 
+    const isStalled = stepWalkStallTracker(walkStallTrackerRef.current, {
+      isMoving,
+      x: pos.x,
+      z: pos.z,
+      dt,
+    });
     const nextAnim: PlayerAnimState = character.activeSleep
       ? 'sleep'
-      : isMoving
+      : isMoving && !isStalled
         ? 'walk'
         : 'idle';
     if (nextAnim !== animStateRef.current) {

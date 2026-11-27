@@ -2225,11 +2225,22 @@ export function buildRemoteVehicleSensors(params: {
     const vz = live ? live.z : v.z;
     const rotY = live?.rotY ?? v.rotY ?? 0;
     const dims = getVehicleModelById(v.modelId)?.dimensions;
-    const halfW = Math.max(0.55, (dims?.width ?? (v.category === 'motor' ? 0.72 : 1.65)) * 0.65);
-    const halfL = Math.max(1.0, (dims?.length ?? (v.category === 'motor' ? 1.85 : 3.9)) * 0.55);
+    const isMotor = v.category === 'motor';
+    const halfW = isMotor
+      ? Math.max(1.25, (dims?.width ?? 0.72) * 1.1)
+      : Math.max(1.35, (dims?.width ?? 1.65) * 0.78);
+    const halfL = isMotor
+      ? Math.max(1.55, (dims?.length ?? 1.85) * 0.78)
+      : Math.max(2.2, (dims?.length ?? 3.9) * 0.58);
 
     const driverName =
       v.driverName || (v.driverId ? playerAppearances[v.driverId]?.name : undefined) || 'Warga';
+    const boardLabel = isMotor
+      ? `Bonceng Motor ${v.plateNumber} (${driverName})`
+      : `Numpang ${v.plateNumber} (${driverName})`;
+    const actionLabel = isMotor
+      ? `Bonceng Motor ${v.plateNumber} (${driverName})`
+      : `Numpang ${v.plateNumber} (${driverName} · ${free} kursi)`;
 
     sensors.push({
       id: `pass_veh:${v.vehicleId}`,
@@ -2240,7 +2251,7 @@ export function buildRemoteVehicleSensors(params: {
         y: 1.0,
         z: vz,
         halfW,
-        halfH: 1.2,
+        halfH: 1.3,
         halfD: halfL,
         rotY,
       },
@@ -2251,11 +2262,12 @@ export function buildRemoteVehicleSensors(params: {
           target: {
             type: 'vehicle_board',
             vehicleId: v.vehicleId,
-            label: `Numpang ${v.plateNumber} (${driverName})`,
+            label: boardLabel,
             asPassenger: true,
           },
-          label: `Numpang ${v.plateNumber} (${driverName} · ${free} kursi)`,
+          label: actionLabel,
           category: 'passenger_board',
+          priorityOffset: isMotor ? 220 : 160,
         },
       ],
     });

@@ -5,7 +5,11 @@ import { getRotatedSize, gridToInteriorWorld } from '../../FurnitureModels3D';
 import {
   buildResidentialFurnitureColliders,
   computeEnclosedSafeSpawn,
+  computeInteriorHardClampBounds,
+  createWalkStallTracker,
+  resolveInteriorBoundaryClamp,
   resolveSafeInteriorSpawn,
+  stepWalkStallTracker,
   syncPlayerCameraTargetFromVisual,
 } from '../../interiorPhysicsHelpers';
 import { buildEnclosedInteriorSensorsAndOccluders } from '../../interactions/sensorBuilders';
@@ -663,5 +667,54 @@ describe('B4: Regresi Anti-Jitter & Keselamatan Interior Pasca-Perbaikan', () =>
     }
 
     expect(maxLagVsVisual).toBeLessThan(1e-6);
+  });
+
+  it('B4.6: mendekati pintu interior tidak tertahan boundary clamp dini dan tidak memicu animasi jalan ditempat', () => {
+    const halfW = 6;
+    const halfD = 5;
+    const bounds = computeInteriorHardClampBounds({
+      halfW,
+      halfD,
+      cellZone: null,
+      isJailedHere: false,
+    });
+
+    // Pemain menempel ke dinding selatan (pintu berada pada z = halfD), batas kapsul berhenti di halfD - 0.35
+    const atDoorStopZ = halfD - PLAYER_CAPSULE_CONFIG.radius;
+    const doorStepCheck = resolveInteriorBoundaryClamp({
+      pos: { x: 0, y: PLAYER_CAPSULE_CONFIG.interiorFloorSpawnY, z: atDoorStopZ },
+      vel: { x: 2.1, y: 0, z: 3.4 },
+      bounds,
+      minY: INTERIOR_PHYSICS_CONFIG.fallThroughResetThresholdY,
+      maxY: 3.1,
+      resetY: PLAYER_CAPSULE_CONFIG.interiorFloorSpawnY,
+    });
+    expect(doorStepCheck.needsCorrection).toBe(false);
+    expect(doorStepCheck.vx).toBe(2.1);
+
+    // Jika terjadi clamp darurat pada sumbu Z, sumbu X tangensial tetap bebas bergerak
+    const clampedZ = resolveInteriorBoundaryClamp({
+      pos: { x: 0, y: PLAYER_CAPSULE_CONFIG.interiorFloorSpawnY, z: halfD },
+      vel: { x: 2.1, y: 0, z: 3.4 },
+      bounds,
+      minY: INTERIOR_PHYSICS_CONFIG.fallThroughResetThresholdY,
+      maxY: 3.1,
+      resetY: PLAYER_CAPSULE_CONFIG.interiorFloorSpawnY,
+    });
+    expect(clampedZ.needsCorrection).toBe(true);
+    expect(clampedZ.vx).toBe(2.1);
+    expect(clampedZ.vz).toBe(0);
+
+    // Deteksi jalan ditempat saat tombol ditahan tapi karakter tertahan di depan pintu tertutup
+    const tracker = createWalkStallTracker();
+    expect(stepWalkStallTracker(tracker, { isMoving: true, x: 0, z: atDoorStopZ, dt: 0.016 })).toBe(false);
+    for (let i = 0; i < 12; i++) {
+      stepWalkStallTracker(tracker, { isMoving: true, x: 0, z: atDoorStopZ, dt: 0.016 });
+    }
+    expect(tracker.isStalled).toBe(true);
+
+    // Saat pemain bergeser menjauh dari pintu (>= 4cm), animasi jalan langsung pulih
+    expect(stepWalkStallTracker(tracker, { isMoving: true, x: 0.08, z: atDoorStopZ, dt: 0.016 })).toBe(false);
+    expect(tracker.isStalled).toBe(false);
   });
 });

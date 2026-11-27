@@ -92,6 +92,7 @@ import {
   type ExitVehiclePayload,
   type PedestrianCollisionInfo,
 } from './vehicles/PlayerVehicleController';
+import type { MotorCompanionRider } from './vehicles/motorTandem';
 import type {
   DrivingTelemetrySnapshot,
   IntercityHighwayGateDef,
@@ -199,6 +200,8 @@ interface GameCanvasProps {
   onScreenIndicatorUpdate?: (indicator: OffscreenTargetIndicator) => void;
   vehicles?: VehicleDoc[];
   activeDriveVehicle?: ActiveDriveVehicle | null;
+  motorCompanion?: MotorCompanionRider | null;
+  motorCompanionBubble?: string | null;
   activePassengerVehicle?: RTDBVehicle | null;
   remoteVehicles?: CulledRemoteVehicle[];
   rtdbVehiclesMap?: Record<string, RTDBVehicle>;
@@ -406,6 +409,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = React.memo(({
   onScreenIndicatorUpdate,
   vehicles = [],
   activeDriveVehicle = null,
+  motorCompanion = null,
+  motorCompanionBubble = null,
   activePassengerVehicle = null,
   remoteVehicles = [],
   rtdbVehiclesMap = {},
@@ -1038,6 +1043,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = React.memo(({
                 onToggleTurnSignal={onToggleTurnSignal}
                 remotePlayers={remotePlayers}
                 rtdbPassengers={activeDrivePassengers}
+                motorCompanion={motorCompanion}
+                companionBubble={motorCompanionBubble}
                 playerAppearances={playerAppearances}
                 localBubbles={localBubbles}
                 npcWorldPosMapRef={npcWorldPosMapRef}

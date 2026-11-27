@@ -8,8 +8,11 @@ import {
   Lock,
   LogOut,
   Monitor,
+  Music,
   SlidersHorizontal,
   UserCheck,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import socialJson from '../../../../functions/src/config/social.json';
 import { callUpdateSocialPrivacy } from '../../firebase/api';
@@ -20,6 +23,7 @@ import type {
   SocialPrivacySettings,
   TextSizeMode,
 } from '../../types/game';
+import { WORLD_MUSIC_THEME_OPTIONS, type WorldMusicThemeMode } from '../../world3d/worldMusic';
 import type { WeatherSetting } from '../SettingsModal';
 import { NOTIFICATION_CATEGORY_LABELS } from './notificationsHelper';
 
@@ -35,12 +39,18 @@ interface PhoneSettingsAppProps {
   textSizeMode?: TextSizeMode;
   highContrastMode?: boolean;
   largeTouchControls?: boolean;
+  musicEnabled?: boolean;
+  musicVolume?: number;
+  musicTheme?: WorldMusicThemeMode;
   onChangeQuality?: (q: GraphicsQuality) => void;
   onChangeWeatherMode?: (w: WeatherSetting) => void;
   onChangeWorkHints?: (enabled: boolean) => void;
   onChangeTextSize?: (mode: TextSizeMode) => void;
   onChangeHighContrast?: (enabled: boolean) => void;
   onChangeLargeTouch?: (enabled: boolean) => void;
+  onChangeMusicEnabled?: (enabled: boolean) => void;
+  onChangeMusicVolume?: (vol: number) => void;
+  onChangeMusicTheme?: (theme: WorldMusicThemeMode) => void;
   onReplayIntro?: () => void;
   onLogout?: () => void;
   onClosePhone?: () => void;
@@ -78,12 +88,18 @@ export const PhoneSettingsApp: React.FC<PhoneSettingsAppProps> = ({
   textSizeMode = 'normal',
   highContrastMode = false,
   largeTouchControls = false,
+  musicEnabled = true,
+  musicVolume = 0.55,
+  musicTheme = 'auto',
   onChangeQuality,
   onChangeWeatherMode,
   onChangeWorkHints,
   onChangeTextSize,
   onChangeHighContrast,
   onChangeLargeTouch,
+  onChangeMusicEnabled,
+  onChangeMusicVolume,
+  onChangeMusicTheme,
   onReplayIntro,
   onLogout,
   onClosePhone,
@@ -222,6 +238,86 @@ export const PhoneSettingsApp: React.FC<PhoneSettingsAppProps> = ({
                     </button>
                   ))}
                 </div>
+              </section>
+            )}
+
+            {/* Alunan Musik Latar */}
+            {(onChangeMusicEnabled || onChangeMusicVolume || onChangeMusicTheme) && (
+              <section className="rounded-2xl border border-amber-400/25 bg-[#19223E] p-3 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-200">
+                    <Music className="h-3.5 w-3.5 text-amber-300" />
+                    <span>Alunan Musik Latar</span>
+                  </div>
+                  {onChangeMusicEnabled && (
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={musicEnabled}
+                      onClick={() => {
+                        onChangeMusicEnabled(!musicEnabled);
+                        onNotify(!musicEnabled ? 'Musik latar dinyalakan.' : 'Musik latar dimatikan.');
+                      }}
+                      className={`min-h-[30px] flex items-center gap-1 rounded-lg px-2.5 text-[11px] font-bold transition cursor-pointer ${
+                        musicEnabled
+                          ? 'bg-amber-500/20 border border-amber-400/50 text-amber-200'
+                          : 'bg-white/10 border border-white/10 text-slate-400'
+                      }`}
+                    >
+                      {musicEnabled ? (
+                        <Volume2 className="h-3.5 w-3.5" />
+                      ) : (
+                        <VolumeX className="h-3.5 w-3.5" />
+                      )}
+                      <span>{musicEnabled ? 'Aktif' : 'Mati'}</span>
+                    </button>
+                  )}
+                </div>
+
+                {onChangeMusicVolume && (
+                  <div className="rounded-xl border border-white/10 bg-[#121931] px-2.5 py-2 space-y-1">
+                    <div className="flex items-center justify-between text-[11px] text-slate-300">
+                      <span>Volume Alunan</span>
+                      <span className="font-mono font-bold text-amber-200 tabular-nums">
+                        {Math.round(musicVolume * 100)}%
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={Math.round(musicVolume * 100)}
+                      disabled={!musicEnabled}
+                      onChange={(e) => onChangeMusicVolume(Number(e.target.value) / 100)}
+                      aria-label="Volume Alunan Musik"
+                      className="w-full accent-amber-400 cursor-pointer disabled:opacity-45"
+                    />
+                  </div>
+                )}
+
+                {onChangeMusicTheme && (
+                  <div className="space-y-1.5">
+                    {WORLD_MUSIC_THEME_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => {
+                          onChangeMusicTheme(opt.value);
+                          onNotify(`Tema musik: ${opt.label}.`);
+                        }}
+                        className={`w-full min-h-[40px] rounded-xl border px-3 py-1.5 text-left transition-colors cursor-pointer ${
+                          musicTheme === opt.value
+                            ? 'border-amber-400 bg-amber-500/18 text-[#FFFDF8]'
+                            : 'border-white/10 bg-[#121931] text-slate-300 hover:bg-white/5'
+                        }`}
+                      >
+                        <div className="text-xs font-bold">{opt.label}</div>
+                        <div className="text-[10.5px] text-slate-400">{opt.desc}</div>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </section>
             )}
 

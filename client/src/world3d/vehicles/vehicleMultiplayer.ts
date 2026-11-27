@@ -278,7 +278,7 @@ export function getPassengerSeatOffset(
   const anchors = getVehicleSeatAnchors(modelId);
   const list = anchors.passengerOffsets;
   if (!list || list.length === 0) {
-    return [0, 0.65, -0.45];
+    return [0, 0.8, -0.49];
   }
   const idx = Math.max(0, seatIndex - 1) % list.length;
   return list[idx];

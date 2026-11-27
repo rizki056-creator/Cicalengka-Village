@@ -28,7 +28,9 @@ import {
 } from './FurnitureModels3D';
 import {
   buildResidentialFurnitureColliders,
+  createWalkStallTracker,
   resolveSafeInteriorSpawn,
+  stepWalkStallTracker,
   syncPlayerCameraTargetFromVisual,
 } from './interiorPhysicsHelpers';
 import type { NearbyInteractTarget } from './LocalPlayer';
@@ -152,6 +154,7 @@ export const InteriorScene3D: React.FC<InteriorScene3DProps> = ({
   const visualWorldScratchRef = useRef(new THREE.Vector3());
   const desiredMoveRef = useRef({ vx: 0, vz: 0, isMoving: false });
   const mountStepsRef = useRef(0);
+  const walkStallTrackerRef = useRef(createWalkStallTracker());
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -339,9 +342,15 @@ export const InteriorScene3D: React.FC<InteriorScene3DProps> = ({
       visualRef.current.rotation.y = rotYRef.current;
     }
 
+    const isStalled = stepWalkStallTracker(walkStallTrackerRef.current, {
+      isMoving,
+      x: pos.x,
+      z: pos.z,
+      dt,
+    });
     const nextAnim: PlayerAnimState = character.activeSleep
       ? 'sleep'
-      : isMoving
+      : isMoving && !isStalled
         ? 'walk'
         : 'idle';
     if (nextAnim !== animStateRef.current) {

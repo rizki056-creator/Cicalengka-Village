@@ -28,6 +28,8 @@ import type { NpcTrafficPositionEntry } from './NpcTraffic3D';
 import { checkPlayerVehicleTrafficBump } from './trafficCollision';
 import { vehicleAudio } from './vehicleAudio';
 import { getVehicleSeatAnchors } from './vehicleMaterials';
+import { CharacterLowPoly } from '../assets/CharacterLowPoly';
+import type { MotorCompanionRider } from './motorTandem';
 import {
   getPassengerSeatOffset,
   normalizeAngleRad,
@@ -115,6 +117,8 @@ interface PlayerVehicleControllerProps {
   onToggleTurnSignal?: (mode: 'left' | 'right' | 'hazard') => void;
   remotePlayers?: RTDBPlayer[];
   rtdbPassengers?: RTDBVehiclePassenger[];
+  motorCompanion?: MotorCompanionRider | null;
+  companionBubble?: string | null;
   playerAppearances?: Record<string, RemotePlayerAppearance>;
   localBubbles?: Record<string, string>;
   npcWorldPosMapRef?: React.MutableRefObject<Record<string, NpcWorldPositionEntry>>;
@@ -167,6 +171,8 @@ export const PlayerVehicleController: React.FC<PlayerVehicleControllerProps> = (
   onToggleTurnSignal,
   remotePlayers = [],
   rtdbPassengers = [],
+  motorCompanion = null,
+  companionBubble = null,
   playerAppearances = {},
   localBubbles = {},
   npcWorldPosMapRef,
@@ -708,6 +714,20 @@ export const PlayerVehicleController: React.FC<PlayerVehicleControllerProps> = (
           ? Math.max(0, Math.ceil((vehicle.testDriveAnchor.expiresAtMs - (nowWallMs + serverOffsetMs)) / 1000))
           : null;
 
+      const humanPassengers = rtdbPassengers.filter((rp) => rp.uid !== character.uid);
+      const showCompanion =
+        vehicle.category === 'motor' &&
+        vehicle.modelId !== 'npc_becak' &&
+        vehicle.mode !== 'race_loaner' &&
+        humanPassengers.length === 0 &&
+        Boolean(motorCompanion);
+      const passengerNames =
+        humanPassengers.length > 0
+          ? humanPassengers.map((rp) => rp.name || playerAppearances[rp.uid]?.name || 'Penumpang')
+          : showCompanion && motorCompanion
+            ? [motorCompanion.name]
+            : [];
+
       onDrivingTelemetry({
         vehicleId: vehicle.vehicleId,
         modelId: vehicle.modelId,
@@ -734,6 +754,10 @@ export const PlayerVehicleController: React.FC<PlayerVehicleControllerProps> = (
         isSpeeding,
         isTestDrive: vehicle.mode === 'test_drive',
         testDriveRemainingSec: tdRemaining,
+        seatCapacity: model.seats,
+        passengerNames,
+        hasHumanPassenger: humanPassengers.length > 0,
+        hasNpcCompanion: showCompanion,
       });
     }
 
@@ -899,6 +923,38 @@ export const PlayerVehicleController: React.FC<PlayerVehicleControllerProps> = (
             </group>
           );
         })}
+
+        {/* Teman warga / NPC boncengan berdua saat mengendarai motor tanpa penumpang manusia */}
+        {vehicle.category === 'motor' &&
+          vehicle.modelId !== 'npc_becak' &&
+          vehicle.mode !== 'race_loaner' &&
+          rtdbPassengers.every((rp) => rp.uid === character.uid) &&
+          motorCompanion && (
+            <group position={getPassengerSeatOffset(vehicle.modelId, 1)}>
+              <CharacterLowPoly
+                assetId="char_npc_lineup"
+                gender={motorCompanion.gender}
+                skinColor={motorCompanion.skinColor}
+                hairColor={motorCompanion.hairColor}
+                shirtColor={motorCompanion.shirtColor}
+                pantsColor={motorCompanion.pantsColor}
+                hairStyle={motorCompanion.hairStyle}
+                hijabColor={motorCompanion.hijabColor}
+                outfitPreset={motorCompanion.outfitPreset}
+                hasApron={motorCompanion.hasApron}
+                hasGlasses={motorCompanion.hasGlasses}
+                anim="passenger"
+                scale={anchors.seatScale * motorCompanion.seatScaleMultiplier}
+                ridingHelmet
+                castShadow={quality !== 'low'}
+              />
+              <FloatingTag
+                name={`${motorCompanion.name} · Bonceng`}
+                chatBubble={companionBubble}
+                yOffset={1.95}
+              />
+            </group>
+          )}
 
         {/* Efek debu / asap tipis di roda belakang */}
         {quality !== 'low' &&

@@ -646,6 +646,10 @@ class LocalSimulationEngine {
     return () => this.listeners.delete(fn);
   }
 
+  getSnapshot(): LocalSimulationState {
+    return this.state;
+  }
+
   private emit() {
     this.persistToStorage();
     for (const l of this.listeners) l({ ...this.state });
@@ -688,9 +692,22 @@ class LocalSimulationEngine {
         mood: char.mood ?? 80,
         lastCalculatedAt: Date.now(),
       };
+      const nextDir = [...this.state.socialDirectory];
+      if (char.username) {
+        const cleanUname = char.username.trim().toLowerCase();
+        if (!nextDir.some((p) => p.uid === char.uid)) {
+          nextDir.unshift({
+            uid: char.uid,
+            username: cleanUname,
+            characterName: char.name,
+            socialPrivacy: char.socialPrivacy,
+          });
+        }
+      }
       this.state = {
         ...this.state,
         active: true,
+        socialDirectory: nextDir,
         character: {
           ...char,
           health: char.health ?? resolvedStats.health ?? 100,
@@ -8250,28 +8267,97 @@ class LocalSimulationEngine {
     };
   }
 
+  syncDiscoveredPeers(peers: Array<{ uid: string; name?: string; username?: string }>) {
+    if (!peers.length) return;
+    const selfUid = this.state.character?.uid;
+    let changed = false;
+    const map = new Map<string, SocialPeerEntry>(
+      this.state.socialDirectory.map((p) => [p.uid, p])
+    );
+
+    for (const peer of peers) {
+      const uid = String(peer.uid || '').trim();
+      if (!uid || uid === selfUid) continue;
+      const cleanName = String(peer.name || '').trim();
+      const cleanUname = peer.username ? normalizeUsername(peer.username) : '';
+      const existing = map.get(uid);
+      if (!existing) {
+        map.set(uid, {
+          uid,
+          username: cleanUname,
+          characterName: cleanName || 'Warga',
+        });
+        changed = true;
+      } else {
+        const nextName =
+          cleanName && (!existing.characterName || existing.characterName === 'Warga')
+            ? cleanName
+            : existing.characterName;
+        const nextUname = existing.username || cleanUname;
+        if (nextName !== existing.characterName || nextUname !== existing.username) {
+          map.set(uid, { ...existing, characterName: nextName, username: nextUname });
+          changed = true;
+        }
+      }
+    }
+
+    if (changed) {
+      this.state.socialDirectory = Array.from(map.values());
+    }
+  }
+
   searchPlayers(queryText: string): { ok: true; results: UsernameLookupResult[] } {
     if (!this.state.character) throw new Error('Karakter belum ada.');
+    const rawLower = String(queryText || '').trim().replace(/^@+/, '').toLowerCase();
     const clean = normalizeUsername(queryText);
-    if (clean.length < 2) {
+    const compactLen = rawLower.replace(/\s+/g, '').length;
+    if (compactLen < 2 && clean.length < 2) {
       throw new Error('Ketik minimal 2 huruf/angka untuk mencari username.');
     }
 
     const selfUid = this.state.character.uid;
     const blockedSet = new Set(this.state.blockedPlayers.map((b) => b.targetUid));
-    const results = this.state.socialDirectory
-      .filter(
-        (p) =>
-          p.uid !== selfUid &&
-          !blockedSet.has(p.uid) &&
-          !p.blockedByTarget &&
-          p.socialPrivacy?.searchable !== false &&
-          p.username.startsWith(clean)
-      )
+    const scored = this.state.socialDirectory
+      .map((p) => {
+        if (
+          p.uid === selfUid ||
+          blockedSet.has(p.uid) ||
+          p.blockedByTarget ||
+          p.socialPrivacy?.searchable === false
+        ) {
+          return null;
+        }
+        const uname = (p.username || '').toLowerCase();
+        const cname = (p.characterName || '').toLowerCase();
+        let score = 99;
+        if (clean && uname === clean) {
+          score = 0;
+        } else if (clean && uname.startsWith(clean)) {
+          score = 1;
+        } else if (rawLower && cname.startsWith(rawLower)) {
+          score = 2;
+        } else if (
+          (clean && uname.includes(clean)) ||
+          (rawLower && uname.includes(rawLower)) ||
+          (rawLower && cname.includes(rawLower))
+        ) {
+          score = 3;
+        } else {
+          return null;
+        }
+        return {
+          uid: p.uid,
+          username: p.username,
+          characterName: p.characterName,
+          score,
+        };
+      })
+      .filter((item): item is UsernameLookupResult & { score: number } => item !== null)
+      .sort((a, b) => a.score - b.score || a.characterName.localeCompare(b.characterName))
       .slice(0, socialJson.maxSearchResults)
       .map(({ uid, username, characterName }) => ({ uid, username, characterName }));
 
-    return { ok: true, results };
+    return { ok: true, results: scored };
   }
 
   sendFriendRequest(payload: { targetUid?: string; targetUsername?: string; targetName?: string }) {

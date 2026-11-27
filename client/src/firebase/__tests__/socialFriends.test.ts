@@ -93,11 +93,12 @@ describe('Sistem Username Unik, Pertemanan & Blokir (Step 4)', () => {
     expect(claimed.unchanged).toBe(false);
   });
 
-  it('mencari pemain berdasarkan prefix username dan menyembunyikan diri sendiri serta pemain terblokir', () => {
+  it('mencari pemain berdasarkan prefix/substring username, nama karakter, serta peer online dan menyembunyikan diri sendiri serta pemain terblokir', () => {
     setupTestCharacter('alice.ccl');
     localSimulation.setSocialDirectoryForTest([
       { uid: 'uid_bob', username: 'bob.ccl', characterName: 'Bob' },
       { uid: 'uid_budi', username: 'budi.pasar', characterName: 'Budi' },
+      { uid: 'uid_ujang', username: 'kang.ujang', characterName: 'Kang Ujang' },
       { uid: 'uid_blocked_me', username: 'bambang.x', characterName: 'Bambang', blockedByTarget: true },
     ]);
 
@@ -108,6 +109,20 @@ describe('Sistem Username Unik, Pertemanan & Blokir (Step 4)', () => {
 
     const resBo = localSimulation.searchPlayers('bo');
     expect(resBo.results.map((r) => r.uid)).toEqual(['uid_bob']);
+
+    // Substring pada username ("ujang" -> "kang.ujang") dan pencarian lewat nama karakter ("Kang Ujang")
+    const resSub = localSimulation.searchPlayers('ujang');
+    expect(resSub.results.map((r) => r.uid)).toEqual(['uid_ujang']);
+
+    const resName = localSimulation.searchPlayers('Kang Ujang');
+    expect(resName.results.map((r) => r.uid)).toEqual(['uid_ujang']);
+
+    // Sinkronisasi warga online yang belum punya @username tetap bisa dicari lewat nama
+    localSimulation.syncDiscoveredPeers([{ uid: 'uid_warga_online', name: 'Asep Rancaekek' }]);
+    const resOnline = localSimulation.searchPlayers('asep');
+    expect(resOnline.results).toEqual([
+      { uid: 'uid_warga_online', username: '', characterName: 'Asep Rancaekek' },
+    ]);
 
     // Bambang yang memblokir kita tidak muncul pada pencarian "ba"
     const resBa = localSimulation.searchPlayers('ba');

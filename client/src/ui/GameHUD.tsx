@@ -9,12 +9,14 @@ import {
   Map as MapIcon,
   MessageCircle,
   Moon,
+  Music,
   Scale,
   ShieldAlert,
   SlidersHorizontal,
   Smartphone,
   Sun,
   Users,
+  VolumeX,
   X,
   ZoomIn,
   ZoomOut,
@@ -70,6 +72,9 @@ interface GameHUDProps {
   canUseDrone?: boolean;
   anyModalOpen?: boolean;
   onToggleDrone?: () => void;
+  musicEnabled?: boolean;
+  musicTrackLabel?: string;
+  onToggleMusic?: () => void;
 }
 
 const ZONE_LABELS: Record<ZoneId, string> = {
@@ -114,6 +119,9 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   canUseDrone = true,
   anyModalOpen = false,
   onToggleDrone,
+  musicEnabled = true,
+  musicTrackLabel = 'Alunan Priangan',
+  onToggleMusic,
 }) => {
   const { isCompactHud, isMobileLandscape } = useViewportMode();
   const [foldMenuOpen, setFoldMenuOpen] = useState(false);
@@ -317,8 +325,41 @@ export const GameHUD: React.FC<GameHUDProps> = ({
             </div>
           )}
 
-          {/* Kanan: Tombol Chat, HP Pintar (Pusat Statistik/Kota/Pengaturan), & Menu Lipat */}
+          {/* Kanan: Tombol Musik, Chat, HP Pintar (Pusat Statistik/Kota/Pengaturan), & Menu Lipat */}
           <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
+            {onToggleMusic && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFoldMenuOpen(false);
+                  onToggleMusic();
+                }}
+                className={`relative backdrop-blur-md border flex items-center justify-center gap-1 shadow-xl active:scale-95 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  isCompactHud
+                    ? 'h-9 w-9 rounded-xl px-0 text-[10.5px] font-bold'
+                    : 'h-10 rounded-xl px-2.5 text-[11px] font-bold'
+                } ${
+                  musicEnabled
+                    ? 'bg-[#141C33]/85 border-amber-400/50 text-amber-200 hover:bg-[#1B2542]'
+                    : 'bg-[#141C33]/80 border-[#F5EFE0]/20 text-slate-400 hover:text-slate-200 hover:bg-[#1B2542]'
+                }`}
+                aria-label={musicEnabled ? 'Matikan Musik Latar' : 'Nyalakan Musik Latar'}
+                aria-pressed={musicEnabled}
+                title={
+                  musicEnabled
+                    ? `Musik Aktif: ${musicTrackLabel} (Klik untuk matikan)`
+                    : 'Musik Latar Mati (Klik untuk nyalakan)'
+                }
+              >
+                {musicEnabled ? (
+                  <Music className="h-3.5 w-3.5 text-amber-300 shrink-0" />
+                ) : (
+                  <VolumeX className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                )}
+                {!isCompactHud && <span className="hidden md:inline">Musik</span>}
+              </button>
+            )}
+
             {onToggleChat && (
               <button
                 type="button"

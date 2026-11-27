@@ -75,6 +75,22 @@ export const CourseModal: React.FC<CourseModalProps> = ({
       maxWidthClass="sm:max-w-md"
     >
       <div className="p-3.5 sm:p-4 space-y-3">
+        <div className="grid grid-cols-4 gap-1.5 rounded-xl border border-white/10 bg-[#0D1326]/90 p-2 text-center">
+          {([
+            ['fisik', 'Fisik'],
+            ['komunikasi', 'Komunikasi'],
+            ['hitung', 'Hitung'],
+            ['teknis', 'Teknis'],
+          ] as const).map(([key, label]) => (
+            <div key={key} className="rounded-lg bg-white/5 px-1.5 py-1">
+              <div className="text-[10px] text-slate-400">{label}</div>
+              <div className="text-xs font-bold text-violet-300 font-mono tabular-nums">
+                {character.skills?.[key] ?? 0}
+              </div>
+            </div>
+          ))}
+        </div>
+
         {active && (
           <CourseDrillGame
             title={active.title}
@@ -98,7 +114,7 @@ export const CourseModal: React.FC<CourseModalProps> = ({
                 <p className="text-[11px] text-slate-400 leading-snug mt-0.5">{c.description}</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5 text-[10px]">
                   <span className="rounded-md bg-violet-500/20 px-1.5 py-0.5 text-violet-300 font-semibold uppercase tabular-nums">
-                    +{c.skillGain} {c.skillKey}
+                    +{c.skillGain} {c.skillKey} (+2 bonus drill)
                   </span>
                   <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-slate-300 font-mono tabular-nums">
                     Durasi {c.durationSec}s
