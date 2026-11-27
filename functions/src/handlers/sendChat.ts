@@ -41,7 +41,7 @@ export const sendChat = onCall(
 
     let cleanMessage: string;
     try {
-      cleanMessage = sanitizeAndFilterMessage(data?.message);
+      cleanMessage = sanitizeAndFilterMessage(data?.message, { rejectProfanity: true });
     } catch (err) {
       throw new HttpsError('invalid-argument', (err as Error).message);
     }

@@ -1,4 +1,5 @@
 import chatConfig from '../../../functions/src/config/chat.json';
+import { censorProfanity } from '../../../functions/src/helpers/profanity';
 import type {
   Gender,
   RTDBLocalChat,
@@ -263,7 +264,7 @@ export function computeLocalChatBubbles(
         blockedSet,
       })
     ) {
-      bubbles[msg.senderUid] = msg.message;
+      bubbles[msg.senderUid] = censorProfanity(msg.message);
     }
   }
 
@@ -320,7 +321,7 @@ export function computeVisibleLocalChatHistory(input: LocalChatScopeInput): RTDB
         : `m:${msg.senderUid}:${msg.createdAt}:${msg.message}`;
     if (seenKeys.has(dedupKey)) continue;
     seenKeys.add(dedupKey);
-    filtered.push(msg);
+    filtered.push({ ...msg, message: censorProfanity(msg.message) });
   }
 
   return filtered.length > maxItems ? filtered.slice(-maxItems) : filtered;

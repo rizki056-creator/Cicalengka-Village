@@ -143,7 +143,12 @@ export function validateGroupName(
 }
 
 export function sanitizeSocialMessage(raw: unknown, maxLength: number): string {
-  return sanitizeAndFilterMessage(raw, { maxLength, blockLinks: true, rejectAnyLink: true });
+  return sanitizeAndFilterMessage(raw, {
+    maxLength,
+    blockLinks: true,
+    rejectAnyLink: true,
+    rejectProfanity: true,
+  });
 }
 
 export function normalizeSocialPrivacy(

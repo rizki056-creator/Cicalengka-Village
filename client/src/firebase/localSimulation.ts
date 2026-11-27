@@ -52,7 +52,10 @@ import {
   type P2pItemInput,
   type PairActivitySample,
 } from '../../../functions/src/helpers/p2pEconomy';
-import { sanitizeAndFilterMessage } from '../../../functions/src/helpers/profanity';
+import {
+  containsProfanity,
+  sanitizeAndFilterMessage,
+} from '../../../functions/src/helpers/profanity';
 import {
   type DialogueBundleConfig,
   type DialogueEvalContext,
@@ -758,6 +761,9 @@ class LocalSimulationEngine {
     }
   ) {
     const now = Date.now();
+    if (containsProfanity(payload.name)) {
+      throw new Error('Nama karakter mengandung kata yang tidak pantas.');
+    }
     const startMoney = Number(economyJson.startingMoney ?? 100_000);
     const directory = createDefaultSocialDirectory();
     let claimedUsername: string | undefined;
@@ -6162,8 +6168,11 @@ class LocalSimulationEngine {
     if (!this.state.character) throw new Error('Karakter belum ada.');
     const def = DEFAULT_NPCS_CONFIG.npcs.find((n) => n.id === npcId);
     if (!def) throw new Error('NPC tidak ditemukan.');
-    const message = rawMessage.trim().slice(0, 200);
-    if (!message) throw new Error('Pesan tidak boleh kosong.');
+    const message = sanitizeAndFilterMessage(rawMessage, {
+      maxLength: 200,
+      blockLinks: true,
+      rejectProfanity: true,
+    });
 
     const bundle = dialoguesJson as unknown as DialogueBundleConfig;
     const now = Date.now();
@@ -8568,7 +8577,7 @@ class LocalSimulationEngine {
     return { ok: true, targetUid, blocked: block };
   }
 
-  sendDirectMessage(payload: { targetUid: string; text: string; clientMsgId?: string }) {
+  sendDirectMessage(payload: { targetUid: string; targetName?: string; text: string; clientMsgId?: string }) {
     if (!this.state.character) throw new Error('Karakter belum ada.');
     const ch = this.state.character;
     const targetUid = payload.targetUid?.trim();
@@ -8600,7 +8609,7 @@ class LocalSimulationEngine {
     }
 
     const nowMs = Date.now();
-    const targetName = friend?.friendName || peer?.characterName || 'Warga';
+    const targetName = friend?.friendName || peer?.characterName || payload.targetName?.trim() || 'Warga';
     const targetUsername = friend?.friendUsername || peer?.username || '';
     const prevThread = this.state.dmThreads.find((t) => t.id === threadId);
 

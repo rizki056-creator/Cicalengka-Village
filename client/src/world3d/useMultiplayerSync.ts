@@ -88,6 +88,7 @@ export interface ActiveVehicleSyncContext {
   interiorRoomId?: string | null;
   inBusinessId?: string | null;
   localBubble?: string | null;
+  localBubbleSeq?: number;
   highFreqSync?: boolean;
   onListenerLifecycle?: (event: 'attach' | 'detach') => void;
 }
@@ -145,6 +146,7 @@ export function useMultiplayerSync(
   const interiorRoomId = activeVehicleCtx?.interiorRoomId ?? null;
   const inBusinessId = activeVehicleCtx?.inBusinessId ?? null;
   const localBubble = activeVehicleCtx?.localBubble ?? null;
+  const localBubbleSeq = activeVehicleCtx?.localBubbleSeq ?? 0;
   const highFreqSync = Boolean(activeVehicleCtx?.highFreqSync);
 
   const currentZone = character?.currentZone || 'cicalengka';
@@ -184,8 +186,9 @@ export function useMultiplayerSync(
   const lastVehicleUpdatedAtRef = useRef<Record<string, number>>({});
   const lastFsWriteAtRef = useRef<number>(0);
   const lastFsContextSigRef = useRef<string>('');
-  const lastBubbleTimestampRef = useRef<{ text: string | null; atMs: number | null }>({
+  const lastBubbleTimestampRef = useRef<{ text: string | null; seq: number; atMs: number | null }>({
     text: null,
+    seq: 0,
     atMs: null,
   });
   const listenerAttachCountRef = useRef(0);
@@ -193,9 +196,13 @@ export function useMultiplayerSync(
   onListenerLifecycleRef.current = activeVehicleCtx?.onListenerLifecycle;
 
   // Catat waktu terbit bubble lokal agar bertahan sesuai TTL di fallback Firestore
-  if (localBubble !== lastBubbleTimestampRef.current.text) {
+  if (
+    localBubble !== lastBubbleTimestampRef.current.text ||
+    localBubbleSeq !== lastBubbleTimestampRef.current.seq
+  ) {
     lastBubbleTimestampRef.current = {
       text: localBubble,
+      seq: localBubbleSeq,
       atMs: localBubble ? Date.now() + serverOffsetMs : null,
     };
   }
@@ -341,6 +348,7 @@ export function useMultiplayerSync(
       ctx.passengerVehicleId ?? '',
       latestAnimRef.current,
       bubbleState.text ?? '',
+      String(bubbleState.seq),
     ].join('|');
 
     const moveSyncMinMs = ctx.highFreqSync ? 220 : FIRESTORE_MOVE_SYNC_MIN_MS;
@@ -650,6 +658,7 @@ export function useMultiplayerSync(
     inTrain,
     interiorRoomId,
     localBubble,
+    localBubbleSeq,
     passengerVehicleId,
     recomputeCulledEntities,
   ]);

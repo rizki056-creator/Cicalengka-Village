@@ -27,6 +27,7 @@ import {
   parseLocationShareToken,
   validateGroupName,
 } from '../../../../functions/src/helpers/social';
+import { censorProfanity } from '../../../../functions/src/helpers/profanity';
 import {
   callCreateGroup,
   callManageGroupMember,
@@ -472,6 +473,7 @@ export const MessagesApp: React.FC<MessagesAppProps> = ({
       if (activeDmPeer) {
         await callSendDirectMessage({
           targetUid: activeDmPeer.uid,
+          targetName: activeDmPeer.name,
           text: trimmed,
           clientMsgId,
         });
@@ -541,7 +543,7 @@ export const MessagesApp: React.FC<MessagesAppProps> = ({
 
   const renderMessageContent = (text: string, isSelf: boolean) => {
     const loc = parseLocationShareToken(text);
-    if (!loc) return text;
+    if (!loc) return censorProfanity(text);
     return (
       <div className="space-y-1.5">
         <div
@@ -1137,7 +1139,7 @@ export const MessagesApp: React.FC<MessagesAppProps> = ({
                       key={m.id}
                       className="mx-auto max-w-[90%] rounded-xl bg-white/5 px-3 py-1.5 text-center text-[10px] text-slate-300"
                     >
-                      {m.text}
+                      {censorProfanity(m.text)}
                     </div>
                   );
                 }
@@ -1496,7 +1498,7 @@ export const MessagesApp: React.FC<MessagesAppProps> = ({
                         </div>
                         <div className="text-[11px] text-slate-300 truncate">
                           {t.lastSenderUid === character.uid ? 'Anda: ' : ''}
-                          {t.lastMessageText}
+                          {t.lastMessageText ? censorProfanity(t.lastMessageText) : ''}
                         </div>
                       </div>
                     </div>
@@ -1632,7 +1634,7 @@ export const MessagesApp: React.FC<MessagesAppProps> = ({
                       </div>
                       <div className="text-[11px] text-slate-300 truncate">
                         {g.lastSenderName ? `${g.lastSenderName}: ` : ''}
-                        {g.lastMessageText}
+                        {g.lastMessageText ? censorProfanity(g.lastMessageText) : ''}
                       </div>
                     </div>
                   </div>

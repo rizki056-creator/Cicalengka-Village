@@ -1,3 +1,4 @@
+import { censorProfanity } from '../../../functions/src/helpers/profanity';
 import type {
   CharacterDoc,
   Gender,
@@ -148,7 +149,8 @@ export function buildWorldPresenceWritePayload(
     payload.seatIndex = Math.round(input.seatIndex);
   }
 
-  const trimmedChat = input.chatText?.trim().slice(0, 160);
+  const rawChat = input.chatText?.trim().slice(0, 160);
+  const trimmedChat = rawChat ? censorProfanity(rawChat).slice(0, 160) : '';
   if (trimmedChat && typeof input.chatAtMs === 'number' && Number.isFinite(input.chatAtMs) && input.chatAtMs >= 0) {
     payload.chatText = trimmedChat;
     payload.chatAtMs = Math.round(input.chatAtMs);
@@ -225,7 +227,7 @@ export function mapWorldPresenceDoc(
     chatMsg = {
       senderUid: uid,
       senderName: player.name,
-      message: data.chatText,
+      message: censorProfanity(data.chatText),
       x: player.x,
       z: player.z,
       zone: player.currentZone,

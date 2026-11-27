@@ -18,6 +18,7 @@ import {
   questsConfig,
 } from '../helpers/law';
 import { appendLedger } from '../helpers/ledger';
+import { sanitizeAndFilterMessage } from '../helpers/profanity';
 import {
   assertNearPoint,
   INTERACT_HYSTERESIS_METERS,
@@ -719,11 +720,19 @@ export const chatWithNpc = onCall(
     const uid = request.auth.uid;
     const body = request.data as { npcId?: unknown; message?: unknown };
     const npcId = typeof body?.npcId === 'string' ? body.npcId.trim() : '';
-    const message = typeof body?.message === 'string' ? body.message.trim().slice(0, 200) : '';
     const nowMs = Date.now();
 
     if (!npcId) throw new HttpsError('invalid-argument', 'ID NPC diperlukan.');
-    if (!message) throw new HttpsError('invalid-argument', 'Pesan tidak boleh kosong.');
+    let message: string;
+    try {
+      message = sanitizeAndFilterMessage(body?.message, {
+        maxLength: 200,
+        blockLinks: true,
+        rejectProfanity: true,
+      });
+    } catch (err) {
+      throw new HttpsError('invalid-argument', (err as Error).message);
+    }
 
     const npcLookup = getDeterministicNpcById(npcId, nowMs);
     if (!npcLookup) throw new HttpsError('not-found', 'Warga NPC tidak ditemukan.');

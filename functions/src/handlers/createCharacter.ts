@@ -11,6 +11,7 @@ import {
 } from '../helpers/phase2';
 import { EFFECTIVE_POLICY_VERSION } from '../helpers/vitals';
 import { validateUsernameFormat } from '../helpers/social';
+import { containsProfanity } from '../helpers/profanity';
 import {
   isValidCharacterName,
   isValidHexColor,
@@ -100,6 +101,12 @@ export const createCharacter = onCall(
       );
     }
     const cleanName = data.name.trim();
+    if (containsProfanity(cleanName.replace(/[._-]/g, ' '))) {
+      throw new HttpsError(
+        'invalid-argument',
+        'Nama karakter mengandung kata kotor atau tidak pantas.'
+      );
+    }
     const nameLower = cleanName.toLowerCase();
 
     let claimedUsername: string | null = null;

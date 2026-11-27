@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import balanceJson from '../../functions/src/config/balance.json';
 import intercityZonesJson from '../../functions/src/config/intercityZones.json';
 import workSystemJson from '../../functions/src/config/workSystem.json';
+import { censorProfanity } from '../../functions/src/helpers/profanity';
 import type { KasirReceiptSubmission } from '../../functions/src/helpers/kasirMinimarketRuntime';
 import type { LapakServeSubmission } from '../../functions/src/helpers/lapakNiagaRuntime';
 import {
@@ -234,6 +235,7 @@ import { MinigameLobbyModal } from './ui/MinigameLobbyModal';
 import { MortgageSecurityModal } from './ui/MortgageSecurityModal';
 import { MyPropertyModal } from './ui/MyPropertyModal';
 import { NavigationMinimap } from './ui/NavigationMinimap';
+import { NearbyPlayerChatPrompt } from './ui/NearbyPlayerChatPrompt';
 import { NpcDialogModal } from './ui/NpcDialogModal';
 import { OffersModal } from './ui/OffersModal';
 import type { ActivePhoneChatTarget } from './ui/phone/MessagesApp';
@@ -349,6 +351,11 @@ import {
   saveGraphicsQuality,
 } from './world3d/performanceConfig';
 import { useMultiplayerSync } from './world3d/useMultiplayerSync';
+import {
+  buildNearbyPlayersSignature,
+  computeNearbyPlayers,
+  type NearbyPlayerInfo,
+} from './world3d/nearbyPlayers';
 import { useMinigameSync } from './world3d/useMinigameSync';
 import type { MinigameActionControls } from './world3d/MinigameWorldController';
 import {
@@ -577,7 +584,7 @@ const GameApp: React.FC = () => {
   );
   const localBubble = localBubbleState?.text ?? null;
   const triggerLocalBubble = useCallback((text: string) => {
-    const clean = text.trim();
+    const clean = censorProfanity(text.trim());
     if (!clean) return;
     setLocalBubbleState((prev) => ({ text: clean, seq: (prev?.seq ?? 0) + 1 }));
   }, []);
@@ -905,6 +912,15 @@ const GameApp: React.FC = () => {
   const [phoneNotifPrefVersion, setPhoneNotifPrefVersion] = useState(0);
   const [chatOpen, setChatOpen] = useState(false);
   const [chatUnreadCount, setChatUnreadCount] = useState(0);
+  const [nearbyPlayers, setNearbyPlayers] = useState<NearbyPlayerInfo[]>([]);
+  const [preferredNearbyUid, setPreferredNearbyUid] = useState<string | null>(null);
+  const [chatFocusNonce, setChatFocusNonce] = useState(0);
+  const [pendingQuickLocalMessage, setPendingQuickLocalMessage] = useState<{
+    text: string;
+    seq: number;
+  } | null>(null);
+  const nearbyPlayersRef = useRef<NearbyPlayerInfo[]>([]);
+  const nearbyPlayersSigRef = useRef('');
   const [minimapVisible, setMinimapVisible] = useState(
     () => typeof window === 'undefined' || window.innerWidth >= 768
   );
@@ -2608,6 +2624,7 @@ const GameApp: React.FC = () => {
     interiorRoomId: buildingInteriorSession?.roomId ?? null,
     inBusinessId: businessSession?.id ?? null,
     localBubble,
+    localBubbleSeq: localBubbleState?.seq ?? 0,
     highFreqSync: minigameHighFreq,
   });
 
@@ -7143,6 +7160,14 @@ const GameApp: React.FC = () => {
       if (isTextInputElement(e.target)) return;
       if (e.code === 'KeyC' && !anyModalOpen && !droneMode) {
         handleCycleCameraMode();
+      } else if (e.code === 'KeyT' && !anyModalOpen && !droneMode) {
+        e.preventDefault();
+        setChatOpen((prev) => {
+          if (!prev) {
+            setChatFocusNonce((n) => n + 1);
+          }
+          return !prev;
+        });
       } else if (e.code === 'Escape' && observeTarget && !anyModalOpen && !droneMode) {
         setObserveTarget(null);
       }
@@ -7731,6 +7756,116 @@ const GameApp: React.FC = () => {
     if (!character || !localBubble) return localBubbles;
     return { ...localBubbles, [character.uid]: localBubble };
   }, [character, localBubble, localBubbles]);
+
+  const sameVehicleUids = useMemo(() => {
+    const uids = new Set<string>();
+    if (!character) return uids;
+    if (activeDriveVehicle) {
+      const rv = rtdbVehiclesMap[activeDriveVehicle.vehicleId];
+      if (rv?.passengers) {
+        for (const p of Object.values(rv.passengers)) {
+          if (p?.uid && p.uid !== character.uid) uids.add(p.uid);
+        }
+      }
+    }
+    if (activePassengerVehicle) {
+      if (activePassengerVehicle.driverId && activePassengerVehicle.driverId !== character.uid) {
+        uids.add(activePassengerVehicle.driverId);
+      }
+      if (activePassengerVehicle.passengers) {
+        for (const p of Object.values(activePassengerVehicle.passengers)) {
+          if (p?.uid && p.uid !== character.uid) uids.add(p.uid);
+        }
+      }
+    }
+    return uids;
+  }, [activeDriveVehicle, activePassengerVehicle, character, rtdbVehiclesMap]);
+
+  const blockedUidsSet = useMemo(
+    () => new Set(blockedPlayers.map((b) => b.targetUid)),
+    [blockedPlayers]
+  );
+
+  useEffect(() => {
+    if (!character) {
+      if (nearbyPlayersSigRef.current !== '') {
+        nearbyPlayersSigRef.current = '';
+        nearbyPlayersRef.current = [];
+        setNearbyPlayers([]);
+      }
+      return;
+    }
+
+    const evaluateNearby = () => {
+      if (interiorState || businessSession || character.activeTrip || character.activeSleep) {
+        if (nearbyPlayersSigRef.current !== '') {
+          nearbyPlayersSigRef.current = '';
+          nearbyPlayersRef.current = [];
+          setNearbyPlayers([]);
+        }
+        return;
+      }
+
+      const pos = playerPosRef.current;
+      const next = computeNearbyPlayers({
+        myUid: character.uid,
+        myX: pos.x,
+        myZ: pos.z,
+        remotePlayers,
+        interiorRoomId: buildingInteriorSession?.roomId ?? null,
+        blockedUids: blockedUidsSet,
+        sameVehicleUids,
+        previousNearbyUids: nearbyPlayersRef.current.map((p) => p.uid),
+        localBubbles,
+      });
+      const sig = buildNearbyPlayersSignature(next);
+      if (sig !== nearbyPlayersSigRef.current) {
+        nearbyPlayersSigRef.current = sig;
+        nearbyPlayersRef.current = next;
+        setNearbyPlayers(next);
+      }
+    };
+
+    evaluateNearby();
+    const timer = window.setInterval(evaluateNearby, 450);
+    return () => window.clearInterval(timer);
+  }, [
+    blockedUidsSet,
+    buildingInteriorSession?.roomId,
+    businessSession,
+    character,
+    interiorState,
+    localBubbles,
+    playerPosRef,
+    remotePlayers,
+    sameVehicleUids,
+  ]);
+
+  const handleOpenDmWithPlayer = useCallback((target: { uid: string; name: string }) => {
+    setPhoneTargetChat({
+      kind: 'dm',
+      targetId: target.uid,
+      peerName: target.name,
+    });
+    setPhoneInitialApp('messages');
+    setPhoneOpen(true);
+  }, []);
+
+  const handleQuickGreetPlayer = useCallback(
+    (_target: NearbyPlayerInfo, greetingText: string) => {
+      setPendingQuickLocalMessage((prev) => ({
+        text: greetingText,
+        seq: (prev?.seq ?? 0) + 1,
+      }));
+    },
+    []
+  );
+
+  const handleOpenLocalChatWithPlayer = useCallback((target: NearbyPlayerInfo) => {
+    setPreferredNearbyUid(target.uid);
+    setChatOpen(true);
+    setChatFocusNonce((n) => n + 1);
+  }, []);
 
   const activeNpcBubbles = useMemo(() => {
     const out: Record<string, string> = {};
@@ -8768,6 +8903,26 @@ const GameApp: React.FC = () => {
         </>
       )}
 
+      {!isCutsceneMode &&
+        !droneMode &&
+        !anyModalOpen &&
+        !chatOpen &&
+        !decorationMode &&
+        !character.activeTrip &&
+        !character.activeSleep &&
+        nearbyPlayers.length > 0 && (
+          <NearbyPlayerChatPrompt
+            nearbyPlayers={nearbyPlayers}
+            drivingMode={Boolean(activeDriveVehicle)}
+            hasActiveNav={Boolean(activeNav)}
+            onQuickGreet={handleQuickGreetPlayer}
+            onOpenLocalChat={handleOpenLocalChatWithPlayer}
+            onOpenDm={(target) =>
+              handleOpenDmWithPlayer({ uid: target.uid, name: target.name })
+            }
+          />
+        )}
+
       {!isCutsceneMode && !droneMode && (
         <ChatBox
           isAuthenticated={Boolean(user)}
@@ -8780,12 +8935,17 @@ const GameApp: React.FC = () => {
           inBusinessId={businessSession?.id ?? null}
           localChatMessages={localChatHistory}
           nearbyNpc={nearbyNpc}
+          nearbyPlayers={nearbyPlayers}
+          preferredNearbyUid={preferredNearbyUid}
+          focusInputNonce={chatFocusNonce}
+          pendingQuickLocalMessage={pendingQuickLocalMessage}
           onLocalBubble={triggerLocalBubble}
           onNpcBubble={triggerNpcBubble}
           onOpenPhoneTab={(tab) => {
             setPhoneInitialApp(tab === 'friends' ? 'contacts' : 'messages');
             setPhoneOpen(true);
           }}
+          onOpenDmWithPlayer={handleOpenDmWithPlayer}
           onStartP2pAction={(target, tab) => {
             setPhoneP2pTarget({
               tab,

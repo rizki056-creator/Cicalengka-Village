@@ -11,6 +11,12 @@ import {
   buildWorldPresenceWritePayload,
   mapWorldPresenceDoc,
 } from '../worldPresenceFirestore';
+import {
+  computeNearbyPlayers,
+  getMeetingGreetingText,
+  getMeetingQuickPhrases,
+} from '../nearbyPlayers';
+import { mergeLocalChatMessages } from '../../ui/chatStateHelpers';
 
 function makeCharacter(uid: string, name: string, overrides: Partial<CharacterDoc> = {}): CharacterDoc {
   const now = 1_750_000_000_000;
@@ -434,5 +440,112 @@ describe('Uji Pertemuan 2 Player (RTDB + Fallback Firestore Live Presence)', () 
 
     expect(playerValidate).toContain("(now - data.child('updatedAt').val()) > 3000");
     expect(interiorValidate).toContain("(now - data.child('updatedAt').val()) > 3000");
+  });
+
+  it('10. Deteksi pertemuan 2 player (nearbyPlayers) menghormati radius 8m, histeresis, blokir, boncengan, dan bubble terbaru', () => {
+    const now = 1_750_000_000_000;
+    const budi = makeRtdbPlayer('uid_budi', 'Budi Santoso', 3, 0, now);
+    const cici = makeRtdbPlayer('uid_cici', 'Cici', 6.5, 0, now);
+    const farDedi = makeRtdbPlayer('uid_dedi', 'Dedi', 12, 0, now);
+    const blockedEko = makeRtdbPlayer('uid_eko', 'Eko', 2, 0, now);
+    const tandemRider = makeRtdbPlayer('uid_fajar', 'Fajar', 18, 0, now, { anim: 'passenger' });
+
+    const nearby = computeNearbyPlayers({
+      myUid: 'uid_self',
+      myX: 0,
+      myZ: 0,
+      remotePlayers: [cici, farDedi, budi, blockedEko, tandemRider],
+      blockedUids: ['uid_eko'],
+      sameVehicleUids: ['uid_fajar'],
+      localBubbles: {
+        uid_budi: 'Halo kang!',
+      },
+    });
+
+    expect(nearby.map((p) => p.uid)).toEqual(['uid_fajar', 'uid_budi', 'uid_cici']);
+    expect(nearby[0].sameVehicle).toBe(true);
+    expect(nearby[1].latestBubble).toBe('Halo kang!');
+    expect(nearby[1].distanceMeters).toBe(3);
+
+    // Histeresis: Cici bergeser ke 8.9m (masih tetap terdaftar bila sebelumnya sudah dekat)
+    const ciciSlightlyAway = makeRtdbPlayer('uid_cici', 'Cici', 8.9, 0, now + 1000);
+    const keptByHysteresis = computeNearbyPlayers({
+      myUid: 'uid_self',
+      myX: 0,
+      myZ: 0,
+      remotePlayers: [ciciSlightlyAway],
+      previousNearbyUids: ['uid_cici'],
+    });
+    expect(keptByHysteresis.map((p) => p.uid)).toEqual(['uid_cici']);
+
+    // Di luar radius + histeresis (> 9.5m) otomatis hilang
+    const ciciTooFar = makeRtdbPlayer('uid_cici', 'Cici', 10.0, 0, now + 2000);
+    const leftMeeting = computeNearbyPlayers({
+      myUid: 'uid_self',
+      myX: 0,
+      myZ: 0,
+      remotePlayers: [ciciTooFar],
+      previousNearbyUids: ['uid_cici'],
+    });
+    expect(leftMeeting).toHaveLength(0);
+
+    expect(getMeetingGreetingText(nearby[1])).toBe('Halo Budi!');
+    expect(getMeetingQuickPhrases(false)).toContain('Halo!');
+    expect(getMeetingQuickPhrases(true)).toContain('Pegangan ya!');
+  });
+
+  it('11. mergeLocalChatMessages mencegah duplikasi antara riwayat lokal ber-clientMsgId dan gema world_presence', () => {
+    const now = 1_750_000_000_000;
+    const merged = mergeLocalChatMessages({
+      scopedHistory: [
+        {
+          id: 'sim_u1_1',
+          clientMsgId: 'u1_abc',
+          senderUid: 'u1',
+          senderName: 'Asep',
+          message: 'Halo Budi!',
+          x: 0,
+          z: 0,
+          createdAt: now,
+        },
+        {
+          // Gema balik dari Firestore world_presence (tanpa clientMsgId)
+          senderUid: 'u1',
+          senderName: 'Asep',
+          message: 'Halo Budi!',
+          x: 0,
+          z: 0,
+          createdAt: now + 350,
+        },
+        {
+          senderUid: 'u2',
+          senderName: 'Budi',
+          message: 'Halo juga Asep!',
+          x: 2,
+          z: 0,
+          createdAt: now + 900,
+        },
+      ],
+      optimistic: [
+        {
+          key: 'opt:u1_abc',
+          clientMsgId: 'u1_abc',
+          senderUid: 'u1',
+          senderName: 'Asep',
+          message: 'Halo Budi!',
+          channel: 'local',
+          createdAtMs: now,
+          status: 'sent',
+        },
+      ],
+      blockedUids: new Set(),
+      mutedUids: new Set(),
+    });
+
+    expect(merged).toHaveLength(2);
+    expect(merged.map((m) => `${m.senderName}: ${m.message}`)).toEqual([
+      'Asep: Halo Budi!',
+      'Budi: Halo juga Asep!',
+    ]);
   });
 });

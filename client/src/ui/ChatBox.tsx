@@ -18,13 +18,19 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  MessageCircle,
   RotateCcw,
   Send,
+  UserCheck,
   UserPlus,
   VolumeX,
   X,
 } from 'lucide-react';
 import chatConfig from '../../../functions/src/config/chat.json';
+import {
+  censorProfanity,
+  sanitizeAndFilterMessage,
+} from '../../../functions/src/helpers/profanity';
 import {
   callChatWithNpc,
   callReportChatMessage,
@@ -35,6 +41,7 @@ import {
 import { db, handleFirestoreError, OperationType } from '../firebase/config';
 import { localSimulation } from '../firebase/localSimulation';
 import type { ClientDeterministicNpcPose } from '../firebase/npcDeterminism';
+import { getMeetingQuickPhrases, type NearbyPlayerInfo } from '../world3d/nearbyPlayers';
 import type {
   BlockedPlayerDoc,
   ChatChannelTab,
@@ -47,6 +54,7 @@ import {
   createClientMsgId,
   type DisplayChatMessage,
   GLOBAL_CHAT_QUERY_SPEC,
+  isMatchingLocalEcho,
   isScrollNearBottom,
   mergeGlobalChatMessages,
   mergeLocalChatMessages,
@@ -66,9 +74,14 @@ interface ChatBoxProps {
   inBusinessId?: string | null;
   localChatMessages?: RTDBLocalChat[];
   nearbyNpc?: ClientDeterministicNpcPose | null;
+  nearbyPlayers?: NearbyPlayerInfo[];
+  preferredNearbyUid?: string | null;
+  focusInputNonce?: number;
+  pendingQuickLocalMessage?: { text: string; seq: number } | null;
   onLocalBubble?: (msg: string) => void;
   onNpcBubble?: (npcId: string, msg: string) => void;
   onOpenPhoneTab?: (tab: 'messages' | 'friends') => void;
+  onOpenDmWithPlayer?: (target: { uid: string; name: string }) => void;
   onStartP2pAction?: (target: { uid: string; name: string }, tab: 'transfer' | 'trade') => void;
   onNotify: (msg: string) => void;
   open?: boolean;
@@ -88,9 +101,14 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
   inBusinessId = null,
   localChatMessages = [],
   nearbyNpc = null,
+  nearbyPlayers = [],
+  preferredNearbyUid = null,
+  focusInputNonce = 0,
+  pendingQuickLocalMessage = null,
   onLocalBubble,
   onNpcBubble,
   onOpenPhoneTab,
+  onOpenDmWithPlayer,
   onStartP2pAction,
   onNotify,
   open,
@@ -126,6 +144,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
 
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  const [selectedNearbyUid, setSelectedNearbyUid] = useState<string | null>(null);
   const [showJumpToBottom, setShowJumpToBottom] = useState(false);
   const [keyboardOffsetPx, setKeyboardOffsetPx] = useState(0);
 
@@ -135,8 +154,11 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
   });
 
   const scrollBoxRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const isNearBottomRef = useRef(true);
   const prevRenderedCountRef = useRef(0);
+  const lastHandledQuickSeqRef = useRef(0);
+  const lastHandledFocusNonceRef = useRef(0);
   const olderGlobalCountRef = useRef(0);
   olderGlobalCountRef.current = olderGlobalDocs.length;
   const onNotifyRef = useRef(onNotify);
@@ -147,6 +169,26 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
   if (nearbyNpc && !nearbyNpc.isSleeping && nearbyNpc.distanceToPlayer <= 8.0) {
     recentNpcTargetRef.current = { pose: nearbyNpc, seenAtMs: Date.now() };
   }
+
+  useEffect(() => {
+    if (preferredNearbyUid && nearbyPlayers.some((p) => p.uid === preferredNearbyUid)) {
+      setSelectedNearbyUid(preferredNearbyUid);
+      return;
+    }
+    if (nearbyPlayers.length === 0) {
+      setSelectedNearbyUid(null);
+      return;
+    }
+    setSelectedNearbyUid((prev) =>
+      prev && nearbyPlayers.some((p) => p.uid === prev) ? prev : nearbyPlayers[0].uid
+    );
+  }, [nearbyPlayers, preferredNearbyUid]);
+
+  const activeNearbyPlayer = useMemo(
+    () =>
+      nearbyPlayers.find((p) => p.uid === selectedNearbyUid) ?? nearbyPlayers[0] ?? null,
+    [nearbyPlayers, selectedNearbyUid]
+  );
 
   // Listener chat global yang benar: filter channel == 'global' + orderBy('createdAt', 'desc') + limit(pageSize)
   useEffect(() => {
@@ -266,7 +308,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
     return [...localChatMessages, ...localSimHistory];
   }, [localChatMessages, localSimHistory]);
 
-  // Bersihkan pesan optimistik lokal yang sudah muncul di feed lokal
+  // Bersihkan pesan optimistik lokal yang sudah muncul di feed lokal (via clientMsgId atau gema world_presence)
   useEffect(() => {
     if (combinedLocalRaw.length === 0) return;
     const confirmed = new Set(
@@ -274,11 +316,18 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
         .filter((m) => m.clientMsgId)
         .map((m) => `${m.senderUid}:${m.clientMsgId}`)
     );
-    if (confirmed.size === 0) return;
     setOptimisticMsgs((prev) =>
-      prev.filter(
-        (m) => !(m.channel === 'local' && m.clientMsgId && confirmed.has(`${m.senderUid}:${m.clientMsgId}`))
-      )
+      prev.filter((m) => {
+        if (m.channel !== 'local') return true;
+        if (m.clientMsgId && confirmed.has(`${m.senderUid}:${m.clientMsgId}`)) return false;
+        const matchedEcho = combinedLocalRaw.some((raw) =>
+          isMatchingLocalEcho(
+            { senderUid: raw.senderUid, message: raw.message, createdAtMs: raw.createdAt },
+            m
+          )
+        );
+        return !matchedEcho;
+      })
     );
   }, [combinedLocalRaw]);
 
@@ -407,6 +456,22 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
     const trimmed = rawText.trim();
     if (!trimmed) return;
 
+    let validatedMessage = trimmed;
+    try {
+      validatedMessage = sanitizeAndFilterMessage(trimmed, { rejectProfanity: true });
+    } catch (err) {
+      const errMsg = (err as Error)?.message || 'Pesan tidak diperbolehkan.';
+      if (existingKey) {
+        setOptimisticMsgs((prev) =>
+          prev.map((m) =>
+            m.key === existingKey ? { ...m, status: 'failed', errorText: errMsg } : m
+          )
+        );
+      }
+      onNotify(errMsg);
+      return;
+    }
+
     const clientMsgId = existingClientMsgId || createClientMsgId(characterUid);
     const key = existingKey || `opt:${clientMsgId}`;
     const nowMs = Date.now();
@@ -416,7 +481,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
       clientMsgId,
       senderUid: characterUid,
       senderName: characterName,
-      message: trimmed,
+      message: validatedMessage,
       channel: targetChannel,
       createdAtMs: nowMs,
       status: 'pending',
@@ -444,7 +509,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
         : null;
 
     if (targetChannel === 'local') {
-      onLocalBubble?.(trimmed);
+      onLocalBubble?.(validatedMessage);
     }
 
     const triggerNpcReply = (cleanText: string) => {
@@ -480,14 +545,15 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
     };
 
     try {
-      const res = await callSendChat(targetChannel, trimmed, {
+      const res = await callSendChat(targetChannel, validatedMessage, {
         clientMsgId,
         inBusinessId,
       });
+      const safeCleanMessage = censorProfanity(res.cleanMessage || validatedMessage);
 
       if (targetChannel === 'local') {
-        if (res.cleanMessage !== trimmed) {
-          onLocalBubble?.(res.cleanMessage);
+        if (safeCleanMessage !== validatedMessage) {
+          onLocalBubble?.(safeCleanMessage);
         }
         // Selalu simpan ke riwayat lokal klien saat mode simulasi atau saat ngobrol langsung dengan NPC
         if (localSimulation.isActive() || activeNpcTarget) {
@@ -498,7 +564,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
               clientMsgId,
               senderUid: characterUid,
               senderName: characterName,
-              message: res.cleanMessage,
+              message: safeCleanMessage,
               x: 0,
               z: 0,
               zone: currentZone,
@@ -513,12 +579,12 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
           // Tandai terkirim hingga snapshot RTDB/Firestore fallback tiba
           setOptimisticMsgs((prev) =>
             prev.map((m) =>
-              m.key === key ? { ...m, message: res.cleanMessage, status: 'sent' } : m
+              m.key === key ? { ...m, message: safeCleanMessage, status: 'sent' } : m
             )
           );
         }
 
-        triggerNpcReply(res.cleanMessage);
+        triggerNpcReply(safeCleanMessage);
       } else if (localSimulation.isActive()) {
         setLiveGlobalDocs((prev) => [
           {
@@ -526,7 +592,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
             clientMsgId,
             senderUid: characterUid,
             senderName: characterName,
-            message: res.cleanMessage,
+            message: safeCleanMessage,
             channel: 'global',
             createdAt: nowMs,
           },
@@ -536,13 +602,16 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
       } else {
         setOptimisticMsgs((prev) =>
           prev.map((m) =>
-            m.key === key ? { ...m, message: res.cleanMessage, status: 'sent' } : m
+            m.key === key ? { ...m, message: safeCleanMessage, status: 'sent' } : m
           )
         );
       }
     } catch (err) {
       const errMsg = (err as Error)?.message || 'Gagal mengirim pesan.';
-      const isModerationBlock = /(dibisukan|spam|kata kasar|terlalu cepat)/i.test(errMsg);
+      const isModerationBlock =
+        /(dibisukan|spam|kata kasar|kata kotor|pornografi|tidak diperbolehkan|terlalu cepat)/i.test(
+          errMsg
+        );
       if (targetChannel === 'local' && activeNpcTarget && !isModerationBlock) {
         // Jika backend localChat mengalami gangguan jaringan/RTDB, tetap lanjutkan chat langsung dengan NPC
         setLocalSimHistory((prev) => [
@@ -552,7 +621,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
             clientMsgId,
             senderUid: characterUid,
             senderName: characterName,
-            message: trimmed,
+            message: validatedMessage,
             x: 0,
             z: 0,
             zone: currentZone,
@@ -563,7 +632,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
           },
         ]);
         setOptimisticMsgs((prev) => prev.filter((m) => m.key !== key));
-        triggerNpcReply(trimmed);
+        triggerNpcReply(validatedMessage);
       } else {
         setOptimisticMsgs((prev) =>
           prev.map((m) => (m.key === key ? { ...m, status: 'failed', errorText: errMsg } : m))
@@ -575,11 +644,53 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
     }
   };
 
+  const dispatchMessageRef = useRef(dispatchMessage);
+  dispatchMessageRef.current = dispatchMessage;
+
+  useEffect(() => {
+    if (!focusInputNonce || focusInputNonce === lastHandledFocusNonceRef.current) return;
+    lastHandledFocusNonceRef.current = focusInputNonce;
+    setChannel('local');
+    setActiveModTarget(null);
+    if (!collapsed) {
+      window.setTimeout(() => inputRef.current?.focus(), 40);
+    }
+  }, [collapsed, focusInputNonce]);
+
+  useEffect(() => {
+    if (!pendingQuickLocalMessage || pendingQuickLocalMessage.seq === lastHandledQuickSeqRef.current) {
+      return;
+    }
+    lastHandledQuickSeqRef.current = pendingQuickLocalMessage.seq;
+    void dispatchMessageRef.current('local', pendingQuickLocalMessage.text);
+  }, [pendingQuickLocalMessage]);
+
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     if (channel !== 'local' && channel !== 'global') return;
     if (!input.trim() || sending) return;
     await dispatchMessage(channel, input);
+  };
+
+  const handleSendQuickPhrase = (phrase: string) => {
+    if (sending) return;
+    void dispatchMessage('local', phrase);
+  };
+
+  const handleAddNearbyFriend = async (player: NearbyPlayerInfo) => {
+    try {
+      const res = await callSendFriendRequest({
+        targetUid: player.uid,
+        targetName: player.name,
+      });
+      onNotify(
+        res.status === 'accepted'
+          ? `Anda dan ${player.name} sekarang berteman!`
+          : `Permintaan teman dikirim ke ${player.name}.`
+      );
+    } catch (err) {
+      onNotify((err as Error)?.message || 'Gagal mengirim permintaan teman.');
+    }
   };
 
   const handleBlockToggle = async (target: DisplayChatMessage) => {
@@ -816,6 +927,85 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
 
               {channel === 'local' || channel === 'global' ? (
                 <>
+                  {channel === 'local' && activeNearbyPlayer && (
+                    <div className="rounded-xl border border-[#86C76D]/40 bg-emerald-950/35 px-2 py-1.5 space-y-1.5">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <div className="flex items-center gap-1 min-w-0">
+                          <UserCheck className="h-3.5 w-3.5 text-[#86C76D] shrink-0" />
+                          <span className="text-[10.5px] font-bold text-emerald-200 truncate">
+                            Bertemu di sekitar
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          {onOpenDmWithPlayer && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onOpenDmWithPlayer({
+                                  uid: activeNearbyPlayer.uid,
+                                  name: activeNearbyPlayer.name,
+                                })
+                              }
+                              className="inline-flex items-center gap-1 rounded-md border border-[#7ECBA1]/45 bg-[#3BA9A4]/25 px-2 py-1 text-[10px] font-bold text-[#E6FAF5] hover:bg-[#3BA9A4]/40 cursor-pointer"
+                            >
+                              <MessageCircle className="h-3 w-3 shrink-0 text-[#7ECBA1]" />
+                              <span>DM</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => void handleAddNearbyFriend(activeNearbyPlayer)}
+                            className="inline-flex items-center gap-1 rounded-md bg-emerald-900/80 px-2 py-1 text-[10px] font-semibold text-emerald-100 hover:bg-emerald-800 cursor-pointer"
+                          >
+                            <UserPlus className="h-3 w-3 shrink-0" />
+                            <span>Teman</span>
+                          </button>
+                          {onStartP2pAction && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onStartP2pAction(
+                                  {
+                                    uid: activeNearbyPlayer.uid,
+                                    name: activeNearbyPlayer.name,
+                                  },
+                                  'transfer'
+                                )
+                              }
+                              className="inline-flex items-center gap-1 rounded-md border border-amber-400/40 bg-amber-500/20 px-2 py-1 text-[10px] font-semibold text-amber-200 hover:bg-amber-500/35 cursor-pointer"
+                            >
+                              <ArrowLeftRight className="h-3 w-3 shrink-0" />
+                              <span>Trade</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1">
+                        {nearbyPlayers.map((np) => {
+                          const isSelected = np.uid === activeNearbyPlayer.uid;
+                          return (
+                            <button
+                              key={np.uid}
+                              type="button"
+                              onClick={() => setSelectedNearbyUid(np.uid)}
+                              className={`rounded-md px-2 py-0.5 text-[10.5px] font-semibold transition-colors cursor-pointer ${
+                                isSelected
+                                  ? 'bg-[#86C76D] text-slate-950'
+                                  : 'bg-slate-900/90 text-slate-200 border border-slate-700 hover:bg-slate-800'
+                              }`}
+                            >
+                              {np.name}{' '}
+                              <span className="opacity-75 font-mono text-[9.5px]">
+                                ({np.sameVehicle ? 'Boncengan' : `${np.distanceMeters.toFixed(0)}m`})
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   <div className="relative">
                     <div
                       ref={scrollBoxRef}
@@ -923,6 +1113,22 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
                         {activeModTarget.senderName}
                       </span>
                       <div className="flex flex-wrap items-center gap-1">
+                        {onOpenDmWithPlayer && activeModTarget.senderUid !== characterUid && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onOpenDmWithPlayer({
+                                uid: activeModTarget.senderUid,
+                                name: activeModTarget.senderName,
+                              });
+                              setActiveModTarget(null);
+                            }}
+                            className="inline-flex items-center gap-1 rounded bg-[#3BA9A4]/30 border border-[#7ECBA1]/45 px-2 py-1 text-[10px] font-semibold text-[#E6FAF5] hover:bg-[#3BA9A4]/45"
+                          >
+                            <MessageCircle className="h-3 w-3" />
+                            Chat Pribadi
+                          </button>
+                        )}
                         {onStartP2pAction && activeModTarget.senderUid !== characterUid && (
                           <button
                             type="button"
@@ -978,17 +1184,36 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
                     </div>
                   )}
 
+                  {channel === 'local' && activeNearbyPlayer && (
+                    <div className="flex flex-wrap gap-1">
+                      {getMeetingQuickPhrases(activeNearbyPlayer.sameVehicle).map((phrase) => (
+                        <button
+                          key={phrase}
+                          type="button"
+                          disabled={sending}
+                          onClick={() => handleSendQuickPhrase(phrase)}
+                          className="rounded-lg border border-slate-700 bg-slate-900/90 px-2 py-1 text-[10.5px] font-medium text-slate-200 hover:border-emerald-400/60 hover:bg-slate-800 hover:text-white disabled:opacity-50 cursor-pointer"
+                        >
+                          {phrase}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
                   <form onSubmit={handleSend} className="flex gap-1.5">
                     <input
+                      ref={inputRef}
                       type="text"
                       maxLength={chatConfig.maxMessageLength}
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
                       placeholder={
                         channel === 'local'
-                          ? nearbyNpc && !nearbyNpc.isSleeping && nearbyNpc.distanceToPlayer <= 8.0
-                            ? `Ngobrol ke ${nearbyNpc.name} / warga sekitar...`
-                            : 'Ngobrol ka warga deukeut...'
+                          ? activeNearbyPlayer
+                            ? `Ngobrol dengan ${activeNearbyPlayer.name}...`
+                            : nearbyNpc && !nearbyNpc.isSleeping && nearbyNpc.distanceToPlayer <= 8.0
+                              ? `Ngobrol ke ${nearbyNpc.name} / warga sekitar...`
+                              : 'Ngobrol ka warga deukeut...'
                           : 'Tulis chat umum...'
                       }
                       className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"

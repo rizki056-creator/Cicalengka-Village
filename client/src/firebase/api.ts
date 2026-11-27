@@ -74,6 +74,7 @@ import {
   parseUserAccountFlags,
   type UserAccountFlags,
 } from './userProfileHelpers';
+import { sanitizeAndFilterMessage } from '../../../functions/src/helpers/profanity';
 
 export class CloudFunctionsUnavailableError extends Error {
   constructor(message: string) {
@@ -1438,7 +1439,7 @@ export async function callSendChat(
   message: string,
   opts?: { clientMsgId?: string; inBusinessId?: string | null }
 ) {
-  const cleanMessage = message.trim().slice(0, 160);
+  const cleanMessage = sanitizeAndFilterMessage(message, { rejectProfanity: true });
   const clientMsgId = opts?.clientMsgId;
   const res = await callServer(
     fnSendChat,
@@ -1618,10 +1619,14 @@ export async function callRemoveFriend(friendUid: string) {
 
 export async function callSendDirectMessage(payload: {
   targetUid: string;
+  targetName?: string;
   text: string;
   clientMsgId?: string;
 }) {
-  return callServer(fnSendDirectMessage, payload, () => localSimulation.sendDirectMessage(payload));
+  const { targetName, ...serverPayload } = payload;
+  return callServer(fnSendDirectMessage, serverPayload, () =>
+    localSimulation.sendDirectMessage({ ...serverPayload, targetName })
+  );
 }
 
 export async function callCreateGroup(payload: { name: string; memberUids?: string[] }) {

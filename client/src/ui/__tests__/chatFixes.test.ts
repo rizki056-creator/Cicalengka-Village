@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import chatConfig from '../../../../functions/src/config/chat.json';
 import {
+  censorProfanity,
+  containsProfanity,
   normalizeSpamComparison,
   sanitizeAndFilterMessage,
 } from '../../../../functions/src/helpers/profanity';
+import { callSendChat } from '../../firebase/api';
+import { localSimulation } from '../../firebase/localSimulation';
 import type { ChatLogDoc, RTDBLocalChat } from '../../types/game';
 import { clearKeysRecord, isTextInputElement } from '../../world3d/inputGuard';
 import {
@@ -369,5 +373,170 @@ describe('Langkah 2: Perbaikan Chat & Listener Stabil', () => {
     const keys: Record<string, boolean> = { KeyW: true, KeyA: true, KeyS: false };
     clearKeysRecord(keys);
     expect(keys).toEqual({ KeyW: false, KeyA: false, KeyS: false });
+  });
+
+  it('memblokir kata kotor dan konten pornografi termasuk variasi spasi, leetspeak, zero-width, Cyrillic, dan emoji', async () => {
+    const blockedSamples = [
+      'nonton bokep dulu',
+      'cari link porno yuk',
+      'buka xnxx.com sekarang',
+      'pornhub mantap',
+      'dasar kontol lu',
+      'memek bau',
+      'ngentot yuk',
+      'lagi colmek nih',
+      'open bo malam ini',
+      'pap tt dong kak',
+      'vcs yuk murah',
+      'fuck off bitch',
+      'suck my pussy',
+      // Bypass obfuskasi
+      'b o k e p',
+      'k.o.n.t.o.l',
+      'p0rn0',
+      'b0k3p',
+      'm3m3k',
+      's4ng3',
+      'koooontooool',
+      'bo\u200Bkep',
+      'рorn gratis', // Cyrillic р
+      'кontol banget', // Cyrillic к
+      'pòrnó',
+      'k😂o😂n😂t😂o😂l',
+      'kontolnya gede',
+      'link bokepan baru',
+    ];
+
+    for (const sample of blockedSamples) {
+      expect(containsProfanity(sample), `Harusnya terdeteksi: ${sample}`).toBe(true);
+      expect(
+        () => sanitizeAndFilterMessage(sample, { rejectProfanity: true }),
+        `Harusnya ditolak: ${sample}`
+      ).toThrow();
+      await expect(callSendChat('local', sample)).rejects.toThrow();
+      await expect(callSendChat('global', sample)).rejects.toThrow();
+    }
+  });
+
+  it('tidak memicu false-positive pada kata normal bahasa Indonesia, Sunda, Inggris, atau token game', () => {
+    const safeSamples = [
+      'Halo warga Cicalengka!',
+      'Ada cewek baik di stasiun',
+      'Mari kita teliti dengan seksama',
+      'Hasil analisis pasar sangat bagus',
+      'Kasus masuk ke meja kerja',
+      'Jalan-jalan ke pantai santai dulu',
+      'Teh manis hangat satu ya',
+      'Cuma mau beli bahan bangunan',
+      'Bata Merah (Paket 100 Bh)',
+      'Menuju CP 1 balapan dulu',
+      'Janji ngopi sore nanti ya',
+      'Abang keluar beli kopi sebentar',
+      'Toko ini open isi ulang galon',
+      'Who ready buat mabar?',
+      'Ibu gila belanja sayur hari ini',
+      'Rame sumpah di alun-alun',
+      'Foto ketemu teman lama',
+      'Panen enak di kebun',
+      'Lagi nonton hamil film dokumenter',
+      '[LOKASI|cicalengka|10|20|Rumah]',
+    ];
+
+    for (const safe of safeSamples) {
+      expect(containsProfanity(safe), `Harusnya aman: ${safe}`).toBe(false);
+      expect(() => sanitizeAndFilterMessage(safe, { rejectProfanity: true })).not.toThrow();
+      expect(censorProfanity(safe)).toBe(safe);
+    }
+  });
+
+  it('menyensor pesan lama atau bypass tampilan di global, lokal, world_presence, dan localSimulation NPC', () => {
+    const mergedGlobal = mergeGlobalChatMessages({
+      liveDocs: [
+        {
+          id: 'g_dirty',
+          senderUid: 'u_bad',
+          senderName: 'Bad',
+          message: 'nonton bokep dan kontol',
+          channel: 'global',
+          createdAt: 1_000,
+        },
+      ],
+      olderDocs: [],
+      optimistic: [],
+      blockedUids: new Set(),
+      mutedUids: new Set(),
+    });
+    expect(mergedGlobal[0].message).not.toMatch(/bokep|kontol/i);
+    expect(mergedGlobal[0].message).toContain('*');
+
+    const mergedLocal = mergeLocalChatMessages({
+      scopedHistory: [
+        {
+          id: 'l_dirty',
+          senderUid: 'u_bad',
+          senderName: 'Bad',
+          message: 'k.o.n.t.o.l',
+          x: 0,
+          z: 0,
+          zone: 'cicalengka',
+          createdAt: 2_000,
+        },
+      ],
+      optimistic: [],
+      blockedUids: new Set(),
+      mutedUids: new Set(),
+    });
+    expect(mergedLocal[0].message).not.toMatch(/kontol/i);
+    expect(mergedLocal[0].message).toContain('*');
+
+    const mappedPresence = mapWorldPresenceDoc(
+      'u_bad',
+      {
+        uid: 'u_bad',
+        name: 'Warga',
+        x: 5,
+        z: 5,
+        currentZone: 'cicalengka',
+        chatText: 'link p0rn0 gratis',
+        chatAtMs: 5_000,
+        updatedAt: 5_000,
+      },
+      5_000
+    );
+    expect(mappedPresence?.chatMsg?.message).not.toMatch(/p0rn0/i);
+    expect(mappedPresence?.chatMsg?.message).toContain('*');
+
+    const bubbles = computeLocalChatBubbles({
+      messages: [
+        {
+          senderUid: 'u_bad',
+          senderName: 'Warga',
+          message: 'open bo murah',
+          x: 0,
+          z: 0,
+          zone: 'cicalengka',
+          createdAt: 10_000,
+        },
+      ],
+      myX: 0,
+      myZ: 0,
+      myZone: 'cicalengka',
+      nowMs: 10_500,
+    });
+    expect(bubbles['u_bad']).not.toMatch(/open bo/i);
+    expect(bubbles['u_bad']).toContain('*');
+
+    localSimulation.activateNewCharacter('uid_chat_filter_test', {
+      name: 'Warga Baik',
+      gender: 'laki-laki',
+      skinColor: '#E8B898',
+      hairColor: '#261C15',
+      shirtColor: '#3B82F6',
+      pantsColor: '#1E293B',
+    });
+    expect(() => localSimulation.chatWithNpc('npc_mang_ujang', 'dasar kontol')).toThrow();
+    expect(() =>
+      localSimulation.sendDirectMessage({ targetUid: 'uid_peer', text: 'pap tt dong' })
+    ).toThrow();
   });
 });

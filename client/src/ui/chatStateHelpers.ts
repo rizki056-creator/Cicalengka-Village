@@ -1,4 +1,5 @@
 import chatConfig from '../../../functions/src/config/chat.json';
+import { censorProfanity } from '../../../functions/src/helpers/profanity';
 import type { ChatLogDoc, RTDBLocalChat } from '../types/game';
 
 export type ChatDeliveryStatus = 'pending' | 'sent' | 'failed';
@@ -88,7 +89,7 @@ export function mergeGlobalChatMessages(params: {
       clientMsgId: cid,
       senderUid: doc.senderUid,
       senderName: doc.senderName,
-      message: doc.message,
+      message: censorProfanity(doc.message || ''),
       channel: 'global',
       createdAtMs: toChatMillis(doc.createdAt),
       status: 'sent',
@@ -103,11 +104,23 @@ export function mergeGlobalChatMessages(params: {
     if (opt.clientMsgId && seenClientIds.has(`${opt.senderUid}:${opt.clientMsgId}`)) {
       continue; // Sudah dikonfirmasi oleh snapshot server
     }
-    byKey.set(opt.key, opt);
+    byKey.set(opt.key, { ...opt, message: censorProfanity(opt.message) });
   }
 
   const sorted = Array.from(byKey.values()).sort((a, b) => a.createdAtMs - b.createdAtMs);
   return sorted.length > maxItems ? sorted.slice(-maxItems) : sorted;
+}
+
+export function isMatchingLocalEcho(
+  a: { senderUid: string; message: string; createdAtMs: number },
+  b: { senderUid: string; message: string; createdAtMs: number },
+  windowMs = 10_000
+): boolean {
+  return (
+    a.senderUid === b.senderUid &&
+    a.message.trim() === b.message.trim() &&
+    Math.abs(a.createdAtMs - b.createdAtMs) <= windowMs
+  );
 }
 
 export function mergeLocalChatMessages(params: {
@@ -134,22 +147,40 @@ export function mergeLocalChatMessages(params: {
     if (cid) {
       seenClientIds.add(`${msg.senderUid}:${cid}`);
     }
-    const key = cid
-      ? `c:${msg.senderUid}:${cid}`
-      : msg.id
-        ? `id:${msg.id}`
-        : `m:${msg.senderUid}:${msg.createdAt}:${msg.message}`;
-    byKey.set(key, {
-      key,
+    const candidate: DisplayChatMessage = {
+      key: cid
+        ? `c:${msg.senderUid}:${cid}`
+        : msg.id
+          ? `id:${msg.id}`
+          : `m:${msg.senderUid}:${msg.createdAt}:${msg.message}`,
       id: msg.id,
       clientMsgId: cid,
       senderUid: msg.senderUid,
       senderName: msg.senderName,
-      message: msg.message,
+      message: censorProfanity(msg.message || ''),
       channel: 'local',
       createdAtMs: msg.createdAt,
       status: 'sent',
-    });
+    };
+
+    // Cegah duplikasi antara riwayat simulasi/RTDB (ber-clientMsgId) & gema Firestore world_presence (tanpa clientMsgId)
+    let matchedExistingKey: string | null = null;
+    for (const [k, existing] of byKey.entries()) {
+      if (isMatchingLocalEcho(existing, candidate)) {
+        matchedExistingKey = k;
+        break;
+      }
+    }
+    if (matchedExistingKey) {
+      const existing = byKey.get(matchedExistingKey)!;
+      if (!existing.clientMsgId && candidate.clientMsgId) {
+        byKey.delete(matchedExistingKey);
+        byKey.set(candidate.key, candidate);
+      }
+      continue;
+    }
+
+    byKey.set(candidate.key, candidate);
   }
 
   for (const opt of optimistic) {
@@ -157,7 +188,15 @@ export function mergeLocalChatMessages(params: {
     if (opt.clientMsgId && seenClientIds.has(`${opt.senderUid}:${opt.clientMsgId}`)) {
       continue;
     }
-    byKey.set(opt.key, opt);
+    let echoed = false;
+    for (const existing of byKey.values()) {
+      if (isMatchingLocalEcho(existing, opt)) {
+        echoed = true;
+        break;
+      }
+    }
+    if (echoed) continue;
+    byKey.set(opt.key, { ...opt, message: censorProfanity(opt.message) });
   }
 
   const sorted = Array.from(byKey.values()).sort((a, b) => a.createdAtMs - b.createdAtMs);
