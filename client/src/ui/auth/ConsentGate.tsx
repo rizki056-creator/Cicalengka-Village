@@ -25,20 +25,20 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
   return (
     <fieldset
       disabled={disabled}
-      className="space-y-2 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 text-left"
+      className="space-y-1.5 rounded-xl border border-white/10 bg-[#081018]/85 p-3.5 text-left"
     >
-      <legend className="px-1 text-xs font-semibold text-slate-300">
+      <legend className="px-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-300">
         {dictionary.consentSectionTitle}
       </legend>
 
-      <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-slate-900/70">
+      <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-white/[0.04]">
         <input
           type="checkbox"
           checked={acceptedTermsAndPrivacy}
           onChange={(e) => onToggleTermsAndPrivacy(e.target.checked)}
-          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-slate-600 bg-slate-900 text-emerald-500 accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-slate-500 bg-slate-900 text-emerald-500 accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
         />
-        <span className="text-xs leading-relaxed text-slate-300">
+        <span className="text-xs leading-relaxed text-slate-200">
           {dictionary.consentTermsAndPrivacyPrefix}
           <button
             type="button"
@@ -65,14 +65,14 @@ export const ConsentGate: React.FC<ConsentGateProps> = ({
         </span>
       </label>
 
-      <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-slate-900/70">
+      <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-white/[0.04]">
         <input
           type="checkbox"
           checked={confirmedMinimumAge}
           onChange={(e) => onToggleMinimumAge(e.target.checked)}
-          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-slate-600 bg-slate-900 text-emerald-500 accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-slate-500 bg-slate-900 text-emerald-500 accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
         />
-        <span className="text-xs leading-relaxed text-slate-300">
+        <span className="text-xs leading-relaxed text-slate-200">
           {dictionary.consentAgeLabel(minimumAge)}
         </span>
       </label>

@@ -54,7 +54,7 @@ export const GoogleButton: React.FC<GoogleButtonProps> = ({
       disabled={disabled || loading}
       aria-label={ariaLabel || label}
       aria-busy={loading}
-      className="group relative flex min-h-[48px] w-full items-center justify-center gap-3 rounded-xl border border-[#DADCE0] bg-white px-5 py-3 text-sm font-semibold text-[#1F1F1F] shadow-sm transition-colors duration-150 hover:bg-[#F8FAFC] active:bg-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
+      className="group relative flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-white/80 bg-white px-5 py-3 text-sm font-semibold text-[#111827] shadow-[0_12px_30px_rgba(16,185,129,0.18)] transition-colors duration-150 hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D1620] disabled:cursor-not-allowed disabled:opacity-60"
     >
       {loading ? (
         <Loader2 className="h-5 w-5 shrink-0 animate-spin text-slate-700" aria-hidden="true" />

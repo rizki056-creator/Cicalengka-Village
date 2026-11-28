@@ -251,6 +251,12 @@ import { ProfileFinanceModal } from './ui/ProfileFinanceModal';
 import { PropertyDetailModal } from './ui/PropertyDetailModal';
 import { QuestsModal } from './ui/QuestsModal';
 import { SamsatSimModal } from './ui/SamsatSimModal';
+import {
+  SceneLoadingOverlay,
+  formatSceneLoadingMeta,
+  type SceneLoadingMeta,
+  type SceneLoadingState,
+} from './ui/SceneLoadingOverlay';
 import { SettingsModal, type WeatherSetting } from './ui/SettingsModal';
 import { SleepOverlayModal } from './ui/SleepOverlayModal';
 import {
@@ -791,9 +797,16 @@ const GameApp: React.FC = () => {
   const exitedRoomIdRef = useRef<string | null>(null);
   const initialBuildingRestoreUidRef = useRef<string | null>(null);
   const entryGuardRef = useRef<EntryFlowGuard>(new EntryFlowGuard());
-  const entryFadeTimerRef = useRef<number | null>(null);
   const [isEntering, setIsEntering] = useState(false);
-  const [entryFadeActive, setEntryFadeActive] = useState(false);
+  const sceneLoadingTokenRef = useRef(0);
+  const sceneLoadingTimersRef = useRef<number[]>([]);
+  const [sceneLoading, setSceneLoading] = useState<SceneLoadingState>({
+    active: false,
+    kind: 'generic',
+    title: '',
+    subtitle: '',
+    progress: 0,
+  });
 
   // State WorkSystem Embodied 3D (Step 4)
   const [fsWorkSession, setFsWorkSession] = useState<WorkSessionDoc | null>(null);
@@ -2882,6 +2895,23 @@ const GameApp: React.FC = () => {
         character.lastPosition.z
       );
       lastZoneRef.current = character.currentZone || 'cicalengka';
+      setSceneLoading({
+        active: true,
+        ...formatSceneLoadingMeta('train_arrive', null, character.currentZone || 'cicalengka'),
+        progress: 72,
+      });
+      const arriveToken = ++sceneLoadingTokenRef.current;
+      sceneLoadingTimersRef.current.forEach((id) => window.clearTimeout(id));
+      sceneLoadingTimersRef.current = [
+        window.setTimeout(() => {
+          if (sceneLoadingTokenRef.current !== arriveToken) return;
+          setSceneLoading((prev) => ({ ...prev, progress: 100 }));
+        }, 380),
+        window.setTimeout(() => {
+          if (sceneLoadingTokenRef.current !== arriveToken) return;
+          setSceneLoading((prev) => ({ ...prev, active: false, progress: 0 }));
+        }, 640),
+      ];
     }
     wasActiveTripRef.current = isTripActive;
   }, [
@@ -3349,7 +3379,23 @@ const GameApp: React.FC = () => {
 
       playerPosRef.current.set(hp.x, hp.y ?? 1, hp.z);
       void flushWorldPosition(hp.x, hp.y ?? 1, hp.z, hp.rotY ?? 0);
-      triggerTransitionFade();
+      setSceneLoading({
+        active: true,
+        ...formatSceneLoadingMeta('hospital_rescue'),
+        progress: 65,
+      });
+      const rescueToken = ++sceneLoadingTokenRef.current;
+      sceneLoadingTimersRef.current.forEach((id) => window.clearTimeout(id));
+      sceneLoadingTimersRef.current = [
+        window.setTimeout(() => {
+          if (sceneLoadingTokenRef.current !== rescueToken) return;
+          setSceneLoading((prev) => ({ ...prev, progress: 100 }));
+        }, 400),
+        window.setTimeout(() => {
+          if (sceneLoadingTokenRef.current !== rescueToken) return;
+          setSceneLoading((prev) => ({ ...prev, active: false, progress: 0 }));
+        }, 650),
+      ];
 
       void callGetBills()
         .then((bRes) => {
@@ -3466,24 +3512,95 @@ const GameApp: React.FC = () => {
     }
   }, [actionBusy, character?.activeSleep, handleWakeSleep, serverNow]);
 
-  const triggerTransitionFade = useCallback(() => {
-    if (entryFadeTimerRef.current !== null) {
-      window.clearTimeout(entryFadeTimerRef.current);
+  const clearSceneLoadingTimers = useCallback(() => {
+    for (const timerId of sceneLoadingTimersRef.current) {
+      window.clearTimeout(timerId);
     }
-    setEntryFadeActive(true);
-    entryFadeTimerRef.current = window.setTimeout(() => {
-      setEntryFadeActive(false);
-      entryFadeTimerRef.current = null;
-    }, INTERACTION_BALANCE_CONFIG.entryFadeMs);
+    sceneLoadingTimersRef.current = [];
   }, []);
+
+  const beginSceneLoading = useCallback(
+    (meta: SceneLoadingMeta): number => {
+      clearSceneLoadingTimers();
+      const token = ++sceneLoadingTokenRef.current;
+      inputRef.current.moveX = 0;
+      inputRef.current.moveY = 0;
+      inputRef.current.camDeltaYaw = 0;
+      inputRef.current.camDeltaPitch = 0;
+      setSceneLoading({
+        active: true,
+        kind: meta.kind,
+        title: meta.title,
+        subtitle: meta.subtitle,
+        progress: 24,
+      });
+      sceneLoadingTimersRef.current.push(
+        window.setTimeout(() => {
+          if (sceneLoadingTokenRef.current !== token) return;
+          setSceneLoading((prev) => (prev.active ? { ...prev, progress: 58 } : prev));
+        }, 120),
+        window.setTimeout(() => {
+          if (sceneLoadingTokenRef.current !== token) return;
+          setSceneLoading((prev) => (prev.active ? { ...prev, progress: 80 } : prev));
+        }, 320),
+        window.setTimeout(() => {
+          if (sceneLoadingTokenRef.current !== token) return;
+          setSceneLoading((prev) => ({ ...prev, active: false, progress: 0 }));
+        }, 9000)
+      );
+      return token;
+    },
+    [clearSceneLoadingTimers]
+  );
+
+  const finishSceneLoading = useCallback(
+    (token: number, settleMs = 620) => {
+      if (sceneLoadingTokenRef.current !== token) return;
+      clearSceneLoadingTimers();
+      setSceneLoading((prev) =>
+        prev.active ? { ...prev, progress: Math.max(prev.progress, 86) } : prev
+      );
+      const completeStepMs = Math.max(160, settleMs - 170);
+      sceneLoadingTimersRef.current.push(
+        window.setTimeout(() => {
+          if (sceneLoadingTokenRef.current !== token) return;
+          setSceneLoading((prev) => (prev.active ? { ...prev, progress: 100 } : prev));
+        }, completeStepMs),
+        window.setTimeout(() => {
+          if (sceneLoadingTokenRef.current !== token) return;
+          inputRef.current.moveX = 0;
+          inputRef.current.moveY = 0;
+          inputRef.current.camDeltaYaw = 0;
+          inputRef.current.camDeltaPitch = 0;
+          setSceneLoading((prev) => ({ ...prev, active: false, progress: 0 }));
+        }, settleMs)
+      );
+    },
+    [clearSceneLoadingTimers]
+  );
+
+  const cancelSceneLoading = useCallback(
+    (token: number) => {
+      if (sceneLoadingTokenRef.current !== token) return;
+      clearSceneLoadingTimers();
+      setSceneLoading((prev) => ({ ...prev, active: false, progress: 0 }));
+    },
+    [clearSceneLoadingTimers]
+  );
+
+  const runQuickSceneLoading = useCallback(
+    (meta: SceneLoadingMeta, settleMs = 620) => {
+      const token = beginSceneLoading(meta);
+      finishSceneLoading(token, settleMs);
+    },
+    [beginSceneLoading, finishSceneLoading]
+  );
 
   useEffect(() => {
     return () => {
-      if (entryFadeTimerRef.current !== null) {
-        window.clearTimeout(entryFadeTimerRef.current);
-      }
+      clearSceneLoadingTimers();
     };
-  }, []);
+  }, [clearSceneLoadingTimers]);
 
   const handleExitInterior = useCallback(async () => {
     if (actionBusy || isEntering) return;
@@ -3499,11 +3616,7 @@ const GameApp: React.FC = () => {
       void flushWorldPosition(safeOut.x, safeOut.y, safeOut.z, safeOut.rotY);
     }
     entryGuardRef.current.markExit(Date.now());
-    inputRef.current.moveX = 0;
-    inputRef.current.moveY = 0;
-    inputRef.current.camDeltaYaw = 0;
-    inputRef.current.camDeltaPitch = 0;
-    triggerTransitionFade();
+    runQuickSceneLoading(formatSceneLoadingMeta('exit_to_town', null, zone), 600);
     setDecorationMode(false);
     setInteriorState(null);
     setNearbyActions([]);
@@ -3512,7 +3625,7 @@ const GameApp: React.FC = () => {
     } catch {
       // Abaikan error non-kritis saat keluar interior
     }
-  }, [actionBusy, character?.currentZone, flushWorldPosition, interiorState?.property, isEntering, triggerTransitionFade]);
+  }, [actionBusy, character?.currentZone, flushWorldPosition, interiorState?.property, isEntering, runQuickSceneLoading]);
 
   const handleExitBusiness = useCallback(() => {
     if (actionBusy || isEntering || !businessSession) return;
@@ -3528,14 +3641,10 @@ const GameApp: React.FC = () => {
       void flushWorldPosition(safeOut.x, safeOut.y, safeOut.z, safeOut.rotY);
     }
     entryGuardRef.current.markExit(Date.now());
-    inputRef.current.moveX = 0;
-    inputRef.current.moveY = 0;
-    inputRef.current.camDeltaYaw = 0;
-    inputRef.current.camDeltaPitch = 0;
-    triggerTransitionFade();
+    runQuickSceneLoading(formatSceneLoadingMeta('exit_to_town', null, zone), 600);
     setBusinessSession(null);
     setNearbyActions([]);
-  }, [actionBusy, businessSession, character?.currentZone, flushWorldPosition, isEntering, properties, triggerTransitionFade]);
+  }, [actionBusy, businessSession, character?.currentZone, flushWorldPosition, isEntering, properties, runQuickSceneLoading]);
 
   // Safe-restore khusus saat login / reconnect apabila karakter terakhir berada di dalam bangunan publik
   const safeRestoreBuildingSession = useCallback(
@@ -3607,6 +3716,10 @@ const GameApp: React.FC = () => {
         return;
       }
 
+      const preDef = getBuildingDef(buildingId);
+      const loadingToken = beginSceneLoading(
+        formatSceneLoadingMeta('building_enter', preDef?.name || 'Bangunan')
+      );
       entryGuardRef.current.beginEnter(Date.now());
       setIsEntering(true);
       setActionBusy(true);
@@ -3637,7 +3750,6 @@ const GameApp: React.FC = () => {
         setBusinessSession(null);
         setDecorationMode(false);
         setNearbyActions([]);
-        triggerTransitionFade();
         setBuildingInteriorSession({
           building: def,
           roomId: res.roomId || def.id,
@@ -3651,9 +3763,23 @@ const GameApp: React.FC = () => {
         entryGuardRef.current.endEnter(enteredKey);
         setIsEntering(false);
         setActionBusy(false);
+        if (enteredKey) {
+          finishSceneLoading(loadingToken, 620);
+        } else {
+          cancelSceneLoading(loadingToken);
+        }
       }
     },
-    [actionBusy, cancelNavigation, character, flushWorldPosition, showToast, triggerTransitionFade]
+    [
+      actionBusy,
+      beginSceneLoading,
+      cancelNavigation,
+      cancelSceneLoading,
+      character,
+      finishSceneLoading,
+      flushWorldPosition,
+      showToast,
+    ]
   );
 
   const handleEnterPropertyDirect = useCallback(
@@ -3669,6 +3795,10 @@ const GameApp: React.FC = () => {
         }
         return;
       }
+      const preProp = properties.find((pr) => pr.id === propertyId);
+      const loadingToken = beginSceneLoading(
+        formatSceneLoadingMeta('property_enter', preProp?.name || 'Hunian')
+      );
       entryGuardRef.current.beginEnter(Date.now());
       setIsEntering(true);
       setActionBusy(true);
@@ -3682,7 +3812,6 @@ const GameApp: React.FC = () => {
         inputRef.current.moveY = 0;
         inputRef.current.camDeltaYaw = 0;
         inputRef.current.camDeltaPitch = 0;
-        triggerTransitionFade();
         setBuildingInteriorSession(null);
         setBusinessSession(null);
         setInteriorState({ property: res.property, mode: 'resident' });
@@ -3696,9 +3825,24 @@ const GameApp: React.FC = () => {
         entryGuardRef.current.endEnter(enteredKey);
         setIsEntering(false);
         setActionBusy(false);
+        if (enteredKey) {
+          finishSceneLoading(loadingToken, 620);
+        } else {
+          cancelSceneLoading(loadingToken);
+        }
       }
     },
-    [actionBusy, cancelNavigation, character, flushWorldPosition, showToast, triggerTransitionFade]
+    [
+      actionBusy,
+      beginSceneLoading,
+      cancelNavigation,
+      cancelSceneLoading,
+      character,
+      finishSceneLoading,
+      flushWorldPosition,
+      properties,
+      showToast,
+    ]
   );
 
   const handleEnterBusiness3D = useCallback(
@@ -3716,18 +3860,14 @@ const GameApp: React.FC = () => {
       }
       entryGuardRef.current.beginEnter(Date.now());
       cancelNavigation();
-      inputRef.current.moveX = 0;
-      inputRef.current.moveY = 0;
-      inputRef.current.camDeltaYaw = 0;
-      inputRef.current.camDeltaPitch = 0;
-      triggerTransitionFade();
+      runQuickSceneLoading(formatSceneLoadingMeta('business_enter', biz.name), 640);
       setBuildingInteriorSession(null);
       setInteriorState(null);
       setBusinessSession(biz);
       setNearbyActions([]);
       entryGuardRef.current.endEnter(`business:${biz.id}`);
     },
-    [actionBusy, cancelNavigation, character, showToast, triggerTransitionFade]
+    [actionBusy, cancelNavigation, character, runQuickSceneLoading, showToast]
   );
 
   const handleExitBuilding = useCallback(async () => {
@@ -3738,6 +3878,10 @@ const GameApp: React.FC = () => {
     }
     setActionBusy(true);
     const leaving = buildingInteriorSession;
+    const loadingToken = beginSceneLoading(
+      formatSceneLoadingMeta('exit_to_town', null, leaving.building.zone)
+    );
+    let exitedOk = false;
     try {
       const res = await callExitBuilding();
       exitedRoomIdRef.current = leaving.roomId;
@@ -3755,17 +3899,32 @@ const GameApp: React.FC = () => {
       inputRef.current.moveY = 0;
       inputRef.current.camDeltaYaw = 0;
       inputRef.current.camDeltaPitch = 0;
-      triggerTransitionFade();
       setBuildingInteriorSession(null);
       setNearbyActions([]);
       clearOpenGatedModal();
+      exitedOk = true;
       showToast(`Keluar dari ${leaving.building.name}`);
     } catch (err) {
       showToast((err as Error)?.message || 'Gagal keluar dari bangunan.');
     } finally {
       setActionBusy(false);
+      if (exitedOk) {
+        finishSceneLoading(loadingToken, 580);
+      } else {
+        cancelSceneLoading(loadingToken);
+      }
     }
-  }, [actionBusy, buildingInteriorSession, clearOpenGatedModal, isEntering, isJailed, showToast, triggerTransitionFade]);
+  }, [
+    actionBusy,
+    beginSceneLoading,
+    buildingInteriorSession,
+    cancelSceneLoading,
+    clearOpenGatedModal,
+    finishSceneLoading,
+    isEntering,
+    isJailed,
+    showToast,
+  ]);
 
   const handleToggleTurnSignal = useCallback((mode: 'left' | 'right' | 'hazard') => {
     setVehicleTurnSignal((prev) => (prev === mode ? 'off' : mode));
@@ -3939,7 +4098,10 @@ const GameApp: React.FC = () => {
       setDriveInitialSpeedMps(
         snapshot ? Math.max(4, Math.min(25, snapshot.speedMps || 8)) : 0
       );
-      triggerTransitionFade();
+      const loadingToken = beginSceneLoading(
+        formatSceneLoadingMeta('zone_cross', gate.toLabel, gate.toZone)
+      );
+      let crossedOk = false;
       try {
         const res = await callCrossZoneByRoad(gate.id);
         const pos = res?.lastPosition ?? gate.spawnPos;
@@ -3978,6 +4140,7 @@ const GameApp: React.FC = () => {
               : gate.toZone === 'nagreg'
                 ? 'Kawasan Nagreg'
                 : 'Kota Cicalengka';
+        crossedOk = true;
         showToast(
           activeVehId
             ? `Memasuki ${destLabel} lewat ${gate.roadLabel}.`
@@ -3987,9 +4150,21 @@ const GameApp: React.FC = () => {
         showToast((err as Error)?.message || `Belum bisa melintas menuju ${gate.toLabel}.`);
       } finally {
         crossZoneInFlightRef.current = false;
+        if (crossedOk) {
+          finishSceneLoading(loadingToken, 680);
+        } else {
+          cancelSceneLoading(loadingToken);
+        }
       }
     },
-    [character, flushWorldPosition, showToast, triggerTransitionFade]
+    [
+      beginSceneLoading,
+      cancelSceneLoading,
+      character,
+      finishSceneLoading,
+      flushWorldPosition,
+      showToast,
+    ]
   );
 
   const handleDismountPassenger = useCallback(async () => {
@@ -8058,6 +8233,7 @@ const GameApp: React.FC = () => {
   const activeQuestsCount = questLogs.filter((q) => q.status === 'active').length;
 
   const movementLocked =
+    sceneLoading.active ||
     isCutsceneMode ||
     droneMode ||
     Boolean(observeTarget) ||
@@ -9292,7 +9468,7 @@ const GameApp: React.FC = () => {
           }
           entryGuardRef.current.beginEnter(Date.now());
           cancelNavigation();
-          triggerTransitionFade();
+          runQuickSceneLoading(formatSceneLoadingMeta('property_enter', prop.name), 640);
           setBuildingInteriorSession(null);
           setBusinessSession(null);
           setInteriorState({ property: prop, mode });
@@ -10163,13 +10339,7 @@ const GameApp: React.FC = () => {
         </div>
       )}
 
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none fixed inset-0 z-50 bg-slate-950 transition-opacity ${
-          entryFadeActive ? 'opacity-80' : 'opacity-0'
-        }`}
-        style={{ transitionDuration: `${INTERACTION_BALANCE_CONFIG.entryFadeMs}ms` }}
-      />
+      <SceneLoadingOverlay state={sceneLoading} />
 
       {toast && (
         <div

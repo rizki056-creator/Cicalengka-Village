@@ -26,8 +26,8 @@ export const AuthBackdropFallback: React.FC<AuthBackdropFallbackProps> = ({
       <div
         className={`absolute inset-0 transition-colors duration-1000 ${
           isNightPhase
-            ? 'bg-gradient-to-b from-[#161E38] via-[#24325B] to-[#1A243B]'
-            : 'bg-gradient-to-b from-[#3A84B8] via-[#9CD3EC] to-[#E6C596]'
+            ? 'bg-gradient-to-b from-[#111B33] via-[#1D2D52] to-[#0B1322]'
+            : 'bg-gradient-to-b from-[#3B8CC4] via-[#9AD4EE] to-[#E6C99B]'
         }`}
       />
 
@@ -36,8 +36,8 @@ export const AuthBackdropFallback: React.FC<AuthBackdropFallbackProps> = ({
         src={dioramaSrc}
         alt=""
         loading="eager"
-        className={`absolute inset-0 h-full w-full object-cover object-center opacity-55 ${
-          reducedMotion ? '' : 'transition-transform duration-[8000ms] ease-out scale-[1.03]'
+        className={`absolute inset-0 h-full w-full object-cover object-center opacity-90 ${
+          reducedMotion ? '' : 'transition-transform duration-[8000ms] ease-out scale-[1.02]'
         }`}
       />
 
@@ -46,17 +46,18 @@ export const AuthBackdropFallback: React.FC<AuthBackdropFallbackProps> = ({
         src={stationSrc}
         alt=""
         loading="eager"
-        className="hidden lg:block absolute -left-10 bottom-0 h-[70%] w-auto object-contain opacity-30 mix-blend-luminosity"
+        className="hidden xl:block absolute -left-8 bottom-0 h-[56%] w-auto object-contain opacity-25 mix-blend-soft-light"
       />
 
-      {/* Vignette hangat untuk menjaga kontras keterbacaan kartu masuk */}
+      {/* Scrim terarah: menjaga diorama tengah tetap terang sementara area teks tetap kontras */}
       <div
         className={`absolute inset-0 ${
           isNightPhase
-            ? 'bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-slate-950/45'
-            : 'bg-gradient-to-t from-slate-950/85 via-slate-900/45 to-slate-900/35'
+            ? 'bg-gradient-to-t from-[#070E16]/95 via-[#070E16]/45 to-[#070E16]/50 lg:bg-gradient-to-r lg:from-[#070E16]/85 lg:via-[#070E16]/35 lg:to-[#070E16]/65'
+            : 'bg-gradient-to-t from-[#070E16]/92 via-[#070E16]/35 to-[#070E16]/35 lg:bg-gradient-to-r lg:from-[#070E16]/82 lg:via-[#070E16]/25 lg:to-[#070E16]/55'
         }`}
       />
+      <div className="hidden lg:block absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#070E16]/88 via-[#070E16]/35 to-transparent" />
     </div>
   );
 };

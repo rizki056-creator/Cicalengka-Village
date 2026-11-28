@@ -589,8 +589,9 @@ export const LoginScene3D: React.FC<LoginScene3DProps> = ({
           onPhaseChange={onPhaseChange}
         />
       </Canvas>
-      {/* Vignette lembut agar keterbacaan kartu masuk tetap WCAG AA */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-slate-950/40" />
+      {/* Vignette terarah agar keterbacaan teks & kartu tetap WCAG AA tanpa menggelapkan diorama tengah */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070E16]/85 via-[#070E16]/20 to-[#070E16]/35 lg:bg-gradient-to-r lg:from-[#070E16]/75 lg:via-[#070E16]/15 lg:to-[#070E16]/45" />
+      <div className="pointer-events-none hidden lg:block absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-[#070E16]/85 via-[#070E16]/30 to-transparent" />
     </div>
   );
 };

@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 html,
 body,
 #root {
@@ -8,8 +14,9 @@ body,
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background-color: #0f172a;
+  background-color: #081018;
   color: #f8fafc;
+  font-family: var(--font-sans);
 }
 
 .no-scrollbar {

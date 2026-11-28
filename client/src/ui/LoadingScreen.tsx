@@ -23,47 +23,52 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
   const showPhoto = Boolean(welcomeUser?.photoURL && !photoFailed);
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-6">
-      <div className="w-full max-w-sm rounded-2xl border border-emerald-500/30 bg-slate-900 p-6 shadow-2xl text-center">
-        <div className="text-xs font-semibold tracking-wider text-emerald-400">
-          {LOGIN_CONFIG.appName}
-        </div>
-
-        {welcomeUser ? (
-          <div className="mt-3 flex flex-col items-center">
-            {showPhoto ? (
-              <img
-                src={welcomeUser.photoURL!}
-                alt={cleanName}
-                referrerPolicy="no-referrer"
-                onError={() => setPhotoFailed(true)}
-                className="h-14 w-14 rounded-full border-2 border-emerald-400/60 object-cover shadow-md"
-              />
-            ) : (
-              <div
-                aria-hidden="true"
-                className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-emerald-400/50 bg-emerald-500/15 text-lg font-bold text-emerald-200"
-              >
-                {cleanName.charAt(0).toUpperCase()}
-              </div>
-            )}
-            <h2 className="mt-2.5 text-lg font-bold text-white">
-              Wilujeng Sumping, {cleanName}
-            </h2>
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#081018] p-6">
+      <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-white/14 bg-[#0D1620] shadow-[0_24px_70px_rgba(2,6,18,0.8)] text-center">
+        <div className="h-1 w-full bg-emerald-400" />
+        <div className="p-6">
+          <div className="font-display text-xs font-bold uppercase tracking-[0.16em] text-amber-300">
+            {LOGIN_CONFIG.appName}
           </div>
-        ) : (
-          <h2 className="mt-1 text-lg font-bold text-white">Wilujeng Sumping</h2>
-        )}
 
-        <p className="mt-1 text-xs text-slate-400">{label}</p>
+          {welcomeUser ? (
+            <div className="mt-4 flex flex-col items-center">
+              {showPhoto ? (
+                <img
+                  src={welcomeUser.photoURL!}
+                  alt={cleanName}
+                  referrerPolicy="no-referrer"
+                  onError={() => setPhotoFailed(true)}
+                  className="h-14 w-14 rounded-full border-2 border-emerald-400/70 object-cover shadow-md"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-emerald-400/50 bg-emerald-500/15 font-display text-lg font-bold text-emerald-200"
+                >
+                  {cleanName.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <h2 className="mt-3 font-display text-xl font-bold text-white">
+                Wilujeng Sumping, {cleanName}
+              </h2>
+            </div>
+          ) : (
+            <h2 className="mt-2 font-display text-xl font-bold text-white">Wilujeng Sumping</h2>
+          )}
 
-        <div className="mt-5 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
-          <div
-            style={{ width: `${clamped}%` }}
-            className="h-full bg-emerald-500 transition-all duration-300"
-          />
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{label}</p>
+
+          <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+            <div
+              style={{ transform: `scaleX(${clamped / 100})` }}
+              className="h-full w-full origin-left bg-emerald-400 transition-transform duration-300 ease-out"
+            />
+          </div>
+          <div className="mt-2 font-mono text-xs font-semibold tabular-nums text-emerald-300">
+            {clamped}%
+          </div>
         </div>
-        <div className="mt-2 text-xs font-mono tabular-nums text-emerald-300">{clamped}%</div>
       </div>
     </div>
   );
