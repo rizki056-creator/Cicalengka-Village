@@ -663,6 +663,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = React.memo(({
         gl={{
           antialias: effectivePerf.antialias,
           powerPreference: 'high-performance',
+          stencil: false,
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.05,
         }}

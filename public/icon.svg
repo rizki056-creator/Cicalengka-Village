@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E4D3B" />
+      <stop offset="100%" stop-color="#0F2920" />
+    </linearGradient>
+    <linearGradient id="sunGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE082" />
+      <stop offset="100%" stop-color="#FF9E44" />
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgGrad)" stroke="#F2BC2E" stroke-width="14" />
+  <circle cx="348" cy="148" r="48" fill="url(#sunGrad)" />
+  <path d="M72 340 L196 172 L286 276 L354 196 L440 340 Z" fill="#528D49" />
+  <path d="M132 340 L232 214 L318 340 Z" fill="#3B7239" opacity="0.85" />
+  <rect x="64" y="334" width="384" height="54" rx="22" fill="#F4ECE0" />
+  <rect x="64" y="366" width="384" height="24" rx="10" fill="#457EC2" />
+  <rect x="86" y="346" width="54" height="16" rx="6" fill="#1E293B" />
+  <rect x="158" y="346" width="54" height="16" rx="6" fill="#1E293B" />
+  <rect x="230" y="346" width="54" height="16" rx="6" fill="#1E293B" />
+  <rect x="302" y="346" width="54" height="16" rx="6" fill="#1E293B" />
+  <rect x="374" y="346" width="48" height="16" rx="6" fill="#1E293B" />
+  <rect x="64" y="408" width="384" height="20" rx="10" fill="#F2BC2E" />
+</svg>

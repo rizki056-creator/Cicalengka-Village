@@ -35,6 +35,7 @@ import {
 } from '../firebase/vitalsUiHelpers';
 import type { BalanceConfig, CharacterDoc, ComputedStats, ZoneId } from '../types/game';
 import { ActionTileIcon, StatusTileIcon } from './GameIcons';
+import { PWAInstallButton } from './pwa/PWAInstallButton';
 import { useViewportMode } from './useViewportMode';
 
 interface GameHUDProps {
@@ -279,7 +280,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
           {/* Kiri: Waktu WIB, Tanggal, Hari, Suasana Siang/Malam & Online Ringkas */}
           <div
             title={`${effectiveRealClock.fullDateLabel} · ${effectiveRealClock.formattedTime} WIB (${effectiveRealClock.phaseLabel})`}
-            className={`pointer-events-auto bg-[#141C33]/85 backdrop-blur-md border border-[#F5EFE0]/22 shadow-xl flex items-center shrink-0 ${
+            className={`pointer-events-auto bg-[#141C33]/94 border border-[#F5EFE0]/22 shadow-xl flex items-center shrink-0 ${
               isCompactHud ? 'h-9 rounded-xl px-2 gap-1.5' : 'h-10 rounded-xl px-2.5 gap-2'
             }`}
           >
@@ -334,14 +335,14 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   setFoldMenuOpen(false);
                   onToggleMusic();
                 }}
-                className={`relative backdrop-blur-md border flex items-center justify-center gap-1 shadow-xl active:scale-95 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative border flex items-center justify-center gap-1 shadow-xl active:scale-95 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isCompactHud
                     ? 'h-9 w-9 rounded-xl px-0 text-[10.5px] font-bold'
                     : 'h-10 rounded-xl px-2.5 text-[11px] font-bold'
                 } ${
                   musicEnabled
-                    ? 'bg-[#141C33]/85 border-amber-400/50 text-amber-200 hover:bg-[#1B2542]'
-                    : 'bg-[#141C33]/80 border-[#F5EFE0]/20 text-slate-400 hover:text-slate-200 hover:bg-[#1B2542]'
+                    ? 'bg-[#141C33]/94 border-amber-400/50 text-amber-200 hover:bg-[#1B2542]'
+                    : 'bg-[#141C33]/92 border-[#F5EFE0]/20 text-slate-400 hover:text-slate-200 hover:bg-[#1B2542]'
                 }`}
                 aria-label={musicEnabled ? 'Matikan Musik Latar' : 'Nyalakan Musik Latar'}
                 aria-pressed={musicEnabled}
@@ -367,14 +368,14 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   setFoldMenuOpen(false);
                   onToggleChat();
                 }}
-                className={`relative backdrop-blur-md border flex items-center justify-center gap-1 shadow-xl active:scale-95 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative border flex items-center justify-center gap-1 shadow-xl active:scale-95 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isCompactHud
                     ? 'h-9 rounded-xl px-2 text-[10.5px] font-bold'
                     : 'h-10 rounded-xl px-2.5 text-[11px] font-bold'
                 } ${
                   chatOpen
                     ? 'bg-emerald-500 border-emerald-300 text-slate-950'
-                    : 'bg-[#141C33]/85 border-[#F5EFE0]/22 text-[#FFFDF8] hover:bg-[#1B2542]'
+                    : 'bg-[#141C33]/94 border-[#F5EFE0]/22 text-[#FFFDF8] hover:bg-[#1B2542]'
                 }`}
                 aria-label={chatOpen ? 'Tutup Chat Warga' : 'Buka Chat Warga'}
                 aria-pressed={chatOpen}
@@ -399,7 +400,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   setFoldMenuOpen(false);
                   onOpenPhone();
                 }}
-                className={`relative bg-[#141C33]/88 backdrop-blur-md border border-[#3BA9A4]/60 flex items-center justify-center gap-1 text-[#FFFDF8] hover:bg-[#1B2542] shadow-xl whitespace-nowrap shrink-0 active:scale-95 cursor-pointer ${
+                className={`relative bg-[#141C33]/94 border border-[#3BA9A4]/60 flex items-center justify-center gap-1 text-[#FFFDF8] hover:bg-[#1B2542] shadow-xl whitespace-nowrap shrink-0 active:scale-95 cursor-pointer ${
                   isCompactHud
                     ? 'h-9 rounded-xl px-2.5 text-[10.5px] font-bold'
                     : 'h-10 rounded-xl px-3 text-[11px] font-bold'
@@ -423,14 +424,14 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               <button
                 type="button"
                 onClick={() => setFoldMenuOpen((v) => !v)}
-                className={`relative backdrop-blur-md border flex items-center justify-center gap-1 shadow-xl active:scale-95 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative border flex items-center justify-center gap-1 shadow-xl active:scale-95 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isCompactHud
                     ? 'h-9 rounded-xl px-2 text-[10.5px] font-bold'
                     : 'h-10 rounded-xl px-2.5 text-[11px] font-bold'
                 } ${
                   foldMenuOpen
                     ? 'bg-[#3BA9A4] border-[#7ECBA1] text-[#0D1326]'
-                    : 'bg-[#141C33]/85 border-[#F5EFE0]/22 text-[#FFFDF8] hover:bg-[#1B2542]'
+                    : 'bg-[#141C33]/94 border-[#F5EFE0]/22 text-[#FFFDF8] hover:bg-[#1B2542]'
                 }`}
                 aria-label={foldMenuOpen ? 'Tutup menu lipat' : 'Buka menu lipat'}
                 aria-expanded={foldMenuOpen}
@@ -465,7 +466,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                   <div
                     role="menu"
                     aria-label="Menu Lipat Kontrol Layar"
-                    className="absolute right-0 top-[calc(100%+6px)] z-30 w-[232px] rounded-2xl border border-[#F5EFE0]/25 bg-[#141C33]/96 backdrop-blur-md p-2 shadow-2xl space-y-1.5"
+                    className="absolute right-0 top-[calc(100%+6px)] z-30 w-[232px] rounded-2xl border border-[#F5EFE0]/25 bg-[#141C33]/97 p-2 shadow-2xl space-y-1.5"
                   >
                     <div className="px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-slate-400">
                       Kontrol Tampilan
@@ -564,8 +565,11 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                             )}
                           </button>
                         )}
+                        <PWAInstallButton variant="menuItem" />
                       </div>
-                    ) : null}
+                    ) : (
+                      <PWAInstallButton variant="menuItem" />
+                    )}
                   </div>
                 </>
               )}

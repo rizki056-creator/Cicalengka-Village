@@ -74,10 +74,16 @@ export function computeSafeExteriorExitPosition(
     };
   }
 
+  let safeX = rawX;
+  let safeZ = rawZ;
+  if (zone !== 'cicalengka' && Math.abs(safeX) <= 14.5 && safeZ >= -51.0 && safeZ <= -41.5) {
+    safeZ = -40.4;
+  }
+
   return {
-    x: rawX,
+    x: safeX,
     y: 0.6,
-    z: rawZ,
+    z: safeZ,
     rotY: faceAwayRotY,
   };
 }

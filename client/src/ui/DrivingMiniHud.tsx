@@ -74,7 +74,7 @@ export const DrivingMiniHud: React.FC<DrivingMiniHudProps> = ({
   if (compactRaceMode) {
     return (
       <div
-        className={`fixed z-20 pointer-events-auto rounded-xl border border-[#F5EFE0]/25 bg-[#161E38]/88 text-[#FFFDF8] shadow-xl backdrop-blur-md ${
+        className={`fixed z-20 pointer-events-auto rounded-xl border border-[#F5EFE0]/25 bg-[#161E38]/95 text-[#FFFDF8] shadow-xl ${
           isMobileLandscape
             ? 'bottom-2.5 left-1/2 -translate-x-1/2 px-2 py-1 w-[176px]'
             : isCompactHud
@@ -140,7 +140,7 @@ export const DrivingMiniHud: React.FC<DrivingMiniHudProps> = ({
 
   return (
     <div
-      className={`fixed z-20 pointer-events-auto rounded-xl border border-[#F5EFE0]/25 bg-[#161E38]/90 text-[#FFFDF8] shadow-xl backdrop-blur-md ${
+      className={`fixed z-20 pointer-events-auto rounded-xl border border-[#F5EFE0]/25 bg-[#161E38]/95 text-[#FFFDF8] shadow-xl ${
         isMobileLandscape
           ? 'bottom-2.5 left-1/2 -translate-x-1/2 px-2 py-1 w-[198px]'
           : isCompactHud

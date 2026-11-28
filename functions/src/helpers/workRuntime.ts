@@ -1,7 +1,7 @@
 import balanceConfigJson from '../config/balance.json';
 import jobsConfigJson from '../config/jobs.json';
 import workSystemConfigJson from '../config/workSystem.json';
-import { isHourWithinSchedule } from './jobRules';
+import { computeEducationWageBonus, isHourWithinSchedule } from './jobRules';
 import {
   createInitialMinimarketStationStates,
   getMinimarketConfig,
@@ -197,6 +197,8 @@ export interface WageBreakdown {
   rankMultiplier: number;
   vehicleBonusRate: number;
   vehicleBonusPay: number;
+  educationBonusRate?: number;
+  educationBonusPay?: number;
   vitalsPayMultiplier: number;
   grossTotal: number;
   incomeTax: number;
@@ -234,6 +236,7 @@ export interface JobWorkConfigResolved {
   energyCost: number;
   hygieneCost: number;
   minDurationSec: number;
+  requiredSkills?: Record<string, number>;
   skillGain: Record<string, number>;
   family: ResolvedFamilyConfig;
 }
@@ -370,6 +373,7 @@ export function resolveJobWorkConfig(jobId: string, bizType?: string | null): Jo
       energyCost: 14,
       hygieneCost: 6,
       minDurationSec: 20,
+      requiredSkills: {},
       skillGain: { komunikasi: 1, hitung: 1 },
       family: familyRaw,
     };
@@ -406,6 +410,7 @@ export function resolveJobWorkConfig(jobId: string, bizType?: string | null): Jo
     energyCost: Number(jobEntry?.energyCost ?? 18),
     hygieneCost: Number(jobEntry?.hygieneCost ?? 8),
     minDurationSec: Number(jobEntry?.minDurationSec ?? 25),
+    requiredSkills: (jobEntry?.requiredSkills as unknown as Record<string, number>) ?? {},
     skillGain: (jobEntry?.skillGain as unknown as Record<string, number>) ?? { hitung: 1, komunikasi: 1 },
     family: mergedFamily,
   };
@@ -681,6 +686,7 @@ export class JobRuntime {
     assignedVehicleId?: string | null;
     rankIndex?: number;
     activeWorkerCount?: number;
+    skills?: Record<string, number>;
     isTraining?: boolean;
     nowMs: number;
   }): WorkSessionState {
@@ -865,6 +871,8 @@ export class JobRuntime {
         rankMultiplier: 1,
         vehicleBonusRate: 0,
         vehicleBonusPay: 0,
+        educationBonusRate: 0,
+        educationBonusPay: 0,
         vitalsPayMultiplier: 1,
         grossTotal: 0,
         incomeTax: 0,
@@ -884,6 +892,7 @@ export class JobRuntime {
       nowMs: params.nowMs,
       rankIndex: params.rankIndex,
       activeWorkerCount: params.activeWorkerCount,
+      skills: params.skills,
     });
     return baseSession;
   }
@@ -897,6 +906,8 @@ export class JobRuntime {
     rankIndex?: number;
     activeWorkerCount?: number;
     vehicleBonusRate?: number;
+    educationBonusRate?: number;
+    skills?: Record<string, number>;
     vitalsPayMultiplier?: number;
     incomeTaxRate?: number;
     dayDurationMs?: number;
@@ -916,6 +927,14 @@ export class JobRuntime {
     const isAfkZeroPay = counters.unitsDone < minUnits;
     const rankMultiplier = Math.max(1, Number(params.rankMultiplier ?? 1));
     const vehicleBonusRate = Math.max(0, Number(params.vehicleBonusRate ?? 0));
+    const educationBonusRate =
+      typeof params.educationBonusRate === 'number'
+        ? Math.max(0, Math.min(0.85, Number(params.educationBonusRate)))
+        : computeEducationWageBonus({
+            requiredSkills: params.jobConfig.requiredSkills,
+            skillGain: params.jobConfig.skillGain,
+            skills: params.skills,
+          }).bonusRate;
     const vitalsPayMultiplier = Math.max(0.2, Number(params.vitalsPayMultiplier ?? 1));
     const incomeTaxRate = Math.max(0, Number(params.incomeTaxRate ?? 0.05));
 
@@ -931,6 +950,8 @@ export class JobRuntime {
         rankMultiplier,
         vehicleBonusRate,
         vehicleBonusPay: 0,
+        educationBonusRate,
+        educationBonusPay: 0,
         vitalsPayMultiplier,
         grossTotal: 0,
         incomeTax: 0,
@@ -952,6 +973,8 @@ export class JobRuntime {
         rankMultiplier,
         vehicleBonusRate,
         vehicleBonusPay: 0,
+        educationBonusRate,
+        educationBonusPay: 0,
         vitalsPayMultiplier,
         grossTotal: 0,
         incomeTax: 0,
@@ -1090,7 +1113,11 @@ export class JobRuntime {
     const grossBeforeMods = subtotalBeforeWindow + shiftWindowBonusPay;
     const afterRank = Math.round(grossBeforeMods * rankMultiplier);
     const vehicleBonusPay = Math.round(afterRank * vehicleBonusRate);
-    const grossTotal = Math.max(0, Math.round((afterRank + vehicleBonusPay) * vitalsPayMultiplier));
+    const educationBonusPay = Math.round(afterRank * educationBonusRate);
+    const grossTotal = Math.max(
+      0,
+      Math.round((afterRank + vehicleBonusPay + educationBonusPay) * vitalsPayMultiplier)
+    );
     const incomeTax = Math.round(grossTotal * incomeTaxRate);
     const netPay = Math.max(0, grossTotal - incomeTax);
 
@@ -1105,6 +1132,8 @@ export class JobRuntime {
       rankMultiplier,
       vehicleBonusRate,
       vehicleBonusPay,
+      educationBonusRate,
+      educationBonusPay,
       vitalsPayMultiplier,
       grossTotal,
       incomeTax,
@@ -1121,6 +1150,7 @@ export class JobRuntime {
     events: WorkEventInput[];
     rankIndex?: number;
     activeWorkerCount?: number;
+    skills?: Record<string, number>;
     nowMs: number;
   }): {
     nextSession: WorkSessionState;
@@ -2908,6 +2938,7 @@ export class JobRuntime {
       nowMs: params.nowMs,
       rankIndex: effectiveRankIndex,
       activeWorkerCount: effectiveActiveWorkers,
+      skills: params.skills,
     });
 
     const updatedWorkplace = this.syncWorkplaceSlot(

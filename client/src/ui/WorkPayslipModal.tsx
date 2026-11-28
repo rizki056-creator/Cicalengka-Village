@@ -198,6 +198,16 @@ export const WorkPayslipModal: React.FC<WorkPayslipModalProps> = ({
               </span>
             </div>
           )}
+          {(breakdown.educationBonusPay ?? 0) > 0 && (
+            <div className="flex items-center justify-between px-3.5 py-2">
+              <span className="text-slate-300">
+                Bonus Sekolah / Pendidikan (+{Math.round((breakdown.educationBonusRate ?? 0) * 100)}%)
+              </span>
+              <span className="font-mono font-semibold tabular-nums text-violet-300">
+                +{formatRp(breakdown.educationBonusPay ?? 0)}
+              </span>
+            </div>
+          )}
           {breakdown.errorPenalty > 0 && (
             <div className="flex items-center justify-between px-3.5 py-2">
               <span className="text-rose-200">Penalti Kesalahan</span>

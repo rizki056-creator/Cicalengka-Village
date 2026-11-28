@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Briefcase, Building2, Car, CheckCircle2, HelpCircle, MapPin, Search, ShieldCheck } from 'lucide-react';
-import { evaluateJobNonVehicleEligibility } from '../../../functions/src/helpers/jobRules';
+import {
+  computeEducationWageBonus,
+  evaluateJobNonVehicleEligibility,
+} from '../../../functions/src/helpers/jobRules';
 import { callApplyJob, callHireEmployee, callResignJob } from '../firebase/api';
 import { formatRupiah } from '../firebase/gameTime';
 import { getDefaultPhase2Config } from '../firebase/phase2ConfigCache';
@@ -249,7 +252,7 @@ export const JobsModal: React.FC<JobsModalProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-xs font-bold text-sky-200">
               <HelpCircle className="h-3.5 w-3.5 text-sky-300 shrink-0" />
-              <span>Cara Kerja &amp; Naikkan Skill (Fisik, Hitung, dll.)</span>
+              <span>Sekolah &amp; Kursus Bikin Gaji Lebih Besar</span>
             </div>
             <button
               type="button"
@@ -262,14 +265,12 @@ export const JobsModal: React.FC<JobsModalProps> = ({
           {showGuide && (
             <ol className="mt-2 space-y-1 text-[11px] text-slate-200 leading-relaxed list-decimal pl-4">
               <li>
-                <span className="font-semibold text-white">Cek Syarat Skill &amp; SIM:</span> Jika tertulis{' '}
-                <span className="text-rose-300 font-semibold">fisik 0/6</span>, penuhi dulu skill tersebut (pekerjaan awal seperti <span className="text-emerald-300 font-semibold">Kasir Minimarket</span> bisa dilamar dengan skill 0).
+                <span className="font-semibold text-white">Bebas Melamar Tanpa Syarat Skill:</span> Semua pekerjaan reguler bisa langsung dilamar tanpa batas skill atau reputasi (khusus ojek/sopir tetap butuh kendaraan &amp; SIM aktif).
               </li>
               <li>
-                <span className="font-semibold text-white">Cara Dapat Skill Fisik:</span> Buka{' '}
-                <span className="text-violet-300 font-semibold">HP → Menu Kota → Balai Kursus</span> lalu ke{' '}
-                <span className="text-violet-300 font-semibold">Balai Kursus &amp; Sekolah Cicalengka</span> (barat Stasiun). Pilih{' '}
-                <span className="text-amber-300 font-semibold">Pelatihan Logistik &amp; Stamina</span> (Rp 20.000, +8 s.d. +10 Fisik). Kerja sebagai <span className="text-sky-200">Kurir / Sopir Logistik / Buruh Pabrik</span> juga melatih skill Fisik per shift.
+                <span className="font-semibold text-white">Sekolah &amp; Kursus Naikkan Gaji:</span> Ikuti kursus di{' '}
+                <span className="text-violet-300 font-semibold">Balai Kursus &amp; Sekolah Cicalengka</span> (HP → Menu Kota → Balai Kursus). Skill yang kamu pelajari memberi{' '}
+                <span className="text-emerald-300 font-semibold">bonus gaji hingga +85%</span> di setiap shift!
               </li>
               <li>
                 <span className="font-semibold text-white">Lamar &amp; Mulai Shift:</span> Tekan{' '}
@@ -449,6 +450,11 @@ export const JobsModal: React.FC<JobsModalProps> = ({
             const isCurrent = currentJob?.jobId === job.id;
             const isHighlighted = highlightJobId === job.id;
             const nonVehElig = evaluateJobNonVehicleEligibility(job, character, serverNowMs);
+            const eduBonus = computeEducationWageBonus({
+              requiredSkills: job.requiredSkills,
+              skillGain: job.skillGain,
+              skills,
+            });
             const vehElig = evaluateVehicleJobEligibilityClient(
               job,
               vehicles,
@@ -505,6 +511,17 @@ export const JobsModal: React.FC<JobsModalProps> = ({
                       <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-emerald-300 font-semibold">
                         Gaji dasar {formatRupiah(job.basePay)}
                       </span>
+                      <span
+                        className={`rounded px-1.5 py-0.5 font-semibold ${
+                          eduBonus.bonusRate > 0
+                            ? 'bg-violet-500/20 text-violet-200'
+                            : 'bg-slate-800 text-slate-300'
+                        }`}
+                      >
+                        {eduBonus.bonusRate > 0
+                          ? `Bonus Sekolah +${Math.round(eduBonus.bonusRate * 100)}%`
+                          : 'Sekolah/Kursus → Gaji lebih besar'}
+                      </span>
                       <span className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">
                         -{job.energyCost} Energi · -{job.hygieneCost} Bersih
                       </span>
@@ -528,43 +545,14 @@ export const JobsModal: React.FC<JobsModalProps> = ({
                       })()}
                       {(Object.keys(job.requiredSkills) as SkillKey[])
                         .filter((k) => job.requiredSkills[k] > 0)
-                        .map((k) => {
-                          const ok = (skills[k] || 0) >= job.requiredSkills[k];
-                          return (
-                            <span
-                              key={k}
-                              className={`rounded px-1.5 py-0.5 ${
-                                ok
-                                  ? 'bg-emerald-500/15 text-emerald-300'
-                                  : 'bg-rose-500/15 text-rose-300'
-                              }`}
-                            >
-                              {k} {skills[k] || 0}/{job.requiredSkills[k]}
-                            </span>
-                          );
-                        })}
-                      {typeof job.minReputation === 'number' && (
-                        <span
-                          className={`rounded px-1.5 py-0.5 font-medium ${
-                            nonVehElig.meetsReputation
-                              ? 'bg-emerald-500/15 text-emerald-300'
-                              : 'bg-rose-500/15 text-rose-300'
-                          }`}
-                        >
-                          Reputasi {Math.round(nonVehElig.currentReputation)}/{job.minReputation}
-                        </span>
-                      )}
-                      {job.requiresCleanRecord && (
-                        <span
-                          className={`rounded px-1.5 py-0.5 font-medium ${
-                            nonVehElig.meetsCleanRecord
-                              ? 'bg-emerald-500/15 text-emerald-300'
-                              : 'bg-rose-500/15 text-rose-300'
-                          }`}
-                        >
-                          Catatan Kriminal: {nonVehElig.meetsCleanRecord ? 'Bersih' : 'Tercatat'}
-                        </span>
-                      )}
+                        .map((k) => (
+                          <span
+                            key={k}
+                            className="rounded bg-sky-500/15 px-1.5 py-0.5 text-sky-200"
+                          >
+                            Utama: {k} (punya {skills[k] || 0})
+                          </span>
+                        ))}
                       {nonVehElig.isPoliceSuspended && (
                         <span className="rounded bg-rose-500/20 px-1.5 py-0.5 font-semibold text-rose-300">
                           Skorsing Propam Aktif
@@ -616,9 +604,9 @@ export const JobsModal: React.FC<JobsModalProps> = ({
                         )}
                       </div>
                     )}
-                    {!nonVehElig.meetsSkills && (
+                    {eduBonus.bonusRate === 0 && (
                       <div className="mt-1.5 text-[10px] text-violet-300">
-                        Skill kurang — tingkatkan lewat Balai Kursus (HP → Menu Kota → Balai Kursus).
+                        Sekolah/kursus di Balai Kursus akan menambah bonus gaji untuk pekerjaan ini.
                       </div>
                     )}
                   </div>

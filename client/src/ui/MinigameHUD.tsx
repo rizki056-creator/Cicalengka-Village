@@ -134,7 +134,7 @@ export const MinigameHUD: React.FC<MinigameHUDProps> = ({
       >
         {isActiveMatch ? (
           /* Mode Ringkas Saat Pertandingan / Balapan Berlangsung */
-          <div className="pointer-events-auto rounded-xl border border-[#F5EFE0]/25 bg-[#161E38]/88 backdrop-blur-md px-2.5 py-1.5 text-[#FFFDF8] shadow-xl">
+          <div className="pointer-events-auto rounded-xl border border-[#F5EFE0]/25 bg-[#161E38]/95 px-2.5 py-1.5 text-[#FFFDF8] shadow-xl">
             <div className="flex items-center gap-2 sm:gap-2.5">
               {room.kind !== 'balap_motor' ? (
                 /* Scoreboard Ringkas Futsal / Basket */
@@ -208,7 +208,7 @@ export const MinigameHUD: React.FC<MinigameHUDProps> = ({
           </div>
         ) : (
           /* Panel Lobby / Selesai (Tetap Rapi & Ringkas) */
-          <div className="pointer-events-auto w-full rounded-2xl border border-[#F5EFE0]/30 bg-[#161E38]/94 backdrop-blur-md px-3 py-2 text-[#FFFDF8] shadow-2xl space-y-1.5">
+          <div className="pointer-events-auto w-full rounded-2xl border border-[#F5EFE0]/30 bg-[#161E38]/96 px-3 py-2 text-[#FFFDF8] shadow-2xl space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <Trophy className="h-3.5 w-3.5 text-[#F7D166] shrink-0" />

@@ -311,7 +311,7 @@ export const WorldMapModal: React.FC<WorldMapModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-45 flex items-center justify-center bg-[#060A14]/82 backdrop-blur-md p-2 sm:p-4"
+      className="fixed inset-0 z-45 flex items-center justify-center bg-[#060A14]/88 p-2 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -445,11 +445,11 @@ export const WorldMapModal: React.FC<WorldMapModalProps> = ({
 
             {/* Kompas Utara & Info Wilayah (Kiri Atas) */}
             <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2">
-              <div className="flex h-10 w-10 flex-col items-center justify-center rounded-xl border border-white/15 bg-[#0F172A]/90 backdrop-blur-md shadow-lg">
+              <div className="flex h-10 w-10 flex-col items-center justify-center rounded-xl border border-white/15 bg-[#0F172A]/95 shadow-lg">
                 <span className="text-[10px] font-black text-red-400 leading-none">U</span>
                 <span className="text-[8px] font-bold text-slate-400 leading-none mt-0.5">N</span>
               </div>
-              <div className="hidden sm:block rounded-xl border border-white/10 bg-[#0F172A]/86 backdrop-blur-md px-3 py-1.5 shadow-lg">
+              <div className="hidden sm:block rounded-xl border border-white/10 bg-[#0F172A]/94 px-3 py-1.5 shadow-lg">
                 <div className="text-[11px] font-bold text-white flex items-center gap-1.5">
                   <span>{zoneMeta.label}</span>
                   {viewedZone !== currentZone && (
@@ -542,7 +542,7 @@ export const WorldMapModal: React.FC<WorldMapModalProps> = ({
             </div>
 
             {/* Legenda & Skala Metrik Peta (Kiri Bawah) */}
-            <div className="pointer-events-none absolute bottom-3 left-3 hidden sm:flex items-center gap-3 rounded-xl border border-white/10 bg-[#0F172A]/90 backdrop-blur-md px-3 py-1.5 text-[10px] text-slate-300 shadow-lg">
+            <div className="pointer-events-none absolute bottom-3 left-3 hidden sm:flex items-center gap-3 rounded-xl border border-white/10 bg-[#0F172A]/95 px-3 py-1.5 text-[10px] text-slate-300 shadow-lg">
               <span className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-red-500 ring-1 ring-white" />
                 Anda
@@ -572,7 +572,7 @@ export const WorldMapModal: React.FC<WorldMapModalProps> = ({
             </div>
 
             {/* Readout Kursor Langsung / Petunjuk Klik Titik (Kanan Bawah) */}
-            <div className="pointer-events-none absolute bottom-3 right-3 rounded-xl border border-white/10 bg-[#0F172A]/88 backdrop-blur-md px-2.5 py-1 text-[10px] text-slate-300">
+            <div className="pointer-events-none absolute bottom-3 right-3 rounded-xl border border-white/10 bg-[#0F172A]/95 px-2.5 py-1 text-[10px] text-slate-300">
               {hoverPoint ? (
                 <span className="font-mono tabular-nums text-[#7BC4EB]">
                   Kursor X {hoverPoint.x.toFixed(0)} · Z {hoverPoint.z.toFixed(0)} · Klik untuk GPS

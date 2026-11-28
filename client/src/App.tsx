@@ -3499,6 +3499,10 @@ const GameApp: React.FC = () => {
       void flushWorldPosition(safeOut.x, safeOut.y, safeOut.z, safeOut.rotY);
     }
     entryGuardRef.current.markExit(Date.now());
+    inputRef.current.moveX = 0;
+    inputRef.current.moveY = 0;
+    inputRef.current.camDeltaYaw = 0;
+    inputRef.current.camDeltaPitch = 0;
     triggerTransitionFade();
     setDecorationMode(false);
     setInteriorState(null);
@@ -3524,6 +3528,10 @@ const GameApp: React.FC = () => {
       void flushWorldPosition(safeOut.x, safeOut.y, safeOut.z, safeOut.rotY);
     }
     entryGuardRef.current.markExit(Date.now());
+    inputRef.current.moveX = 0;
+    inputRef.current.moveY = 0;
+    inputRef.current.camDeltaYaw = 0;
+    inputRef.current.camDeltaPitch = 0;
     triggerTransitionFade();
     setBusinessSession(null);
     setNearbyActions([]);
@@ -3620,6 +3628,10 @@ const GameApp: React.FC = () => {
         exitedRoomIdRef.current = null;
         initialBuildingRestoreUidRef.current = character.uid;
         cancelNavigation();
+        inputRef.current.moveX = 0;
+        inputRef.current.moveY = 0;
+        inputRef.current.camDeltaYaw = 0;
+        inputRef.current.camDeltaPitch = 0;
         setDroneMode(false);
         setInteriorState(null);
         setBusinessSession(null);
@@ -3666,6 +3678,10 @@ const GameApp: React.FC = () => {
         await flushWorldPosition(p.x, p.y, p.z, 0);
         const res = await callEnterProperty(propertyId);
         cancelNavigation();
+        inputRef.current.moveX = 0;
+        inputRef.current.moveY = 0;
+        inputRef.current.camDeltaYaw = 0;
+        inputRef.current.camDeltaPitch = 0;
         triggerTransitionFade();
         setBuildingInteriorSession(null);
         setBusinessSession(null);
@@ -3700,6 +3716,10 @@ const GameApp: React.FC = () => {
       }
       entryGuardRef.current.beginEnter(Date.now());
       cancelNavigation();
+      inputRef.current.moveX = 0;
+      inputRef.current.moveY = 0;
+      inputRef.current.camDeltaYaw = 0;
+      inputRef.current.camDeltaPitch = 0;
       triggerTransitionFade();
       setBuildingInteriorSession(null);
       setInteriorState(null);
@@ -3731,6 +3751,10 @@ const GameApp: React.FC = () => {
       const exitPos = res.position ?? fallbackExit;
       playerPosRef.current.set(exitPos.x, Math.max(0.5, exitPos.y ?? 0.6), exitPos.z);
       entryGuardRef.current.markExit(Date.now());
+      inputRef.current.moveX = 0;
+      inputRef.current.moveY = 0;
+      inputRef.current.camDeltaYaw = 0;
+      inputRef.current.camDeltaPitch = 0;
       triggerTransitionFade();
       setBuildingInteriorSession(null);
       setNearbyActions([]);
@@ -8520,6 +8544,8 @@ const GameApp: React.FC = () => {
             onZoomStep={handleZoomStep}
             hideZoom
             drivingMode={Boolean(activeDriveVehicle) && !droneMode && !anyModalOpen}
+            movementLocked={movementLocked}
+            resetKey={`${currentZoneId}:${interiorState?.property.id ?? ''}:${businessSession?.id ?? ''}:${buildingInteriorSession?.roomId ?? ''}:${Boolean(activeDriveVehicle)}`}
             largeTouchControls={largeTouchControls}
             isHeadlightsOn={
               vehicleHeadlightsManual !== null ? vehicleHeadlightsManual : false
@@ -8781,7 +8807,7 @@ const GameApp: React.FC = () => {
           )}
           {!droneMode && !anyModalOpen && !observeTarget && character.activeOjekRide && (
             <div
-              className={`fixed z-20 left-1/2 -translate-x-1/2 flex items-center gap-3 rounded-2xl border border-emerald-400/55 bg-[#161E38]/92 px-4 py-2 text-xs text-slate-100 shadow-2xl backdrop-blur-md ${
+              className={`fixed z-20 left-1/2 -translate-x-1/2 flex items-center gap-3 rounded-2xl border border-emerald-400/55 bg-[#161E38]/95 px-4 py-2 text-xs text-slate-100 shadow-2xl ${
                 isMobileLandscape ? 'bottom-3' : isCompactHud ? 'bottom-[184px]' : 'bottom-5'
               }`}
             >
@@ -8845,7 +8871,7 @@ const GameApp: React.FC = () => {
           )}
           {!droneMode && !anyModalOpen && activePassengerVehicle && (
             <div
-              className={`fixed z-20 left-1/2 -translate-x-1/2 flex items-center gap-3 rounded-2xl border border-sky-400/50 bg-[#161E38]/90 px-4 py-2 text-xs text-slate-100 shadow-2xl backdrop-blur-md ${
+              className={`fixed z-20 left-1/2 -translate-x-1/2 flex items-center gap-3 rounded-2xl border border-sky-400/50 bg-[#161E38]/95 px-4 py-2 text-xs text-slate-100 shadow-2xl ${
                 isMobileLandscape ? 'bottom-3' : isCompactHud ? 'bottom-[184px]' : 'bottom-5'
               }`}
             >
@@ -10048,7 +10074,7 @@ const GameApp: React.FC = () => {
       )}
 
       {hospitalRescueModal && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/80 sm:p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/82 sm:p-4">
           <div className="w-full sm:max-w-md max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-2xl border border-b-0 sm:border-b border-rose-500/40 bg-[#141C33] p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:p-5 text-slate-100 shadow-2xl">
             <div className="flex justify-center -mt-2 pb-2 sm:hidden" aria-hidden="true">
               <span className="h-1 w-10 rounded-full bg-white/25" />

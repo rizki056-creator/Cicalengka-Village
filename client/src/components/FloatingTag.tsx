@@ -102,7 +102,6 @@ const ProjectedWorldDom: React.FC<ProjectedWorldDomProps> = ({
     const group = groupRef.current;
     if (!el || !group || !visible) return;
 
-    camera.updateMatrixWorld();
     group.updateWorldMatrix(true, false);
     _worldPos.setFromMatrixPosition(group.matrixWorld);
     _camPos.setFromMatrixPosition(camera.matrixWorld);

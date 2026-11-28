@@ -672,6 +672,7 @@ export const LocalPlayer: React.FC<LocalPlayerProps> = ({
         ref={rbRef}
         position={initialSpawn}
         colliders={false}
+        canSleep={false}
         enabledRotations={[false, false, false]}
         mass={PLAYER_CAPSULE_CONFIG.mass}
         linearDamping={PLAYER_CAPSULE_CONFIG.exteriorLinearDamping}

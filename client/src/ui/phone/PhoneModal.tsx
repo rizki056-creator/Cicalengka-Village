@@ -781,7 +781,7 @@ export const PhoneModal: React.FC<PhoneModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/72 p-0 sm:p-4"
       onClick={onClose}
     >
       <div

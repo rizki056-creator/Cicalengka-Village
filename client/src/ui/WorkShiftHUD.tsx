@@ -107,8 +107,8 @@ export const WorkShiftHUD: React.FC<WorkShiftHUDProps> = ({
       } rounded-2xl border ${
         highContrastMode
           ? 'border-[#FFFDF8] bg-[#0B1020]/98 ring-2 ring-[#F7D166]/60'
-          : 'border-[#F5EFE0]/25 bg-[#141C33]/92'
-      } backdrop-blur-md text-[#FFFDF8] shadow-xl ${largeTextMode ? 'text-[13px]' : ''}`}
+          : 'border-[#F5EFE0]/25 bg-[#141C33]/96'
+      } text-[#FFFDF8] shadow-xl ${largeTextMode ? 'text-[13px]' : ''}`}
     >
       <div className="px-3 py-2 space-y-1.5">
         {/* Baris atas: judul pekerjaan + status */}

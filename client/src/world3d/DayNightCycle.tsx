@@ -142,6 +142,8 @@ export const DayNightCycle: React.FC<DayNightCycleProps> = React.memo(({
   const fogFarRef = useRef(175);
   const [nightLightsMounted, setNightLightsMounted] = useState(false);
   const nightLightsMountedRef = useRef(false);
+  const interiorAppliedRef = useRef(false);
+  const prevLightTargetRef = useRef<{ x: number; z: number } | null>(null);
 
   const perf = QUALITY_PRESETS[quality];
   const shadowMapSize = perf.shadowMapSize;
@@ -216,32 +218,39 @@ export const DayNightCycle: React.FC<DayNightCycleProps> = React.memo(({
 
   useFrame((_, delta) => {
     if (interiorMode) {
-      scene.background = INTERIOR_BG;
-      if (scene.fog !== null) scene.fog = null;
-      gl.toneMappingExposure = 1.05;
-      if (ambientLightRef.current) {
-        ambientLightRef.current.color.set('#FFF8EE');
-        ambientLightRef.current.intensity = 0.56;
-      }
-      if (hemiLightRef.current) {
-        hemiLightRef.current.color.set('#FFF8EE');
-        hemiLightRef.current.groundColor.set('#7A6B5D');
-        hemiLightRef.current.intensity = 0.62;
-      }
-      if (dirLightRef.current) {
-        dirLightRef.current.target.position.set(0, 0, 0);
-        dirLightRef.current.target.updateMatrixWorld();
-        dirLightRef.current.position.set(-6, 12, 6);
-        dirLightRef.current.color.set('#FFF5E4');
-        dirLightRef.current.intensity = 0.38;
-      }
-      if (nightLightsMountedRef.current) {
-        nightLightsMountedRef.current = false;
-        setNightLightsMounted(false);
+      if (!interiorAppliedRef.current) {
+        interiorAppliedRef.current = true;
+        prevLightTargetRef.current = null;
+        scene.background = INTERIOR_BG;
+        if (scene.fog !== null) scene.fog = null;
+        gl.toneMappingExposure = 1.05;
+        if (ambientLightRef.current) {
+          ambientLightRef.current.color.set('#FFF8EE');
+          ambientLightRef.current.intensity = 0.56;
+        }
+        if (hemiLightRef.current) {
+          hemiLightRef.current.color.set('#FFF8EE');
+          hemiLightRef.current.groundColor.set('#7A6B5D');
+          hemiLightRef.current.intensity = 0.62;
+        }
+        if (dirLightRef.current) {
+          dirLightRef.current.target.position.set(0, 0, 0);
+          dirLightRef.current.target.updateMatrixWorld();
+          dirLightRef.current.position.set(-6, 12, 6);
+          dirLightRef.current.color.set('#FFF5E4');
+          dirLightRef.current.intensity = 0.38;
+        }
+        if (nightLightsMountedRef.current) {
+          nightLightsMountedRef.current = false;
+          setNightLightsMounted(false);
+        }
       }
       return;
     }
 
+    if (interiorAppliedRef.current) {
+      interiorAppliedRef.current = false;
+    }
     if (scene.fog !== fog) {
       scene.fog = fog;
     }
@@ -358,8 +367,15 @@ export const DayNightCycle: React.FC<DayNightCycleProps> = React.memo(({
       const snap = Math.max(1, perf.shadowTexelSnapMeters);
       const targetX = droneMode ? 0 : Math.round(px / snap) * snap;
       const targetZ = droneMode ? 0 : Math.round(pz / snap) * snap;
-      dirLightRef.current.target.position.set(targetX, 0, targetZ);
-      dirLightRef.current.target.updateMatrixWorld();
+      if (
+        !prevLightTargetRef.current ||
+        prevLightTargetRef.current.x !== targetX ||
+        prevLightTargetRef.current.z !== targetZ
+      ) {
+        prevLightTargetRef.current = { x: targetX, z: targetZ };
+        dirLightRef.current.target.position.set(targetX, 0, targetZ);
+        dirLightRef.current.target.updateMatrixWorld();
+      }
 
       if (elevation >= -0.02) {
         // Jaga posisi cahaya dominan 3/4 dari kiri-depan-atas saat siang agar shading bangunan mirip diorama referensi

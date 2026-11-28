@@ -372,7 +372,7 @@ export const CutscenePlayer: React.FC<CutscenePlayerProps> = ({
       <div className="pointer-events-none relative z-20 flex flex-1 items-center justify-center px-4">
         {hud.titleOverlay && (
           <div
-            className="max-w-lg rounded-2xl border border-amber-400/35 bg-slate-950/75 px-7 py-5 text-center shadow-2xl backdrop-blur-md transition-opacity duration-300"
+            className="max-w-lg rounded-2xl border border-amber-400/35 bg-slate-950/88 px-7 py-5 text-center shadow-2xl transition-opacity duration-300"
             style={{ opacity: hud.titleOverlay.opacity }}
           >
             <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-300">
@@ -393,7 +393,7 @@ export const CutscenePlayer: React.FC<CutscenePlayerProps> = ({
         {/* Floating Subtitle Box above bottom letterbox */}
         {hud.activeSubtitle && (
           <div className="pointer-events-none absolute -top-4 -translate-y-full px-4 w-full flex justify-center">
-            <div className="max-w-2xl rounded-xl border border-white/15 bg-slate-950/88 px-4 py-2.5 text-center shadow-xl backdrop-blur-md">
+            <div className="max-w-2xl rounded-xl border border-white/15 bg-slate-950/94 px-4 py-2.5 text-center shadow-xl">
               <p className="text-sm sm:text-base font-medium leading-relaxed text-slate-50">
                 {hud.activeSubtitle}
               </p>

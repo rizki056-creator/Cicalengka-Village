@@ -53,7 +53,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 ${zIndexClass} flex items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm sm:p-4`}
+      className={`fixed inset-0 ${zIndexClass} flex items-end sm:items-center justify-center bg-slate-950/82 sm:p-4`}
       onClick={() => {
         if (!disableBackdropClose) onClose();
       }}

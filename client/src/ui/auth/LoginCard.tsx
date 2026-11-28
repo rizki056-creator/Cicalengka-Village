@@ -15,6 +15,7 @@ import { LOGIN_CONFIG, pickLocalized, type SupportedLocale } from '../../config/
 import type { AuthDictionary, AuthModalTopic } from '../../i18n/auth';
 import { ConsentGate } from './ConsentGate';
 import { GoogleButton } from './GoogleButton';
+import { PWAInstallButton } from '../pwa/PWAInstallButton';
 
 interface LoginCardProps {
   locale: SupportedLocale;
@@ -107,6 +108,7 @@ export const LoginCard: React.FC<LoginCardProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
+          <PWAInstallButton variant="header" locale={locale} />
           <button
             type="button"
             onClick={onToggleAudioMuted}
@@ -314,6 +316,8 @@ export const LoginCard: React.FC<LoginCardProps> = ({
             <p className="text-center text-xs leading-relaxed text-slate-300">
               {dict.autoAccountHint}
             </p>
+
+            <PWAInstallButton variant="banner" locale={locale} showGuideFallback />
           </div>
 
           {activeTip && (

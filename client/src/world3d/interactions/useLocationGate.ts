@@ -294,18 +294,23 @@ export function useLocationGate({
     ]
   );
 
-  // Perbarui jarak minimap/kartu/navigasi setiap 250ms & pantau kedatangan / histeresis
+  // Perbarui jarak minimap/kartu/navigasi secara hemat (350ms saat navigasi aktif, 700ms saat berjalan normal)
+  const hasActiveNav = Boolean(activeNav);
   useEffect(() => {
     if (!character) return;
+    const intervalMs = hasActiveNav ? 350 : 700;
+    const minDelta = hasActiveNav ? 0.4 : 0.75;
     const timer = window.setInterval(() => {
       const px = playerPosRef.current.x;
       const pz = playerPosRef.current.z;
       setLivePosTick((prev) =>
-        Math.abs(prev.x - px) > 0.25 || Math.abs(prev.z - pz) > 0.25 ? { x: px, z: pz } : prev
+        Math.abs(prev.x - px) > minDelta || Math.abs(prev.z - pz) > minDelta
+          ? { x: px, z: pz }
+          : prev
       );
-    }, 250);
+    }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [character, playerPosRef]);
+  }, [character, hasActiveNav, playerPosRef]);
 
   // Pantau kedatangan tujuan navigasi aktif
   useEffect(() => {

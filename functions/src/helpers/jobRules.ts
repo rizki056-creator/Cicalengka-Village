@@ -81,20 +81,67 @@ export interface JobEligibilitySummary {
   reason: string | null;
 }
 
+export interface EducationWageBonusSummary {
+  bonusRate: number;
+  bonusPercent: number;
+  relevantSkillPoints: number;
+  totalSkillPoints: number;
+}
+
+const ALL_SCHOOL_SKILLS = ['komunikasi', 'fisik', 'hitung', 'teknis'] as const;
+
+/**
+ * Menghitung bonus gaji berbasis hasil sekolah & kursus pemain.
+ * - Skill utama yang sesuai bidang pekerjaan memberi +2.5% per poin.
+ * - Skill pendidikan lainnya tetap memberi +1% per poin.
+ * - Total bonus gaji dari sekolah dibatasi maksimal +85% per shift.
+ */
+export function computeEducationWageBonus(params: {
+  requiredSkills?: SkillMapShape | Record<string, number>;
+  skillGain?: Record<string, number>;
+  skills?: SkillMapShape | Record<string, number>;
+}): EducationWageBonusSummary {
+  const rawSkills = (params.skills || {}) as Record<string, unknown>;
+  const req = (params.requiredSkills || {}) as Record<string, unknown>;
+  const gain = (params.skillGain || {}) as Record<string, unknown>;
+
+  let relevantSkillPoints = 0;
+  let totalSkillPoints = 0;
+
+  for (const key of ALL_SCHOOL_SKILLS) {
+    const val = Math.max(0, Number(rawSkills[key] || 0));
+    totalSkillPoints += val;
+    const isRelevant = Number(req[key] || 0) > 0 || Number(gain[key] || 0) > 0;
+    if (isRelevant) {
+      relevantSkillPoints += val;
+    }
+  }
+
+  const otherSkillPoints = Math.max(0, totalSkillPoints - relevantSkillPoints);
+  const rawRate = relevantSkillPoints * 0.025 + otherSkillPoints * 0.01;
+  const bonusRate = Math.min(0.85, Math.round(rawRate * 1000) / 1000);
+  const bonusPercent = Math.round(bonusRate * 100);
+
+  return {
+    bonusRate,
+    bonusPercent,
+    relevantSkillPoints,
+    totalSkillPoints,
+  };
+}
+
 export function evaluateJobNonVehicleEligibility(
   job: JobEligibilityInput,
   charData: CharacterJobCheckSnapshot,
   nowMs: number
 ): JobEligibilitySummary {
   const skills = (charData.skills || {}) as Record<string, number>;
-  let skillFailReason: string | null = null;
   let meetsSkills = true;
 
   for (const [key, minVal] of Object.entries(job.requiredSkills || {})) {
     const curVal = Number(skills[key] || 0);
     if (curVal < Number(minVal || 0)) {
       meetsSkills = false;
-      skillFailReason = `Skill ${key} minimal ${minVal} (saat ini ${curVal}). Ikuti kursus dulu.`;
       break;
     }
   }
@@ -115,20 +162,12 @@ export function evaluateJobNonVehicleEligibility(
   );
   const isPoliceSuspended = job.id === 'polisi' && suspendedUntilMs > nowMs;
 
-  let reason: string | null = null;
-  if (!meetsSkills) {
-    reason = skillFailReason;
-  } else if (isPoliceSuspended) {
-    reason = 'Kamu sedang dalam masa skorsing Propam dan belum dapat bertugas sebagai Polisi.';
-  } else if (!meetsCleanRecord) {
-    reason =
-      'Pekerjaan ini mewajibkan catatan kriminal bersih (tanpa status buronan, tahanan, atau catatan pelanggaran aktif).';
-  } else if (!meetsReputation && typeof job.minReputation === 'number') {
-    reason = `Reputasi minimal ${job.minReputation} untuk pekerjaan ini (saat ini ${Math.round(currentReputation)}).`;
-  }
+  const reason = isPoliceSuspended
+    ? 'Kamu sedang dalam masa skorsing Propam dan belum dapat bertugas sebagai Polisi.'
+    : null;
 
   return {
-    eligible: meetsSkills && meetsReputation && meetsCleanRecord && !isPoliceSuspended,
+    eligible: !isPoliceSuspended,
     meetsSkills,
     meetsReputation,
     meetsCleanRecord,

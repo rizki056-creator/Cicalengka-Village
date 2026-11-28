@@ -232,7 +232,7 @@ export const ActionButton: React.FC<ActionButtonProps> = ({
           <div
             role="menu"
             aria-label="Aksi sekitar lainnya"
-            className={`pointer-events-auto w-[min(320px,calc(100vw-24px))] rounded-2xl border border-[#F5EFE0]/30 bg-[#161E38]/96 backdrop-blur-md shadow-2xl overflow-hidden ${
+            className={`pointer-events-auto w-[min(320px,calc(100vw-24px))] rounded-2xl border border-[#F5EFE0]/30 bg-[#161E38]/96 shadow-2xl overflow-hidden ${
               isMobileLandscape ? 'fixed bottom-3 right-3 z-40' : 'mb-1'
             }`}
           >
@@ -301,7 +301,7 @@ export const ActionButton: React.FC<ActionButtonProps> = ({
 
         {/* Header Konteks Multi-Objek (desktop / layar lebar) */}
         {!isCompactHud && objectSummary.hasMultipleObjects && objectSummary.summaryText && (
-          <div className="pointer-events-auto max-w-full rounded-xl bg-[#161E38]/85 backdrop-blur-sm border border-[#F5EFE0]/20 px-2.5 py-1 text-[11px] font-medium text-[#FFFDF8] shadow-md truncate">
+          <div className="pointer-events-auto max-w-full rounded-xl bg-[#161E38]/94 border border-[#F5EFE0]/20 px-2.5 py-1 text-[11px] font-medium text-[#FFFDF8] shadow-md truncate">
             {objectSummary.summaryText}
           </div>
         )}

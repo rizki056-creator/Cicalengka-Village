@@ -269,9 +269,6 @@ export const clockIn = onCall(
         if (nonVehElig.isPoliceSuspended && nonVehElig.reason) {
           throw new HttpsError('failed-precondition', nonVehElig.reason);
         }
-        if (job.requiresCleanRecord && !nonVehElig.meetsCleanRecord && nonVehElig.reason) {
-          throw new HttpsError('failed-precondition', nonVehElig.reason);
-        }
       }
 
       const af = BALANCE_CONFIG.antiFarming;
@@ -385,6 +382,7 @@ export const clockIn = onCall(
         assignedVehicleId: vehEligibility?.preferredVehicle ? String(vehEligibility.preferredVehicle.id) : null,
         rankIndex: rankInfo.rankIndex,
         activeWorkerCount: syncedWorkplace.activeWorkerUids.length,
+        skills: (charData.skills as Record<string, number> | undefined) ?? undefined,
         isTraining,
         nowMs,
       });
@@ -764,6 +762,7 @@ export const submitWorkEvents = onCall(
         events: eventsRaw,
         rankIndex: curRankIndex,
         activeWorkerCount: Math.max(1, curWorkplace.activeWorkerUids.length),
+        skills: (curCharData.skills as Record<string, number> | undefined) ?? undefined,
         nowMs,
       });
 
@@ -954,6 +953,7 @@ async function settleWorkSessionClaimInTx(params: {
         rankIndex: rankInfo.rankIndex,
         activeWorkerCount,
         vehicleBonusRate,
+        skills: (charData.skills as Record<string, number> | undefined) ?? undefined,
         vitalsPayMultiplier: vitalsMod.totalPayMultiplier,
         incomeTaxRate: taxConfig.incomeTaxRate,
         dayDurationMs,

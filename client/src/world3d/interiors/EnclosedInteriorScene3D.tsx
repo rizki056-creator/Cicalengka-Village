@@ -595,6 +595,7 @@ export const EnclosedInteriorScene3D: React.FC<EnclosedInteriorScene3DProps> = (
         ref={rbRef}
         position={initialSpawn}
         colliders={false}
+        canSleep={false}
         enabledRotations={[false, false, false]}
         enabledTranslations={[true, false, true]}
         mass={PLAYER_CAPSULE_CONFIG.mass}

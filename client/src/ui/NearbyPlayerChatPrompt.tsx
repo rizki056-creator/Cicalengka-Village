@@ -61,7 +61,7 @@ export const NearbyPlayerChatPrompt: React.FC<NearbyPlayerChatPromptProps> = ({
       role="region"
       aria-label={`Bertemu pemain ${primary.name}`}
     >
-      <div className="rounded-2xl border border-[#86C76D]/55 bg-[#141C33]/92 backdrop-blur-md px-3 py-2.5 text-[#FFFDF8] shadow-2xl space-y-2">
+      <div className="rounded-2xl border border-[#86C76D]/55 bg-[#141C33]/96 px-3 py-2.5 text-[#FFFDF8] shadow-2xl space-y-2">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex items-center gap-2">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#86C76D]/20 border border-[#86C76D]/45 text-[#86C76D]">

@@ -811,7 +811,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
             onClick={() => setCollapsed(false)}
             className={`${
               compactLayout ? 'h-9 px-2.5 rounded-xl' : 'min-h-[42px] px-3 py-2 rounded-2xl'
-            } flex items-center gap-1.5 border border-[#F5EFE0]/25 bg-[#161E38]/85 backdrop-blur-md text-xs font-semibold text-[#FFFDF8] hover:bg-[#161E38] shadow-xl active:scale-95 transition-transform cursor-pointer`}
+            } flex items-center gap-1.5 border border-[#F5EFE0]/25 bg-[#161E38]/95 text-xs font-semibold text-[#FFFDF8] hover:bg-[#161E38] shadow-xl active:scale-95 transition-transform cursor-pointer`}
             aria-label="Buka Chat Warga"
           >
             <ActionTileIcon kind="chat" className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
@@ -830,7 +830,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
         </div>
       ) : (
         <div className={expandedWrapperClass} style={expandedBottomStyle}>
-          <div className="rounded-2xl border border-[#F5EFE0]/25 bg-[#141C33]/96 backdrop-blur-md shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]">
+          <div className="rounded-2xl border border-[#F5EFE0]/25 bg-[#141C33]/97 shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]">
             <div className="flex items-center justify-between px-3 py-1.5 bg-white/[0.03]">
               <button
                 type="button"

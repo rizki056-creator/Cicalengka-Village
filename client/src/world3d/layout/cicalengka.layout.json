@@ -709,7 +709,7 @@
       "rotDeg": 0,
       "facing": "south",
       "roadId": "jalan_alun_selatan",
-      "door": { "x": 40, "z": 15.8 },
+      "door": { "x": 40, "z": 16.4 },
       "solid": true,
       "exemptions": ["road_setback_sidewalk_stall"],
       "notes": "Emperan kaki lima resmi di tepi luar trotoar selatan Pasar."

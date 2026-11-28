@@ -321,7 +321,7 @@ export const DestinationZoneWorld: React.FC<DestinationZoneWorldProps> = React.m
       </group>
       <group position={[0, 0, -48]}>
         <RigidBody type="fixed" colliders={false}>
-          <CuboidCollider args={[14, 0.3, 3.8]} position={[0, 0.3, 1.4]} />
+          <CuboidCollider args={[13.5, 0.3, 3.4]} position={[0, 0.3, 1.0]} />
           <CuboidCollider args={[10, 2.2, 2.5]} position={[0, 2.8, 2.7]} />
           <BuildingStation
             title={stationTitle}

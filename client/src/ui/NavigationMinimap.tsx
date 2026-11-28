@@ -118,14 +118,14 @@ export const NavigationMinimap: React.FC<NavigationMinimapProps> = ({
             <button
               type="button"
               onClick={() => setExpandedOnMobile(true)}
-              className="min-h-[36px] rounded-xl flex items-center gap-1.5 border border-[#F5EFE0]/25 bg-[#161E38]/88 backdrop-blur-md px-2.5 text-[11px] font-bold text-[#FFFDF8] shadow-xl active:scale-95 cursor-pointer"
+              className="min-h-[36px] rounded-xl flex items-center gap-1.5 border border-[#F5EFE0]/25 bg-[#161E38]/95 px-2.5 text-[11px] font-bold text-[#FFFDF8] shadow-xl active:scale-95 cursor-pointer"
               aria-label="Buka minimap kota"
             >
               <MapIcon className="h-3.5 w-3.5 text-[#7ECBA1]" />
               <span>Peta</span>
             </button>
           ) : (
-            <div className="rounded-2xl border border-[#F5EFE0]/25 bg-[#0B1222]/92 backdrop-blur-md p-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.6)]">
+            <div className="rounded-2xl border border-[#F5EFE0]/25 bg-[#0B1222]/96 p-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.6)]">
               <div className="mb-1 flex items-center justify-between gap-1 px-1 text-[9.5px] font-bold uppercase tracking-wider text-slate-200">
                 <span className="flex items-center gap-1 truncate min-w-0">
                   <Compass className="h-3 w-3 shrink-0" style={{ color: zoneMeta.accentHex }} />

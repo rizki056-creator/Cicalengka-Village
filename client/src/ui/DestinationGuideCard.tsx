@@ -117,7 +117,7 @@ export const DestinationGuideCard: React.FC<DestinationGuideCardProps> = ({
       {/* 1. Kartu Konfirmasi Tujuan Saat Klik Menu Lokasi yang Masih Jauh */}
       {pendingPrompt && (
         <div className="pointer-events-auto fixed inset-x-0 bottom-4 sm:bottom-6 z-30 flex justify-center px-3">
-          <div className="w-full max-w-md rounded-2xl border border-[#7BC4EB]/55 bg-[#161E38]/96 backdrop-blur-md p-3.5 text-[#FFFDF8] shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-[#7BC4EB]/55 bg-[#161E38]/97 p-3.5 text-[#FFFDF8] shadow-2xl">
             <div className="flex items-start justify-between gap-2.5">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3BA9A4]/25 border border-[#7ECBA1]/50 text-[#7ECBA1]">
@@ -233,7 +233,7 @@ export const DestinationGuideCard: React.FC<DestinationGuideCardProps> = ({
                 : 'bottom-4 max-w-md w-[calc(100vw-2rem)]'
           }`}
         >
-          <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#7ECBA1]/65 bg-[#161E38]/92 backdrop-blur-md px-3 py-2 text-xs text-[#FFFDF8] shadow-2xl">
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#7ECBA1]/65 bg-[#161E38]/96 px-3 py-2 text-xs text-[#FFFDF8] shadow-2xl">
             <div className="flex items-center gap-2 min-w-0">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#3BA9A4]/25 text-[#7ECBA1] border border-[#7ECBA1]/45">
                 <DestinationIcon kind={activeNav.destination.iconKind} className="h-4 w-4" />

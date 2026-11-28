@@ -4,6 +4,7 @@ import type { GraphicsQuality, TextSizeMode } from '../types/game';
 import type { WeatherKind } from '../world3d/assets/WeatherEffects3D';
 import { WORLD_MUSIC_THEME_OPTIONS, type WorldMusicThemeMode } from '../world3d/worldMusic';
 import { ModalShell } from './ModalShell';
+import { PWAInstallButton } from './pwa/PWAInstallButton';
 
 export type WeatherSetting = 'auto' | WeatherKind;
 
@@ -284,6 +285,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         <div className="space-y-2">
+          <PWAInstallButton variant="settings" showGuideFallback />
+
           {onReplayIntro && (
             <button
               type="button"

@@ -267,7 +267,7 @@ export const SleepOverlayModal: React.FC<SleepOverlayModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/80 sm:p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/84 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Ringkasan Bangun Tidur"

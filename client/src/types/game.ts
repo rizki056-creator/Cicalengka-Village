@@ -98,6 +98,8 @@ export interface WageBreakdownDoc {
   rankMultiplier: number;
   vehicleBonusRate: number;
   vehicleBonusPay: number;
+  educationBonusRate?: number;
+  educationBonusPay?: number;
   vitalsPayMultiplier: number;
   grossTotal: number;
   incomeTax: number;

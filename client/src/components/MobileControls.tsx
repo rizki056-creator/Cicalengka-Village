@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Car, Fuel, Lightbulb, LogOut, Volume2 } from 'lucide-react';
 import type { TurnSignalMode } from '../world3d/vehicles/vehiclePhysics';
 import { useViewportMode } from '../ui/useViewportMode';
@@ -18,6 +18,8 @@ interface MobileControlsProps {
   onZoomStep: (delta: number) => void;
   hideZoom?: boolean;
   drivingMode?: boolean;
+  movementLocked?: boolean;
+  resetKey?: string;
   largeTouchControls?: boolean;
   isHeadlightsOn?: boolean;
   turnSignal?: TurnSignalMode;
@@ -27,15 +29,28 @@ interface MobileControlsProps {
   onDismount?: () => void;
 }
 
+const DIR_THRESHOLD_PX = 7;
+const ARROW_IDLE_COLOR = 'rgba(255, 255, 255, 0.75)';
+const ARROW_ACTIVE_COLOR = '#F7D166';
+
+function hasActiveTouchId(touches: React.TouchList, id: number): boolean {
+  for (let i = 0; i < touches.length; i++) {
+    if (touches[i].identifier === id) return true;
+  }
+  return false;
+}
+
 /**
  * Kontrol HP (Portrait & Landscape): Joystick virtual / kontrol setir-pedal saat mengemudi + area geser kamera di kanan.
- * Menyimpan vektor ke ref agar tidak memicu re-render React 60 FPS.
+ * Menyimpan vektor ke ref dan memperbarui visual joystick langsung via DOM ref agar bebas re-render 60 FPS.
  */
 export const MobileControls: React.FC<MobileControlsProps> = ({
   inputRef,
   onZoomStep,
   hideZoom = false,
   drivingMode = false,
+  movementLocked = false,
+  resetKey = '',
   largeTouchControls = false,
   isHeadlightsOn = false,
   turnSignal = 'off',
@@ -45,7 +60,6 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
   onDismount,
 }) => {
   const { showTouchControls, isMobileLandscape } = useViewportMode();
-  const [knob, setKnob] = useState({ x: 0, y: 0 });
   const [steerLeftHeld, setSteerLeftHeld] = useState(false);
   const [steerRightHeld, setSteerRightHeld] = useState(false);
   const [gasHeld, setGasHeld] = useState(false);
@@ -53,11 +67,51 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
 
   const joyTouchId = useRef<number | null>(null);
   const joyCenter = useRef({ x: 0, y: 0 });
+  const knobRef = useRef<HTMLDivElement | null>(null);
+  const upArrowRef = useRef<HTMLSpanElement | null>(null);
+  const downArrowRef = useRef<HTMLSpanElement | null>(null);
+  const leftArrowRef = useRef<HTMLSpanElement | null>(null);
+  const rightArrowRef = useRef<HTMLSpanElement | null>(null);
 
   const camTouchId = useRef<number | null>(null);
   const lastCamPos = useRef({ x: 0, y: 0 });
 
   const maxRadius = largeTouchControls ? 28 : isMobileLandscape ? 21 : 24;
+
+  const applyJoystickVisual = useCallback((kx: number, ky: number) => {
+    if (knobRef.current) {
+      knobRef.current.style.transform = `translate3d(${kx.toFixed(1)}px, ${ky.toFixed(1)}px, 0)`;
+    }
+    if (upArrowRef.current) {
+      upArrowRef.current.style.color = ky < -DIR_THRESHOLD_PX ? ARROW_ACTIVE_COLOR : ARROW_IDLE_COLOR;
+    }
+    if (downArrowRef.current) {
+      downArrowRef.current.style.color = ky > DIR_THRESHOLD_PX ? ARROW_ACTIVE_COLOR : ARROW_IDLE_COLOR;
+    }
+    if (leftArrowRef.current) {
+      leftArrowRef.current.style.color = kx < -DIR_THRESHOLD_PX ? ARROW_ACTIVE_COLOR : ARROW_IDLE_COLOR;
+    }
+    if (rightArrowRef.current) {
+      rightArrowRef.current.style.color = kx > DIR_THRESHOLD_PX ? ARROW_ACTIVE_COLOR : ARROW_IDLE_COLOR;
+    }
+  }, []);
+
+  const resetTouchInputs = useCallback(() => {
+    joyTouchId.current = null;
+    camTouchId.current = null;
+    inputRef.current.moveX = 0;
+    inputRef.current.moveY = 0;
+    inputRef.current.camDeltaYaw = 0;
+    inputRef.current.camDeltaPitch = 0;
+    inputRef.current.driveSteer = 0;
+    inputRef.current.driveThrottle = 0;
+    inputRef.current.driveBrake = 0;
+    setSteerLeftHeld(false);
+    setSteerRightHeld(false);
+    setGasHeld(false);
+    setBrakeHeld(false);
+    applyJoystickVisual(0, 0);
+  }, [applyJoystickVisual, inputRef]);
 
   useEffect(() => {
     if (!showTouchControls) return;
@@ -75,22 +129,38 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
   }, [brakeHeld, inputRef, showTouchControls]);
 
   useEffect(() => {
-    if (!drivingMode) {
-      setSteerLeftHeld(false);
-      setSteerRightHeld(false);
-      setGasHeld(false);
-      setBrakeHeld(false);
-      inputRef.current.driveSteer = 0;
-      inputRef.current.driveThrottle = 0;
-      inputRef.current.driveBrake = 0;
+    resetTouchInputs();
+  }, [drivingMode, resetKey, resetTouchInputs]);
+
+  useEffect(() => {
+    if (movementLocked) {
+      resetTouchInputs();
     }
-  }, [drivingMode, inputRef]);
+  }, [movementLocked, resetTouchInputs]);
+
+  useEffect(() => {
+    const handleFocusLoss = () => resetTouchInputs();
+    const handleVisibility = () => {
+      if (document.hidden) resetTouchInputs();
+    };
+    window.addEventListener('blur', handleFocusLoss);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('blur', handleFocusLoss);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      resetTouchInputs();
+    };
+  }, [resetTouchInputs]);
 
   if (!showTouchControls) return null;
 
   const handleJoyStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (joyTouchId.current !== null) return;
+    if (movementLocked) return;
+    if (joyTouchId.current !== null && hasActiveTouchId(e.touches, joyTouchId.current)) {
+      return;
+    }
     const touch = e.changedTouches[0];
+    if (!touch) return;
     const rect = e.currentTarget.getBoundingClientRect();
     joyTouchId.current = touch.identifier;
     joyCenter.current = {
@@ -100,6 +170,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
   };
 
   const handleJoyMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (movementLocked || joyTouchId.current === null) return;
     for (let i = 0; i < e.changedTouches.length; i++) {
       const touch = e.changedTouches[i];
       if (touch.identifier !== joyTouchId.current) continue;
@@ -111,31 +182,46 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
       const kx = Math.cos(angle) * clamped;
       const ky = Math.sin(angle) * clamped;
 
-      setKnob({ x: kx, y: ky });
+      applyJoystickVisual(kx, ky);
       inputRef.current.moveX = kx / maxRadius;
       inputRef.current.moveY = ky / maxRadius;
+      return;
     }
   };
 
   const handleJoyEnd = (e: React.TouchEvent<HTMLDivElement>) => {
-    for (let i = 0; i < e.changedTouches.length; i++) {
-      if (e.changedTouches[i].identifier === joyTouchId.current) {
-        joyTouchId.current = null;
-        setKnob({ x: 0, y: 0 });
-        inputRef.current.moveX = 0;
-        inputRef.current.moveY = 0;
+    const curId = joyTouchId.current;
+    if (curId === null) return;
+    let ended = e.touches.length === 0 || !hasActiveTouchId(e.touches, curId);
+    if (!ended) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === curId) {
+          ended = true;
+          break;
+        }
       }
+    }
+    if (ended) {
+      joyTouchId.current = null;
+      applyJoystickVisual(0, 0);
+      inputRef.current.moveX = 0;
+      inputRef.current.moveY = 0;
     }
   };
 
   const handleCamStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (camTouchId.current !== null) return;
+    if (movementLocked) return;
+    if (camTouchId.current !== null && hasActiveTouchId(e.touches, camTouchId.current)) {
+      return;
+    }
     const touch = e.changedTouches[0];
+    if (!touch) return;
     camTouchId.current = touch.identifier;
     lastCamPos.current = { x: touch.clientX, y: touch.clientY };
   };
 
   const handleCamMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (movementLocked || camTouchId.current === null) return;
     for (let i = 0; i < e.changedTouches.length; i++) {
       const touch = e.changedTouches[i];
       if (touch.identifier !== camTouchId.current) continue;
@@ -144,22 +230,26 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
       lastCamPos.current = { x: touch.clientX, y: touch.clientY };
       inputRef.current.camDeltaYaw += dx * 0.007;
       inputRef.current.camDeltaPitch += dy * 0.005;
+      return;
     }
   };
 
   const handleCamEnd = (e: React.TouchEvent<HTMLDivElement>) => {
-    for (let i = 0; i < e.changedTouches.length; i++) {
-      if (e.changedTouches[i].identifier === camTouchId.current) {
-        camTouchId.current = null;
+    const curId = camTouchId.current;
+    if (curId === null) return;
+    let ended = e.touches.length === 0 || !hasActiveTouchId(e.touches, curId);
+    if (!ended) {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === curId) {
+          ended = true;
+          break;
+        }
       }
     }
+    if (ended) {
+      camTouchId.current = null;
+    }
   };
-
-  const dirThreshold = 7;
-  const activeUp = knob.y < -dirThreshold;
-  const activeDown = knob.y > dirThreshold;
-  const activeLeft = knob.x < -dirThreshold;
-  const activeRight = knob.x > dirThreshold;
 
   return (
     <>
@@ -185,7 +275,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
           <button
             type="button"
             onClick={() => onZoomStep(-1.5)}
-            className="h-8 w-8 rounded-xl bg-[#161E38]/82 backdrop-blur-md border border-[#F5EFE0]/25 text-[#FFFDF8] flex items-center justify-center shadow-lg active:scale-95 transition-transform"
+            className="h-8 w-8 rounded-xl bg-[#161E38]/92 border border-[#F5EFE0]/25 text-[#FFFDF8] flex items-center justify-center shadow-lg active:scale-95 transition-transform"
             aria-label="Perdekat kamera"
           >
             <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
@@ -196,7 +286,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
           <button
             type="button"
             onClick={() => onZoomStep(1.5)}
-            className="h-8 w-8 rounded-xl bg-[#161E38]/82 backdrop-blur-md border border-[#F5EFE0]/25 text-[#FFFDF8] flex items-center justify-center shadow-lg active:scale-95 transition-transform"
+            className="h-8 w-8 rounded-xl bg-[#161E38]/92 border border-[#F5EFE0]/25 text-[#FFFDF8] flex items-center justify-center shadow-lg active:scale-95 transition-transform"
             aria-label="Perjauh kamera"
           >
             <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
@@ -222,7 +312,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
                   className={`h-6 px-2 rounded-lg border text-[9px] font-extrabold shadow ${
                     turnSignal === 'left' || turnSignal === 'hazard'
                       ? 'bg-amber-400 border-white text-slate-950 animate-pulse'
-                      : 'bg-[#161E38]/80 border-white/30 text-slate-200'
+                      : 'bg-[#161E38]/90 border-white/30 text-slate-200'
                   }`}
                   aria-label="Sein kiri"
                 >
@@ -234,7 +324,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
                   className={`h-6 px-2 rounded-lg border text-[9px] font-extrabold shadow ${
                     turnSignal === 'right' || turnSignal === 'hazard'
                       ? 'bg-amber-400 border-white text-slate-950 animate-pulse'
-                      : 'bg-[#161E38]/80 border-white/30 text-slate-200'
+                      : 'bg-[#161E38]/90 border-white/30 text-slate-200'
                   }`}
                   aria-label="Sein kanan"
                 >
@@ -253,10 +343,10 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
                 onTouchCancel={() => setSteerLeftHeld(false)}
                 className={`${
                   largeTouchControls ? 'h-14 w-14' : isMobileLandscape ? 'h-11 w-11' : 'h-12 w-12'
-                } rounded-xl border-2 font-black text-white shadow-lg backdrop-blur-sm transition-transform flex flex-col items-center justify-center ${
+                } rounded-xl border-2 font-black text-white shadow-lg transition-transform flex flex-col items-center justify-center ${
                   steerLeftHeld
                     ? 'bg-[#E5B84B] border-white scale-95 text-[#161E38]'
-                    : 'bg-[#161E38]/75 border-white/45'
+                    : 'bg-[#161E38]/88 border-white/45'
                 }`}
                 aria-label="Belok kiri"
               >
@@ -273,10 +363,10 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
                 onTouchCancel={() => setSteerRightHeld(false)}
                 className={`${
                   largeTouchControls ? 'h-14 w-14' : isMobileLandscape ? 'h-11 w-11' : 'h-12 w-12'
-                } rounded-xl border-2 font-black text-white shadow-lg backdrop-blur-sm transition-transform flex flex-col items-center justify-center ${
+                } rounded-xl border-2 font-black text-white shadow-lg transition-transform flex flex-col items-center justify-center ${
                   steerRightHeld
                     ? 'bg-[#E5B84B] border-white scale-95 text-[#161E38]'
-                    : 'bg-[#161E38]/75 border-white/45'
+                    : 'bg-[#161E38]/88 border-white/45'
                 }`}
                 aria-label="Belok kanan"
               >
@@ -297,7 +387,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
                 <button
                   type="button"
                   onClick={onHorn}
-                  className="h-8 w-8 rounded-lg bg-[#161E38]/80 border border-white/35 text-amber-300 flex items-center justify-center shadow active:scale-95"
+                  className="h-8 w-8 rounded-lg bg-[#161E38]/90 border border-white/35 text-amber-300 flex items-center justify-center shadow active:scale-95"
                   aria-label="Klakson"
                 >
                   <Volume2 className="h-3.5 w-3.5" />
@@ -310,7 +400,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
                   className={`h-8 w-8 rounded-lg border flex items-center justify-center shadow active:scale-95 ${
                     isHeadlightsOn
                       ? 'bg-amber-400 border-white text-slate-950'
-                      : 'bg-[#161E38]/80 border-white/35 text-slate-200'
+                      : 'bg-[#161E38]/90 border-white/35 text-slate-200'
                   }`}
                   aria-label="Lampu depan"
                 >
@@ -341,10 +431,10 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
                 onTouchCancel={() => setBrakeHeld(false)}
                 className={`${
                   largeTouchControls ? 'h-14 w-14' : isMobileLandscape ? 'h-11 w-11' : 'h-12 w-12'
-                } rounded-xl border-2 font-black text-white shadow-lg backdrop-blur-sm transition-transform flex flex-col items-center justify-center ${
+                } rounded-xl border-2 font-black text-white shadow-lg transition-transform flex flex-col items-center justify-center ${
                   brakeHeld
                     ? 'bg-rose-500 border-white scale-95'
-                    : 'bg-rose-900/75 border-rose-200/50'
+                    : 'bg-rose-900/90 border-rose-200/50'
                 }`}
                 aria-label="Rem dan mundur"
               >
@@ -362,10 +452,10 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
                 onTouchCancel={() => setGasHeld(false)}
                 className={`${
                   largeTouchControls ? 'h-16 w-16' : isMobileLandscape ? 'h-12 w-12' : 'h-14 w-14'
-                } rounded-xl border-2 font-black text-white shadow-lg backdrop-blur-sm transition-transform flex flex-col items-center justify-center ${
+                } rounded-xl border-2 font-black text-white shadow-lg transition-transform flex flex-col items-center justify-center ${
                   gasHeld
                     ? 'bg-emerald-500 border-white scale-95 text-slate-950'
-                    : 'bg-emerald-700/80 border-emerald-200/60'
+                    : 'bg-emerald-700/92 border-emerald-200/60'
                 }`}
                 aria-label="Gas maju"
               >
@@ -382,7 +472,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
           onTouchMove={handleJoyMove}
           onTouchEnd={handleJoyEnd}
           onTouchCancel={handleJoyEnd}
-          className={`fixed z-20 rounded-full bg-[#161E38]/45 backdrop-blur-sm border-2 border-white/50 flex items-center justify-center touch-none shadow-lg select-none ${
+          className={`fixed z-20 rounded-full bg-[#161E38]/65 border-2 border-white/50 flex items-center justify-center touch-none shadow-lg select-none ${
             largeTouchControls
               ? 'left-3 bottom-3 h-[110px] w-[110px]'
               : isMobileLandscape
@@ -392,9 +482,11 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
           aria-label="Joystick gerak"
         >
           <span
-            className={`pointer-events-none absolute left-1/2 -translate-x-1/2 transition-colors ${
+            ref={upArrowRef}
+            style={{ color: ARROW_IDLE_COLOR }}
+            className={`pointer-events-none absolute left-1/2 -translate-x-1/2 ${
               isMobileLandscape ? 'top-1' : 'top-1.5'
-            } ${activeUp ? 'text-[#F7D166]' : 'text-white/75'}`}
+            }`}
             aria-hidden="true"
           >
             <svg viewBox="0 0 12 12" className="h-2 w-2" fill="currentColor">
@@ -402,9 +494,11 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
             </svg>
           </span>
           <span
-            className={`pointer-events-none absolute left-1/2 -translate-x-1/2 transition-colors ${
+            ref={downArrowRef}
+            style={{ color: ARROW_IDLE_COLOR }}
+            className={`pointer-events-none absolute left-1/2 -translate-x-1/2 ${
               isMobileLandscape ? 'bottom-1' : 'bottom-1.5'
-            } ${activeDown ? 'text-[#F7D166]' : 'text-white/75'}`}
+            }`}
             aria-hidden="true"
           >
             <svg viewBox="0 0 12 12" className="h-2 w-2" fill="currentColor">
@@ -412,9 +506,11 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
             </svg>
           </span>
           <span
-            className={`pointer-events-none absolute top-1/2 -translate-y-1/2 transition-colors ${
+            ref={leftArrowRef}
+            style={{ color: ARROW_IDLE_COLOR }}
+            className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${
               isMobileLandscape ? 'left-1' : 'left-1.5'
-            } ${activeLeft ? 'text-[#F7D166]' : 'text-white/75'}`}
+            }`}
             aria-hidden="true"
           >
             <svg viewBox="0 0 12 12" className="h-2 w-2" fill="currentColor">
@@ -422,9 +518,11 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
             </svg>
           </span>
           <span
-            className={`pointer-events-none absolute top-1/2 -translate-y-1/2 transition-colors ${
+            ref={rightArrowRef}
+            style={{ color: ARROW_IDLE_COLOR }}
+            className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${
               isMobileLandscape ? 'right-1' : 'right-1.5'
-            } ${activeRight ? 'text-[#F7D166]' : 'text-white/75'}`}
+            }`}
             aria-hidden="true"
           >
             <svg viewBox="0 0 12 12" className="h-2 w-2" fill="currentColor">
@@ -432,10 +530,11 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
             </svg>
           </span>
           <div
-            style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }}
+            ref={knobRef}
+            style={{ transform: 'translate3d(0px, 0px, 0)' }}
             className={`${
               isMobileLandscape ? 'h-8 w-8' : 'h-9 w-9'
-            } rounded-full bg-[#F5EFE0] border-2 border-white shadow-md`}
+            } rounded-full bg-[#F5EFE0] border-2 border-white shadow-md will-change-transform`}
           />
         </div>
       )}

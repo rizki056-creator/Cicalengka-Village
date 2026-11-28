@@ -161,7 +161,7 @@
       "x": 40,
       "z": 14,
       "doorX": 40,
-      "doorZ": 15.8
+      "doorZ": 16.4
     },
     "bath_mck": {
       "zone": "cicalengka",
@@ -257,7 +257,7 @@
       "x": 0,
       "z": -42,
       "doorX": 0,
-      "doorZ": -42
+      "doorZ": -40.4
     },
     "station_bandung": {
       "zone": "bandung",
@@ -265,7 +265,7 @@
       "x": 0,
       "z": -42,
       "doorX": 0,
-      "doorZ": -42
+      "doorZ": -40.4
     },
     "station_nagreg": {
       "zone": "nagreg",
@@ -273,7 +273,7 @@
       "x": 0,
       "z": -42,
       "doorX": 0,
-      "doorZ": -42
+      "doorZ": -40.4
     },
     "dealer_motor_baru": {
       "zone": "cicalengka",

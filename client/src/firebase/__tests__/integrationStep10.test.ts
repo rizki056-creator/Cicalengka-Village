@@ -3,6 +3,7 @@ import balanceConfig from '../../../../functions/src/config/balance.json';
 import economyJson from '../../../../functions/src/config/economy.json';
 import housingJson from '../../../../functions/src/config/housing.json';
 import {
+  computeEducationWageBonus,
   computeReputationDeltaForScore,
   computeSkillGainForScore,
   evaluateJobNonVehicleEligibility,
@@ -216,25 +217,36 @@ describe('Langkah 10 — Integrasi Gerbang Lokasi, Jam Buka, Skill, Reputasi, Bi
     expect(computeReputationDeltaForScore(30, perfCfg)).toBe(perfCfg.poorPerfRepDelta);
   });
 
-  it('4. Reputasi, catatan kriminal, skorsing Propam, SP3 kinerja buruk berulang & pemecatan lazy syncPlayerState', () => {
+  it('4. Pekerjaan bebas syarat (reputasi/kriminal/skill), skorsing Propam, bonus gaji sekolah, SP3 kinerja buruk berulang & pemecatan lazy syncPlayerState', () => {
     seedIntegrationChar('rep_law_tester', {
       reputation: 45,
-      skills: { komunikasi: 10, fisik: 10, hitung: 10, teknis: 10 },
+      skills: { komunikasi: 0, fisik: 0, hitung: 0, teknis: 0 },
     });
 
-    // Reputasi < 50 ditolak melamar agen_properti & polisi
-    expect(() => localSimulation.applyJob('agen_properti')).toThrow(/Reputasi minimal 50/i);
-    expect(() => localSimulation.applyJob('polisi')).toThrow(/Reputasi minimal 55/i);
+    // Tanpa syarat skill/reputasi/SKCK: bisa langsung melamar agen_properti & polisi
+    localSimulation.applyJob('agen_properti');
+    expect(getSimState().character?.currentJob?.jobId).toBe('agen_properti');
+    localSimulation.resignJob();
 
-    // Reputasi cukup tapi punya catatan kriminal ditolak polisi
+    // Dengan catatan kriminal tetap bisa melamar polisi tanpa syarat blokir
     getSimState().character!.reputation = 75;
     getSimState().character!.criminalRecordCount = 1;
-    expect(() => localSimulation.applyJob('polisi')).toThrow(/catatan kriminal bersih/i);
-
-    // Bersih -> boleh melamar polisi
-    getSimState().character!.criminalRecordCount = 0;
     localSimulation.applyJob('polisi');
     expect(getSimState().character?.currentJob?.jobId).toBe('polisi');
+
+    // Bonus gaji dari skill sekolah/kursus harus lebih besar dibanding skill 0
+    const noSkillBonus = computeEducationWageBonus({
+      requiredSkills: { komunikasi: 5 },
+      skillGain: { komunikasi: 2, fisik: 1 },
+      skills: { komunikasi: 0, fisik: 0, hitung: 0, teknis: 0 },
+    });
+    const schooledBonus = computeEducationWageBonus({
+      requiredSkills: { komunikasi: 5 },
+      skillGain: { komunikasi: 2, fisik: 1 },
+      skills: { komunikasi: 10, fisik: 6, hitung: 0, teknis: 0 },
+    });
+    expect(noSkillBonus.bonusRate).toBe(0);
+    expect(schooledBonus.bonusRate).toBeGreaterThan(0.2);
 
     // Jika sedang skorsing Propam -> clockIn polisi diblokir
     getSimState().character!.policeStats = {

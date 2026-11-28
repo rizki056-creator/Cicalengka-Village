@@ -1,8 +1,10 @@
 import '../client/src/index.css';
 import { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
+import { registerSW } from 'virtual:pwa-register';
 import { ErrorBoundary } from '../client/src/ui/ErrorBoundary.tsx';
 import { LoadingScreen } from '../client/src/ui/LoadingScreen.tsx';
+import { OfflineIndicator } from '../client/src/ui/pwa/OfflineIndicator.tsx';
 
 const App = lazy(() => import('../client/src/App.tsx'));
 const AssetGalleryPage = lazy(() =>
@@ -18,6 +20,9 @@ const isAssetGalleryRoute = pathname === '/dev/asset-gallery';
 
 if (typeof window !== 'undefined') {
   (window as unknown as { __cicalengkaBooted?: boolean }).__cicalengkaBooted = true;
+  if ('serviceWorker' in navigator) {
+    registerSW({ immediate: true });
+  }
 }
 
 createRoot(document.getElementById('root')!).render(
@@ -31,5 +36,6 @@ createRoot(document.getElementById('root')!).render(
         <App />
       )}
     </Suspense>
+    <OfflineIndicator />
   </ErrorBoundary>
 );

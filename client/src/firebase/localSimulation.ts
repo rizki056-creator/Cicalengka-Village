@@ -1510,9 +1510,6 @@ class LocalSimulationEngine {
       if (nonVehElig.isPoliceSuspended && nonVehElig.reason) {
         throw new Error(nonVehElig.reason);
       }
-      if (job.requiresCleanRecord && !nonVehElig.meetsCleanRecord && nonVehElig.reason) {
-        throw new Error(nonVehElig.reason);
-      }
     }
 
     if (isBizJob && biz) {
@@ -1614,6 +1611,7 @@ class LocalSimulationEngine {
       assignedVehicleId: vehElig?.preferredVehicle?.id ?? null,
       rankIndex: initialRankIdx,
       activeWorkerCount: syncedWorkplace.activeWorkerUids.length,
+      skills: this.state.character.skills as unknown as Record<string, number>,
       isTraining: Boolean(isTraining),
       nowMs: now,
     });
@@ -1858,6 +1856,7 @@ class LocalSimulationEngine {
       events: payload.events,
       rankIndex: curRankIdx,
       activeWorkerCount: Math.max(1, curWorkplace.activeWorkerUids.length),
+      skills: this.state.character.skills as unknown as Record<string, number>,
       nowMs: now,
     });
 
@@ -2031,6 +2030,7 @@ class LocalSimulationEngine {
           rankIndex,
           activeWorkerCount,
           vehicleBonusRate,
+          skills: this.state.character.skills as unknown as Record<string, number>,
           vitalsPayMultiplier: vitalsMod.totalPayMultiplier,
           incomeTaxRate: taxJson.incomeTaxRate,
           dayDurationMs: DEFAULT_GAME_CONFIG.dayDurationMs,

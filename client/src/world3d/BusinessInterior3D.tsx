@@ -461,6 +461,7 @@ export const BusinessInterior3D: React.FC<BusinessInterior3DProps> = ({
         ref={rbRef}
         position={initialSpawn}
         colliders={false}
+        canSleep={false}
         enabledTranslations={[true, false, true]}
         enabledRotations={[false, false, false]}
         mass={PLAYER_CAPSULE_CONFIG.mass}
